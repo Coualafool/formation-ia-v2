@@ -137,9 +137,9 @@ select.sim-sel{background:var(--card2);color:var(--fg);border:1px solid var(--bo
 <div class="sim" id="sim-token">
   <div class="sim-row"><label for="tokText">Votre échange type (modifiable)</label><span class="sim-val" id="tokWords">—</span></div>
   <textarea id="tokText" rows="4">Nous accompagnons 40 familles dans un programme d'insertion depuis six mois. Voici mes notes d'entretien : merci d'en faire une synthèse d'une page pour le collège communal, avec trois recommandations prioritaires, un ton accessible et les verbatims entre guillemets.</textarea>
-  <div class="sim-row"><label for="tokN">Allers-retours dans la conversation</label><input type="range" id="tokN" min="1" max="60" value="8"><span class="sim-val" id="tokNv">8</span></div>
-  <div class="sim-row"><label for="tokWin">Fenêtre du modèle</label><input type="range" id="tokWin" min="0" max="3" step="1" value="1"><span class="sim-val" id="tokWinv">—</span></div>
-  <div class="sim-bar"><i id="tokBar"></i></div>
+  <div class="sim-row"><label for="tokN">Allers-retours dans la conversation</label><input type="range" id="tokN" min="1" max="60" value="8" aria-label="Nombre d'allers-retours dans la conversation"><span class="sim-val" id="tokNv">8</span></div>
+  <div class="sim-row"><label for="tokWin">Fenêtre du modèle</label><input type="range" id="tokWin" min="0" max="3" step="1" value="1" aria-label="Taille de la fenêtre de contexte du modèle"><span class="sim-val" id="tokWinv">—</span></div>
+  <div class="sim-bar" aria-hidden="true"><i id="tokBar"></i></div>
   <div class="sim-out">
     <div class="sim-k"><div class="n" id="tokT">—</div><div class="l">tokens de votre échange (≈ mots ÷ 0,75)</div></div>
     <div class="sim-k"><div class="n" id="tokTot">—</div><div class="l">tokens de la conversation entière</div></div>

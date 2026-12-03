@@ -85,6 +85,13 @@ a{color:var(--accent)}
 .sim-pan .p-t{font-weight:700;margin-bottom:4px}
 select.sim-sel{background:var(--card2);color:var(--fg);border:1px solid var(--border);border-radius:8px;padding:6px 10px;font-size:13.5px}
 .sim input[type=checkbox]{accent-color:var(--accent);width:16px;height:16px}
+.wz-steps{display:flex;gap:8px;flex-wrap:wrap;font-size:12.5px;color:var(--muted);margin-bottom:12px}
+.wz-steps span{border:1px solid var(--border);border-radius:999px;padding:3px 12px}
+.wz-steps span.on{color:var(--accent);border-color:var(--accent)}
+.wz-steps span.done{color:var(--won);border-color:rgba(46,204,113,.5)}
+.sim-pan .p-r{color:var(--muted);font-size:12px;margin-bottom:6px}
+.sim-pan .p-n{margin-top:8px}
+.sim-pan .p-f{margin-top:10px;color:var(--muted);font-size:12.5px;border-top:1px solid var(--border);padding-top:8px}
 @media (max-width:560px){h1{font-size:20px}}
 @media print{.topbar,.pager{display:none}body{background:#fff;color:#111}}
 </style>
@@ -188,6 +195,113 @@ cases.forEach(function(c){
  });
  box.appendChild(b);
 });
+})();
+</script>
+
+<h2>Assistant « Ai-je le droit ? »</h2>
+<div class="prose"><p>Trois questions, un verdict déterministe fondé sur ce que vous venez de lire : niveau de risque AI Act croisé avec les règles RGPD. Répondez avec les boutons — deux collègues obtenant les mêmes réponses obtiennent le même verdict.</p></div>
+<div class="sim" id="droit">
+  <div class="wz-steps" id="droitSteps"></div>
+  <h4 id="droitQ">Étape 1 — Que voulez-vous faire ?</h4>
+  <div class="sim-btns" id="droitBtns"></div>
+  <div class="sim-pan" id="droitPan"><div class="p-t">Commencez par choisir ci-dessus.</div>L'assistant suit votre progression : action, nature des entrées, puis audience de la sortie.</div>
+  <p class="sim-note">Le verdict croise l'AI Act (point 1) et le RGPD (point 2). Il ne remplace pas la validation de votre hiérarchie, du DPO ou du service juridique.</p>
+</div>
+<script>
+(function(){
+var STEPS=[
+{label:"Action",q:"Étape 1 — Que voulez-vous faire ?",opts:[
+  {t:"Résumer un document interne public",id:"resume"},
+  {t:"Rédiger un article de bulletin",id:"article"},
+  {t:"Poser des questions à partir de dossiers de citoyens",id:"questions"},
+  {t:"Décider / trier automatiquement pour un·e usager·ère",id:"decision"},
+  {t:"Préparer une réponse à un·e collègue",id:"reponse"},
+  {t:"Générer une image / illustration pour publier",id:"image"}
+]},
+{label:"Entrées",q:"Étape 2 — Que contiennent vos entrées ?",opts:[
+  {t:"Rien de nominatif",id:"rien"},
+  {t:"Données administratives non nominatives",id:"admin"},
+  {t:"Données personnelles (noms, situations)",id:"personnelles"},
+  {t:"Données sensibles (santé, social, litige)",id:"sensibles"}
+]},
+{label:"Audience",q:"Étape 3 — Qui verra la sortie ?",opts:[
+  {t:"Uniquement en interne",id:"interne"},
+  {t:"Publication publique",id:"public"}
+]}
+];
+var stepsEl=document.getElementById("droitSteps"),
+    qEl=document.getElementById("droitQ"),
+    btnsEl=document.getElementById("droitBtns"),
+    panEl=document.getElementById("droitPan");
+var answers=[];
+function renderSteps(){
+  stepsEl.textContent="";
+  STEPS.forEach(function(s,i){
+    var sp=document.createElement("span");
+    sp.textContent=(i+1)+" · "+s.label;
+    if(i<answers.length){sp.className="done";}
+    else if(i===answers.length){sp.className="on";}
+    stepsEl.appendChild(sp);
+  });
+}
+function renderQuestion(){
+  btnsEl.textContent="";
+  if(answers.length<3){
+    qEl.textContent=STEPS[answers.length].q;
+    STEPS[answers.length].opts.forEach(function(o){
+      var b=document.createElement("button");
+      b.type="button"; b.textContent=o.t;
+      b.addEventListener("click",function(){answers.push(o);render();});
+      btnsEl.appendChild(b);
+    });
+  }else{
+    qEl.textContent="Verdict de l'assistant";
+    var rb=document.createElement("button");
+    rb.type="button"; rb.textContent="↺ Recommencer";
+    rb.addEventListener("click",function(){answers=[];resetPan();render();});
+    btnsEl.appendChild(rb);
+  }
+}
+function verdict(a,b,c){
+  if(b==="sensibles")return{lvl:"lost",title:"Stop — données sensibles : RGPD renforcé",
+    text:"Jamais dans un outil d'IA, quel que soit l'auditoire et quel que soit l'outil : la santé, le social et les litiges sont des « catégories particulières » du RGPD, à protection renforcée (liste noire du module 4). La seule voie reste, à conditions strictes : un outil couvert par une DPA signée avec la commune, ou un modèle local approuvé — et un passage par le DPO avant tout essai."};
+  if(b==="personnelles")return{lvl:"lost",title:"Stop — données personnelles",
+    text:"Stop : pas de données personnelles dans un chatbot grand public sans contrat de traitement (DPA) — voir la liste noire du module 4. Options : outil approuvé par votre service, ou modèle local, ou anonymisation complète."+
+    (a==="decision"?" Et si l'outil doit décider ou trier : la machine propose, un humain décide — haut risque (module 3).":"")};
+  if(a==="decision")return{lvl:"pending",title:"Prudence — la machine propose, un humain décide",
+    text:"La machine propose, un humain décide. Un tri automatique d'aide sociale est haut risque (module 3) : cas AI Act à haut risque, validation hiérarchie + DPO + juridique préalable.",
+    note:"Note : ce verdict s'applique même si vos entrées sont non nominatives — ce qui crée le risque ici, c'est la décision déléguée, pas seulement la donnée."};
+  if(a==="image")return{lvl:"info",title:"Autorisé sous réserve — image générée",
+    text:"Autorisé sous réserve : indiquer qu'elle est générée (AI Act) + bon sens éditorial.",
+    note:"Repère : une « photo » générée peut être prise pour réelle et fragilise la confiance — signalisez l'origine, ou gardez de vraies images locales."};
+  var n=(b==="admin")?"Anonymisez au passage : ce qui vous paraît anodin permet parfois de réidentifier.":null;
+  if(c==="public"){n=(n?n+" ":"")+"Audience publique : tout ce que vous publiez engage la commune — appliquez le rituel de vérification (point 3).";}
+  return{lvl:"won",title:"Go — usage courant, risque minimal",
+    text:"Go — les règles habituelles : relecture, vérification, ton.",note:n};
+}
+function renderVerdict(){
+  var v=verdict(answers[0].id,answers[1].id,answers[2].id);
+  panEl.className="sim-pan "+v.lvl;
+  panEl.textContent="";
+  var rec=document.createElement("div");rec.className="p-r";
+  rec.textContent="Votre cas : "+answers.map(function(o){return o.t;}).join("  ·  ");
+  var t=document.createElement("div");t.className="p-t";t.textContent=v.title;
+  panEl.appendChild(rec);panEl.appendChild(t);
+  panEl.appendChild(document.createTextNode(v.text));
+  if(v.note){var nd=document.createElement("div");nd.className="p-n";nd.textContent=v.note;panEl.appendChild(nd);}
+  var f=document.createElement("div");f.className="p-f";
+  f.textContent="Ce verdict est un repère, pas un avis juridique. En cas de doute : référent IA de votre service.";
+  panEl.appendChild(f);
+}
+function resetPan(){
+  panEl.className="sim-pan";
+  panEl.textContent="";
+  var t=document.createElement("div");t.className="p-t";t.textContent="Commencez par choisir ci-dessus.";
+  panEl.appendChild(t);
+  panEl.appendChild(document.createTextNode("L'assistant suit votre progression : action, nature des entrées, puis audience de la sortie."));
+}
+function render(){renderSteps();renderQuestion();if(answers.length===3){renderVerdict();}}
+render();
 })();
 </script>
 

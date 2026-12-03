@@ -59,6 +59,42 @@ details.acc[open] .acc-chev{color:var(--accent);border-color:var(--accent)}
 .pager a{color:var(--accent);text-decoration:none}
 .foot{margin-top:30px;color:var(--muted);font-size:12px}
 a{color:var(--accent)}
+.sim{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:16px 18px;margin:18px 0}
+.sim .sim-note{color:var(--muted);font-size:12.5px;margin:10px 0 0}
+.sim-row{display:flex;align-items:center;gap:12px;margin:10px 0;flex-wrap:wrap}
+.sim-row label{font-size:13.5px;color:var(--muted);min-width:210px}
+.sim-row input[type=range]{flex:1;min-width:140px;accent-color:var(--accent)}
+.sim-val{font-family:var(--mono);font-size:14px;min-width:100px;text-align:right}
+.sim-out{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:14px}
+.sim-k{background:var(--card2);border:1px solid var(--border);border-radius:10px;padding:10px 12px}
+.sim-k .n{font-family:var(--mono);font-size:20px;font-weight:700}
+.sim-k .l{color:var(--muted);font-size:12px}
+.sim-bar{height:10px;background:var(--card2);border:1px solid var(--border);border-radius:6px;overflow:hidden;margin:6px 0}
+.sim-bar i{display:block;height:100%;background:var(--accent);transition:width .25s}
+.sim-bar i.lost{background:var(--lost)}
+.sim-bar i.won{background:var(--won)}
+.sim textarea{width:100%;background:#12151b;color:var(--fg);border:1px solid var(--border);border-radius:10px;padding:10px 12px;font:14px/1.6 system-ui;resize:vertical}
+.sim-btns{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+.sim-btns button{background:var(--card2);border:1px solid var(--border);color:var(--fg);border-radius:999px;padding:7px 13px;font-size:13px;cursor:pointer}
+.sim-btns button:hover{border-color:var(--accent);color:var(--accent)}
+.sim-pan{border-radius:10px;padding:12px 15px;margin-top:10px;font-size:14px;border:1px solid var(--border);background:var(--card2)}
+.sim-pan.lost{border-color:var(--lost);background:rgba(231,76,60,.06)}
+.sim-pan.pending{border-color:var(--pending);background:rgba(241,196,15,.05)}
+.sim-pan.won{border-color:var(--won);background:rgba(46,204,113,.06)}
+.sim-pan.info{border-color:var(--accent);background:rgba(77,163,255,.06)}
+.sim-pan .p-t{font-weight:700;margin-bottom:4px}
+select.sim-sel{background:var(--card2);color:var(--fg);border:1px solid var(--border);border-radius:8px;padding:6px 10px;font-size:13.5px}
+.sim input[type=checkbox]{accent-color:var(--accent);width:16px;height:16px}
+/* compas a prompt */
+.comp-head{display:flex;align-items:baseline;gap:10px;margin:12px 0 4px}
+.comp-score{font-family:var(--mono);font-size:30px;font-weight:700;color:var(--accent)}
+.comp-cap{color:var(--muted);font-size:13px}
+.comp-row{display:flex;align-items:center;gap:10px;margin:7px 0}
+.comp-name{font-size:12px;font-weight:700;letter-spacing:.05em;color:var(--muted);min-width:110px}
+.comp-flag{font-weight:700;color:var(--won);min-width:18px;text-align:center}
+.comp-flag.no{color:var(--muted)}
+.comp-gauge{flex:1;min-width:120px}
+.comp-gauge .sim-bar{margin:0}
 @media (max-width:560px){h1{font-size:20px}}
 @media print{.topbar,.pager{display:none}body{background:#fff;color:#111}}
 </style>
@@ -158,6 +194,58 @@ a{color:var(--accent)}
     </ol>
     <p>Cette trame est votre artefact de fin de journée : elle rejoint le <a href="../parcours.html#fair">fair des pratiques</a> du parcours, où chacun présente la sienne.</p>
   </div>
+
+  <h2>Testez vos requêtes : le compas à prompt</h2>
+  <div class="prose"><p>Saisissez n'importe quelle requête ci-dessous : le compas détecte en direct les cinq ingrédients (rôle, contexte, tâche, contraintes, format) à partir de mots-clés. Testez la différence entre « résume ça » et une consigne complète.</p></div>
+  <div class="sim" id="compas">
+    <textarea id="compasText" rows="6" spellcheck="false">Résume ce rapport sur les écoles.</textarea>
+    <div class="comp-head"><span class="comp-score" id="compasScore">0/5</span><span class="comp-cap">ingrédients détectés</span></div>
+    <div class="comp-row"><span class="comp-name">RÔLE</span><span class="comp-flag no" id="fl-role">—</span><span class="comp-gauge"><span class="sim-bar"><i id="bar-role"></i></span></span></div>
+    <div class="comp-row"><span class="comp-name">CONTEXTE</span><span class="comp-flag no" id="fl-contexte">—</span><span class="comp-gauge"><span class="sim-bar"><i id="bar-contexte"></i></span></span></div>
+    <div class="comp-row"><span class="comp-name">TÂCHE</span><span class="comp-flag no" id="fl-tache">—</span><span class="comp-gauge"><span class="sim-bar"><i id="bar-tache"></i></span></span></div>
+    <div class="comp-row"><span class="comp-name">CONTRAINTES</span><span class="comp-flag no" id="fl-contraintes">—</span><span class="comp-gauge"><span class="sim-bar"><i id="bar-contraintes"></i></span></span></div>
+    <div class="comp-row"><span class="comp-name">FORMAT</span><span class="comp-flag no" id="fl-format">—</span><span class="comp-gauge"><span class="sim-bar"><i id="bar-format"></i></span></span></div>
+    <div class="sim-pan" id="compasMsg"><div class="p-t">Le compas attend votre requête.</div></div>
+    <p class="sim-note">Détection par mots-clés (majuscules et accents ignorés) : le compas repère des indices, pas le sens. Un 5/5 ne garantit pas une bonne consigne — il garantit qu'il y a de quoi travailler.</p>
+  </div>
+<script>
+(function(){
+var ta=document.getElementById("compasText"),score=document.getElementById("compasScore"),msg=document.getElementById("compasMsg");
+function strip(s){return s.normalize("NFD").replace(/[\u0300-\u036f]/g,"");}
+function norm(s){return strip(s.toLowerCase());}
+var INGS=[
+["role","RÔLE",/\b(tu es|vous êtes|en tant que|agis en|expert[e]?|spécialiste|rôle)\b/],
+["contexte","CONTEXTE",/\b(contexte|nous|notre|voici|coller|depuis|public|bénéficiaires|habitants|commune|asbl)\b/],
+["tache","TÂCHE",/\b(rédige|analyse|liste|résume|identifie|compare|propose|écris|reformule|classe|explique|prépare)\b/],
+["contraintes","CONTRAINTES",/\b(mots|longueur|ton|maximum|mini|max|sans jargon|accessible|professionnel|simple|bienveillant|ne pas|éviter)\b/],
+["format","FORMAT",/\b(tableau|liste|à puces|colonnes|paragraphes|format|chapô|faq|note d'une page|une page)\b/]
+];
+function hit(ing,text,rawLen){
+if(ing[0]==="contexte"&&rawLen>300)return true;
+return new RegExp(strip(ing[2].source),"i").test(text);
+}
+function update(){
+var raw=ta.value,text=norm(raw),found=[],n=0;
+INGS.forEach(function(ing){
+var ok=hit(ing,text,raw.length);
+if(ok){n++;found.push(ing[0]);}
+document.getElementById("bar-"+ing[0]).style.width=ok?"100%":"0";
+var fl=document.getElementById("fl-"+ing[0]);
+fl.textContent=ok?"✓":"—";fl.className="comp-flag"+(ok?"":" no");
+});
+score.textContent=n+"/5";
+var missing=INGS.filter(function(i){return found.indexOf(i[0])<0;}).map(function(i){return i[1];}).join(", ");
+var m;
+if(n<=1)m="C'est une page blanche. Commencez par : Tu es… Nous… Rédige… Max… Tableau.";
+else if(n<=3)m="Un bon début. Que manque-t-il ?";
+else if(n===4)m="Presque parfait — manque : "+missing+".";
+else m="Prêt à l'emploi. Enregistrez ce prompt dans votre bibliothèque.";
+msg.className="sim-pan"+(n===5?" won":n===4?" info":n>=2?" pending":"");
+msg.innerHTML='<div class="p-t">'+m+"</div>";
+}
+ta.addEventListener("input",update);update();
+})();
+</script>
 
   <h2>Quiz</h2>
   <details class="acc"><summary><span class="acc-head"><span class="acc-title">1. Quels sont les 5 ingrédients d'une bonne requête ?</span><span class="acc-chev">Réponse</span></span></summary><div class="acc-body">Rôle, contexte, tâche, contraintes, format. Inutiles à étiqueter, mais leur présence se voit : la réponse arrive du premier coup, sous la forme demandée.</div></details>

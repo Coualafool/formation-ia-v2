@@ -140,13 +140,13 @@ select.sim-sel{background:var(--card2);color:var(--fg);border:1px solid var(--bo
   <h2>Le simulateur d'empreinte : vos réflexes changent la barre</h2>
   <div class="prose"><p>Ordres de grandeur volontairement prudents (cf. section 1 — le diable est dans les mélanges de sources). Barre rouge : votre usage brut. Barre verte : avec les réflexes activés.</p></div>
   <div class="sim" id="sim-eco">
-    <div class="sim-row"><label for="eP">Requêtes de texte par jour</label><input type="range" id="eP" min="1" max="100" value="30"><span class="sim-val" id="ePv">30</span></div>
-    <div class="sim-row"><label for="eI">Générations d'images par semaine</label><input type="range" id="eI" min="0" max="50" value="5"><span class="sim-val" id="eIv">5</span></div>
+    <div class="sim-row"><label for="eP">Requêtes de texte par jour</label><input type="range" id="eP" min="1" max="100" value="30" aria-label="Nombre de requêtes de texte par jour"><span class="sim-val" id="ePv">30</span></div>
+    <div class="sim-row"><label for="eI">Générations d'images par semaine</label><input type="range" id="eI" min="0" max="50" value="5" aria-label="Nombre de générations d'images par semaine"><span class="sim-val" id="eIv">5</span></div>
     <div class="sim-row"><label for="eGroup"><input type="checkbox" id="eGroup" checked> Regrouper les questions d'un même dossier</label><span class="sim-val">−25 %</span></div>
     <div class="sim-row"><label for="eShort"><input type="checkbox" id="eShort" checked> Demander des réponses courtes quand ça suffit</label><span class="sim-val">−15 %</span></div>
     <div class="sim-row"><label for="eNoReg"><input type="checkbox" id="eNoReg" checked> Format précisé d'emblée (pas de régénération)</label><span class="sim-val">−20 %</span></div>
-    <div class="sim-bar"><i class="lost" id="eBase"></i></div>
-    <div class="sim-bar"><i class="won" id="eNet"></i></div>
+    <div class="sim-bar" aria-hidden="true"><i class="lost" id="eBase"></i></div>
+    <div class="sim-bar" aria-hidden="true"><i class="won" id="eNet"></i></div>
     <div class="sim-out">
       <div class="sim-k"><div class="n" id="eWh">—</div><div class="l">Wh par jour, usage brut</div></div>
       <div class="sim-k"><div class="n" id="eKwh">—</div><div class="l">kWh par an avec les réflexes</div></div>

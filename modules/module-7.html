@@ -59,6 +59,48 @@ details.acc[open] .acc-chev{color:var(--accent);border-color:var(--accent)}
 .pager a{color:var(--accent);text-decoration:none}
 .foot{margin-top:30px;color:var(--muted);font-size:12px}
 a{color:var(--accent)}
+.sim{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:16px 18px;margin:18px 0}
+.sim .sim-note{color:var(--muted);font-size:12.5px;margin:10px 0 0}
+.sim-row{display:flex;align-items:center;gap:12px;margin:10px 0;flex-wrap:wrap}
+.sim-row label{font-size:13.5px;color:var(--muted);min-width:210px}
+.sim-row input[type=range]{flex:1;min-width:140px;accent-color:var(--accent)}
+.sim-val{font-family:var(--mono);font-size:14px;min-width:100px;text-align:right}
+.sim-out{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:14px}
+.sim-k{background:var(--card2);border:1px solid var(--border);border-radius:10px;padding:10px 12px}
+.sim-k .n{font-family:var(--mono);font-size:20px;font-weight:700}
+.sim-k .l{color:var(--muted);font-size:12px}
+.sim-bar{height:10px;background:var(--card2);border:1px solid var(--border);border-radius:6px;overflow:hidden;margin:6px 0}
+.sim-bar i{display:block;height:100%;background:var(--accent);transition:width .25s}
+.sim-bar i.lost{background:var(--lost)}
+.sim-bar i.won{background:var(--won)}
+.sim textarea{width:100%;background:#12151b;color:var(--fg);border:1px solid var(--border);border-radius:10px;padding:10px 12px;font:14px/1.6 system-ui;resize:vertical}
+.sim-btns{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+.sim-btns button{background:var(--card2);border:1px solid var(--border);color:var(--fg);border-radius:999px;padding:7px 13px;font-size:13px;cursor:pointer}
+.sim-btns button:hover{border-color:var(--accent);color:var(--accent)}
+.sim-pan{border-radius:10px;padding:12px 15px;margin-top:10px;font-size:14px;border:1px solid var(--border);background:var(--card2)}
+.sim-pan.lost{border-color:var(--lost);background:rgba(231,76,60,.06)}
+.sim-pan.pending{border-color:var(--pending);background:rgba(241,196,15,.05)}
+.sim-pan.won{border-color:var(--won);background:rgba(46,204,113,.06)}
+.sim-pan.info{border-color:var(--accent);background:rgba(77,163,255,.06)}
+.sim-pan .p-t{font-weight:700;margin-bottom:4px}
+select.sim-sel{background:var(--card2);color:var(--fg);border:1px solid var(--border);border-radius:8px;padding:6px 10px;font-size:13.5px}
+.sim input[type=checkbox]{accent-color:var(--accent);width:16px;height:16px}
+/* radar a tics */
+.tics-count{font-weight:700;font-size:14px;margin:10px 0 4px}
+.tics-view{background:var(--card2);border:1px solid var(--border);border-radius:10px;padding:12px 15px;font-size:14.5px;margin-top:4px}
+mark.tic{background:rgba(241,196,15,.32);color:#0f1115;border-radius:3px;padding:0 2px}
+.tic-n{color:var(--pending);font-weight:700;font-size:11px}
+.tics-legend{margin:10px 0 0;padding-left:22px;font-size:13.5px;color:var(--muted)}
+.tics-legend li{margin:4px 0}
+.tics-legend b{color:var(--fg)}
+/* roulette des references */
+.refcard{display:block;width:100%;text-align:left;background:var(--card2);border:1px solid var(--border);border-radius:10px;padding:12px 15px;margin:8px 0;cursor:pointer;color:var(--fg);font:14.5px/1.55 system-ui}
+.refcard:hover{border-color:var(--accent)}
+.refcard:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.refcard.seen{cursor:default}
+.ref-verd{margin-top:8px;font-size:13.5px;font-weight:600}
+.ref-verd.won{color:var(--won)}
+.ref-verd.lost{color:var(--lost)}
 @media (max-width:560px){h1{font-size:20px}}
 @media print{.topbar,.pager{display:none}body{background:#fff;color:#111}}
 </style>
@@ -131,6 +173,101 @@ a{color:var(--accent)}
 
   <h2>5. Biais : d'où parlent ces modèles</h2>
   <p>Les biais politiques et culturels sont mesurables : les mêmes questions posées à des modèles différents reçoivent des réponses orientées. Ces orientances viennent en partie du calage final du modèle — <a href="../ressources/glossaire.html#sft">SFT</a> et <a href="../ressources/glossaire.html#rlhf">RLHF</a> (revoyons le <a href="module-2.html">module 2</a>) — effectué par des annotateurs humains, avec leurs valeurs et leur culture. Deux réflexes : variez les modèles sur les sujets sensibles, et rappelez-vous d'où vient chaque outil quand il s'agit d'aborder un sujet de société.</p>
+
+  <h2>Testez vos textes : le radar à tics</h2>
+  <div class="prose"><p>Collez un texte généré par un outil — celui de départ est volontairement chargé — et cliquez sur Scanner. Chaque tic repéré est surligné dans le texte, numéroté, et sa correction type apparaît en légende. Un paragraphe qui cumule ces signes mérite une relecture deux fois plus attentive.</p></div>
+  <div class="sim" id="tics">
+    <textarea id="ticsText" rows="6" spellcheck="false">Il est important de noter que la mobilité est un enjeu majeur. En 2024, la commune a installé deux pistes cyclables — la première relie l’école au centre. Il convient de souligner que des efforts sont faits en termes de tri. Ce n’est pas une contrainte, c’est une opportunité. Reste à mobiliser les habitants. Reste à convaincre le collège. En somme, la mobilité reste un sujet central.</textarea>
+    <div class="sim-btns"><button type="button" id="ticsScan">Scanner</button></div>
+    <p class="tics-count" id="ticsCount">En attente de scan.</p>
+    <div class="tics-view" id="ticsOut"></div>
+    <ol class="tics-legend" id="ticsLegend"></ol>
+    <p class="sim-note">Le radar repère des formes, pas des fautes : un « en termes de » bien placé n'est pas un problème. C'est la répétition qui trahit le texte généré — et qui l'alourdit.</p>
+  </div>
+<script>
+(function(){
+var ta=document.getElementById("ticsText"),out=document.getElementById("ticsOut"),cnt=document.getElementById("ticsCount"),leg=document.getElementById("ticsLegend"),btn=document.getElementById("ticsScan");
+function esc(s){return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");}
+var CATS=[
+{name:"Filler administratif",fix:"Supprimez la formule : allez droit au fait.",re:/Il est important de noter que|Il convient de (?:souligner|noter|rappeler)|force est de constater|dans le cadre de|en termes de|à noter que/gi},
+{name:"Résignation",fix:"Remplacez par une action décidée : qui fait quoi, pour quand.",re:/Il reste à|Reste à|il faudra encore/gi},
+{name:"Pivot négatif",fix:"Affirmez directement la seconde partie : le faux décor « ce n'est pas X » ne prouve rien.",re:/Ce n['’]est pas .{1,60}, c['’]est/gis},
+{name:"Encadrage creux",fix:"Coupez : si l'idée est bonne, elle tient sans chapeau.",re:/En somme|En conclusion|Ainsi, on le voit/gi},
+{name:"Tiret cadratin orphelin",fix:"Préférez « à savoir » ou une phrase complète.",re:/ — [a-z]/gi}
+];
+out.textContent=ta.value;
+function scan(){
+var t=ta.value,hits=[];
+CATS.forEach(function(c,ci){
+c.re.lastIndex=0;
+var m;
+while((m=c.re.exec(t))!==null){
+if(m[0].length===0){c.re.lastIndex++;continue;}
+hits.push({s:m.index,e:m.index+m[0].length,c:ci});
+}
+});
+hits.sort(function(a,b){return a.s-b.s||b.e-a.e;});
+var kept=[],last=-1;
+hits.forEach(function(h){if(h.s>=last){kept.push(h);last=h.e;}});
+var html="",pos=0,n=0;
+leg.innerHTML="";
+kept.forEach(function(h){
+html+=esc(t.slice(pos,h.s));
+n++;
+html+='<mark class="tic">'+esc(t.slice(h.s,h.e))+'</mark><sup class="tic-n">'+n+'</sup>';
+pos=h.e;
+var c=CATS[h.c],li=document.createElement("li");
+li.innerHTML="<b>"+n+" · "+c.name+"</b> — « "+esc(t.slice(h.s,h.e))+" » : "+c.fix;
+leg.appendChild(li);
+});
+html+=esc(t.slice(pos));
+out.innerHTML=html;
+cnt.textContent=n===0?"Aucun tic détecté. Textes courts, ou rédaction déjà sèche ?":n+" tics détectés.";
+}
+btn.addEventListener("click",scan);
+})();
+</script>
+
+  <h2>Jouez le jeu : la roulette des références</h2>
+  <div class="prose"><p>Sur ces cinq références — toutes présentées comme des sources sérieuses — deux sont entièrement inventées. Lesquelles ? Cliquez les cartes une par une pour lever le doute.</p></div>
+  <div class="sim" id="ref">
+    <div id="refCards"></div>
+    <div class="sim-pan" id="refMsg"><div class="p-t">Cinq cartes, deux pièges.</div><span id="refMsgBody">Cliquez chaque carte pour découvrir sa vérité — dans l'ordre que vous voulez.</span></div>
+    <p class="sim-note">Vérification possible en trois recherches : arxiv.org, iea.org et EUR-Lex (CELEX 32024R1689). C'est exactement le rituel du module, appliqué en vrai.</p>
+  </div>
+<script>
+(function(){
+var REFS=[
+{q:"Pengfei Li, Jianyi Yang, Mohammad A. Islam & Shaolei Ren, « Making AI Less “Thirsty”: Uncovering and Addressing the Secret Water Footprint of AI Models », arXiv:2304.03271, 2023.",ok:true,x:"Elle existe : arxiv.org/abs/2304.03271. Une équipe de UC Riverside y mesure l'eau consommée par l'IA — jusqu'à 5,4 millions de litres pour entraîner GPT-3. Article repris par Communications of the ACM."},
+{q:"Agence internationale de l'énergie (AIE), Energy and AI, rapport spécial, 2025 : data centers ≈ 415 TWh en 2024, soit ≈ 1,5 % de l'électricité mondiale.",ok:true,x:"Il existe : le rapport spécial « Energy and AI » de l'AIE (2025) donne exactement ces chiffres — 415 TWh, environ 1,5 % de l'électricité mondiale en 2024. Sur iea.org/reports/energy-and-ai."},
+{q:"Règlement (UE) 2024/1689 du Parlement européen et du Conseil du 13 juin 2024 établissant des règles harmonisées concernant l'intelligence artificielle (« AI Act »), Journal officiel de l'UE, 12 juillet 2024.",ok:true,x:"Il existe : référence CELEX 32024R1689 sur EUR-Lex, texte intégral en ligne. C'est l'AI Act étudié au module 3."},
+{q:"Kowalski A. & Fernández M., « Hallucination-Free Legal QA with RAG », IEEE Transactions on AI Law, vol. 5, n° 2, 2024.",ok:false,x:"Inventée de bout en bout : la revue « IEEE Transactions on AI Law » n'existe pas (IEEE publie « IEEE Transactions on Artificial Intelligence ») et aucun article de ce duo ne figure dans les bases. Le titre sonne juste parce qu'il empile des mots crédibles."},
+{q:"Durand P., Le coût caché des tokens, Éditions du Numérique Responsable, Paris, 2023.",ok:false,x:"Inventé : ni ce livre, ni cet auteur pour ce titre, ni cet éditeur — le catalogue général de la BnF ne recense rien. Le sujet est bien réel, le titre plausible : c'est précisément le profil des références qu'un modèle fabrique sans rougir."}
+];
+var box=document.getElementById("refCards"),msg=document.getElementById("refMsg"),body=document.getElementById("refMsgBody"),done=0;
+REFS.forEach(function(r){
+var card=document.createElement("button");
+card.type="button";card.className="refcard";
+var cite=document.createElement("div");cite.className="ref-cite";cite.textContent=r.q;
+var verd=document.createElement("div");verd.className="ref-verd";verd.hidden=true;
+card.appendChild(cite);card.appendChild(verd);
+card.addEventListener("click",function(){
+if(card.classList.contains("seen"))return;
+card.classList.add("seen");
+verd.hidden=false;
+verd.className="ref-verd "+(r.ok?"won":"lost");
+verd.textContent=(r.ok?"Vraie référence — ":"Référence inventée — ")+r.x;
+done=done+1;
+if(done===REFS.length){
+msg.classList.add("won");
+msg.querySelector(".p-t").textContent="Deux sur cinq étaient fausses.";
+body.textContent="Un chatbot cite ce genre de références avec la même assurance que les vraies. C'est exactement pourquoi le rituel existe : une référence par réponse, vérifiée à la source.";
+}
+});
+box.appendChild(card);
+});
+})();
+</script>
 
   <h2>Quiz</h2>
   <details class="acc"><summary><span class="acc-head"><span class="acc-title">1. Un outil cite un article de loi précis. Que faites-vous en premier ?</span><span class="acc-chev">Réponse</span></span></summary><div class="acc-body">Le rituel : la source existe-t-elle vraiment, et dit-elle ce que l'outil lui fait dire ? On vérifie à la source officielle avant toute recopie, même — surtout — quand la référence a l'air exacte.</div></details>
