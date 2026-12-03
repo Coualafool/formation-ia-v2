@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>La galerie des échecs — L'IA en conscience (formation v2)</title>
+<style>
+:root{--bg:#0f1115;--card:#171a21;--card2:#1d212b;--border:#2a2f3a;--fg:#e6e9ef;--muted:#9aa3b2;--accent:#4da3ff;--won:#2ecc71;--lost:#e74c3c;--pending:#f1c40f;--draft:#7f8c8d;--mono:ui-monospace,SFMono-Regular,Menlo,monospace}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.65 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.wrap{max-width:900px;margin:0 auto;padding:0 20px 80px}
+h1{font-size:24px;line-height:1.25;margin:22px 0 6px}
+.sub{color:var(--muted);font-size:15px;margin:0 0 24px}
+h2{font-size:19px;margin:32px 0 10px}
+.prose{max-width:72ch}
+.tag{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--accent);border:1px solid rgba(77,163,255,.35);border-radius:999px;padding:2px 10px;margin-bottom:6px}
+h4{margin:0 0 8px;font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
+.badge{font-size:10.5px;font-weight:700;color:var(--accent);background:rgba(77,163,255,.14);padding:1px 7px;border-radius:10px;white-space:nowrap}
+.badge.won{color:var(--won);background:rgba(46,204,113,.15)}
+.badge.lost{color:var(--lost);background:rgba(231,76,60,.16)}
+.badge.pending{color:var(--pending);background:rgba(241,196,15,.14)}
+.badge.draft{color:var(--draft);background:rgba(127,140,141,.16)}
+details.acc{background:var(--card);border:1px solid var(--border);border-radius:12px;overflow:hidden;transition:border-color .15s;margin-bottom:10px}
+details.acc summary{list-style:none;cursor:pointer;padding:14px 18px;transition:background .15s ease}
+details.acc summary::-webkit-details-marker{display:none}
+details.acc summary:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+details.acc:hover{border-color:var(--accent)}
+details.acc[open]{border-color:var(--accent)}
+details.acc[open] summary{border-bottom:1px solid var(--border);background:var(--card2)}
+.acc-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.acc-title{font-weight:700;font-size:15.5px}
+.acc-chev{margin-left:auto;color:var(--muted);font-size:12px;font-weight:600;border:1px solid var(--border);border-radius:999px;padding:3px 10px;white-space:nowrap}
+details.acc[open] .acc-chev{color:var(--accent);border-color:var(--accent)}
+.acc-body{padding:6px 18px 16px}
+.acc-body h5{margin:14px 0 6px;font-size:12px;letter-spacing:.07em;text-transform:uppercase;color:var(--accent)}
+.exo{background:var(--card2);border:1px solid var(--border);border-left:3px solid var(--accent);border-radius:10px;padding:14px 16px;margin:16px 0}
+.exo .exo-t{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--accent);margin-bottom:8px}
+.rituel{border:1px solid var(--won);border-radius:12px;padding:14px 18px;margin:16px 0;background:rgba(46,204,113,.06)}
+.rituel .r-t{font-weight:800;color:var(--won);margin-bottom:6px}
+.pager{display:flex;justify-content:space-between;gap:12px;margin-top:40px;padding-top:16px;border-top:1px solid var(--border);font-size:14px}
+.pager a{color:var(--accent);text-decoration:none}
+.foot{margin-top:30px;color:var(--muted);font-size:12px}
+a{color:var(--accent)}
+pre.prompt{background:#12151b;border:1px solid var(--border);border-radius:10px;padding:12px 14px;font:13.5px/1.6 var(--mono);overflow-x:auto;white-space:pre-wrap}
+@media (max-width:560px){h1{font-size:20px}}
+@media print{.pager{display:none}body{background:#fff;color:#111}pre.prompt{border:1px solid #999}}
+.topbar{position:sticky;top:0;z-index:9;background:rgba(15,17,21,.96);border-bottom:1px solid var(--border)}
+.topbar nav{max-width:1200px;margin:0 auto;display:flex;gap:2px;flex-wrap:wrap;padding:10px 14px;font-size:13.5px}
+.topbar a{color:var(--muted);text-decoration:none;padding:6px 10px;border-radius:8px}
+.topbar a:hover{color:var(--fg);background:var(--card2)}
+.topbar a.here{color:var(--accent);background:rgba(77,163,255,.12);font-weight:700}
+</style>
+</head>
+<body>
+<div class="topbar"><nav>
+<a href="../index.html">Accueil</a>
+<a href="../parcours.html">Parcours</a>
+<a href="../modules/module-1.html">1</a>
+<a href="../modules/module-2.html">2</a>
+<a href="../modules/module-3.html">3</a>
+<a href="../modules/module-4.html">4</a>
+<a href="../modules/module-5.html">5</a>
+<a href="../modules/module-6.html">6</a>
+<a href="../modules/module-7.html">7</a>
+<a href="../modules/module-8.html">8</a>
+<a href="boite-outils.html">Boîte à outils</a>
+<a href="prompts-qui-echouent.html" class="here">Échecs</a>
+<a href="affiche-a3.html">Affiche A3</a>
+<a href="glossaire.html">Glossaire</a>
+<a href="prompts-qui-echouent.html">Échecs</a>
+<a href="affiche-a3.html">Affiche A3</a>
+</nav></div>
+<div class="wrap">
+<div class="tag">FORMATION V2 · RESSOURCE</div>
+<h1>La galerie des échecs : 10 prompts qui ratent, et pourquoi</h1>
+<p class="sub">Chaque entrée de cette galerie est un cas composite, construit à partir d'usages réellement observés en commune et en CPAS : plusieurs petites imprécisions cumulées dans une même demande. Les décrire franchement, c'est moins pour faire peur que pour montrer que l'échec est prévisible — donc évitable.</p>
+
+<div class="exo"><div class="exo-t">Avertissement</div>Ces échecs sont instructifs précisément parce qu'ils sont tentants : chaque prompt raté est une phrase qu'on a tous envie d'écrire un mardi pressé. Ouvrez chaque cas, lisez le diagnostic, puis copiez la version corrigée telle quelle dans votre outil.</div>
+
+<section aria-label="Les dix échecs">
+
+<details class="acc">
+<summary><span class="acc-head"><span class="acc-title">Échec n° 1 — « Résume ce rapport. »</span><span class="badge">Module 5</span><span class="acc-chev">5 ingrédients</span></span><br>Une phrase sans contexte : vous recevrez trois pages de généralités sans un seul chiffre.</summary>
+<div class="acc-body">
+<h5>Ce qu'on a demandé</h5>
+<pre class="prompt">Résume ce rapport.</pre>
+<h5>Ce que l'IA a produit</h5>
+<p>Trois pages de prose lisse : « ce rapport aborde des enjeux importants pour la commune », « plusieurs pistes sont évoquées ». Aucun chiffre, aucune date, aucun nom de service. Le conseiller communal qui devait l'utiliser en commission a refermé le document au deuxième paragraphe.</p>
+<h5>Pourquoi ça a raté</h5>
+<p>Au compas à prompt du module 5, cette requête score 1/5 : un verbe d'action, mais pas de rôle, pas de contexte, pas de contraintes, pas de format. L'IA ne sait ni pour qui elle écrit (un élu non spécialiste ? le collège ?), ni la longueur attendue, ni ce qu'elle doit extraire. Elle produit alors la réponse moyenne de toutes les réponses possibles — c'est-à-dire rien d'exploitable.</p>
+<h5>Refaire autrement</h5>
+<pre class="prompt">Tu es analyste de politique publique. Voici le rapport [coller l'extrait ou le fichier].
+Rédige une note d'UNE page pour un élu communal non spécialiste.
+CONTENU : 5 faits saillants chiffrés ; 3 recommandations hiérarchisées avec coût
+et délai estimés quand le rapport les donne ; les 2 points de vigilance politique.
+CONTRAINTES : chaque chiffre doit renvoyer à une page du rapport ; aucun chiffre
+que le rapport ne contient ; ton neutre.
+FORMAT : chapô 3 lignes + 3 sections.</pre>
+</div>
+</details>
+
+<details class="acc">
+<summary><span class="acc-head"><span class="acc-title">Échec n° 2 — L'article « clés en main » sur les biodéchets</span><span class="badge">Module 2 · Rituel</span><span class="acc-chev">Hallucination</span></span><br>Aucune donnée fournie : l'IA a comblé les trous, dates et prix compris.</summary>
+<div class="acc-body">
+<h5>Ce qu'on a demandé</h5>
+<pre class="prompt">Écris un article sur la nouvelle collecte des biodéchets.</pre>
+<h5>Ce que l'IA a produit</h5>
+<p>Un article de 400 mots au ton triomphant, avec une date de démarrage (1er mars, inventée), un prix du sac prépayé (4,50 €, inventé) et une « grande mobilisation citoyenne » que personne n'a organisée. L'article était prêt à publier — et faux sur les trois seules informations qui comptaient.</p>
+<h5>Pourquoi ça a raté</h5>
+<p>Un modèle de langage prédit la suite la plus probable ; quand une information manque, il ne laisse pas un blanc, il fabrique ce qui ressemble à une réponse. L'hallucination n'est pas un bug ici, elle est structurelle (module 2) : sans données fournies ni consigne de prudence, l'IA comble mécaniquement tous les trous avec du plausible.</p>
+<h5>Refaire autrement</h5>
+<pre class="prompt">Tu es chargé de communication publique communale. Voici l'info officielle du service
+[dater, coller le communiqué ou la fiche technique]. Rédige un article de 150 mots
+pour notre bulletin, en langage simple pour les habitants.
+CONTRAINTES : n'utilise QUE les dates, prix et modalités cités ci-dessus ; si une
+info nécessaire manque, écris « à confirmer » plutôt que de deviner ; ton
+pédagogique et factuel, pas triomphant.
+FORMAT : titre + chapô + 2 paragraphes + « En pratique » à puces.</pre>
+</div>
+</details>
+
+<details class="acc">
+<summary><span class="acc-head"><span class="acc-title">Échec n° 3 — La politique d'usage en une seule demande</span><span class="badge">Module 5</span><span class="acc-chev">Échafaudage</span></span><br>Cinq pages de template creux, jamais relues par le service.</summary>
+<div class="acc-body">
+<h5>Ce qu'on a demandé</h5>
+<pre class="prompt">Fais-moi une politique d'usage de l'IA pour mon service.</pre>
+<h5>Ce que l'IA a produit</h5>
+<p>Cinq pages d'un règlement générique : « les outils devront être utilisés de manière responsable », « les données sensibles seront protégées ». Rien qui nomme un outil, un rôle, une procédure du service. Le document a dormi dans un dossier partagé, faute d'être discutables dans le détail.</p>
+<h5>Pourquoi ça a raté</h5>
+<p>La demande est monolithique : elle concentre arbitrage stratégique, connaissance du terrain et rédaction dans une seule phrase. Or ce sont trois tâches distinctes. Sans échafaudage — planifier d'abord, trancher les points sensibles ensuite, rédiger à la fin — l'IA remplit un gabarit à la place de vous faire décider (module 5).</p>
+<h5>Refaire autrement</h5>
+<pre class="prompt">Étape 1 — Ne rédige rien encore. Pour rédiger une politique d'usage de l'IA pour
+mon service communal, pose-moi d'abord les 8 questions décisives (outils réellement
+utilisés, types de pièces manipulées, qui valide, outils déjà approuvés par la
+commune...).
+Étape 2 — Sur mes réponses, propose un plan en 5 sections + la liste des points
+sur lesquels un arbitrage humain reste nécessaire.
+Étape 3 — Ce n'est qu'après ma validation que tu rédigeras une section à la fois,
+en citant mes décisions exactes, environ 200 mots par section.</pre>
+</div>
+</details>
+
+<details class="acc">
+<summary><span class="acc-head"><span class="acc-title">Échec n° 4 — « Ce règlement est-il légal ? »</span><span class="badge">Module 3</span><span class="acc-chev">Responsabilité</span></span><br>Réponse obtenue : « Oui, parfaitement conforme. » Personne n'a signé à votre place.</summary>
+<div class="acc-body">
+<h5>Ce qu'on a demandé</h5>
+<pre class="prompt">Ce règlement est-il légal ? [règlement de police administrative collé]</pre>
+<h5>Ce que l'IA a produit</h5>
+<p>Un « Oui, parfaitement conforme » rassurant, suivi de deux paragraphes vagues sur « le respect des principes généraux du droit ». Aucune analyse article par article, aucun texte de référence cité. Le règlement a passé le conseil — jusqu'au recours.</p>
+<h5>Pourquoi ça a raté</h5>
+<p>Mauvais rôle, mauvaise question (module 3) : l'IA ne juge pas la légalité, et surtout, sa réponse n'engage personne — alors que l'agent, lui, signe et assume la responsabilité du texte qu'il propose au collège. Un modèle n'a pas accès au dernier arrêt de jurisprudence ni à la circulaire provinciale, et il répond avec une assurance inverse à sa fiabilité.</p>
+<h5>Refaire autrement</h5>
+<pre class="prompt">Tu es juriste assistant d'une administration communale. Ne conclus jamais sur la
+légalité : c'est au service juridique et à l'avocat de la commune de trancher.
+À partir du règlement [coller], liste les points à vérifier contre
+[réglementation / loi mentionnée] et cite pour chacun l'article concerné, en
+signalant explicitement ceux où tu n'es pas sûr et ceux qui dépendent d'une
+jurisprudence que tu ne connais peut-être pas.</pre>
+</div>
+</details>
+
+<details class="acc">
+<summary><span class="acc-head"><span class="acc-title">Échec n° 5 — Les subsides wallons « trouvés » par le chatbot</span><span class="badge">Module 7 · Rituel</span><span class="acc-chev">Références</span></span><br>Numéros de circulaires parfaitement plausibles — et faux.</summary>
+<div class="acc-body">
+<h5>Ce qu'on a demandé</h5>
+<pre class="prompt">Trouve-moi les subsides wallons pour des pistes cyclables.</pre>
+<h5>Ce que l'IA a produit</h5>
+<p>Une liste de cinq « programmes », chacun avec un numéro de circulaire, un taux de subvention et une date de clôture. Deux programmes existent (avec d'autres chiffres), les trois autres nulle part. La note pour le collège citait tout en bloc.</p>
+<h5>Pourquoi ça a raté</h5>
+<p>La recherche documentaire intégrée aux chatbots reste peu fiable : le modèle recrée des références ressemblantes plutôt qu'il ne les consulte (module 7). En matière de subsides, le prix de l'erreur n'est pas une gêne mais une décision engagée : une référence non vérifiée publiée au nom du service, c'est une erreur officielle.</p>
+<h5>Refaire autrement</h5>
+<pre class="prompt">Tu es assistant de recherche en finances locales wallonnes. Pour identifier les
+subsides applicables à une piste cyclable communale :
+1. Ne cite qu'une source si tu indiques son nom exact et son adresse ; si tu doutes
+de l'existence exacte d'un programme, écris « à vérifier ».
+2. Aucun numéro de circulaire ou de MONITEUR que tu ne peux pas citer intégralement.
+3. Termine par une liste de vérification : où chercher (site de la Région wallonne,
+Service public de Wallonie, circulaire budgétaire), quels mots-clés, quelles dates
+à confirmer. La vérification à la source officielle reste à ma charge.</pre>
+</div>
+</details>
+
+<details class="acc">
+<summary><span class="acc-head"><span class="acc-title">Échec n° 6 — « Améliore ce texte. »</span><span class="badge">Module 7 · Radar à tics</span><span class="acc-chev">Critères</span></span><br>Sans critères d'amélioration, l'IA a ajouté du remplissage en papier glacé.</summary>
+<div class="acc-body">
+<h5>Ce qu'on a demandé</h5>
+<pre class="prompt">Améliore ce texte. [projet de note interne collé]</pre>
+<h5>Ce que l'IA a produit</h5>
+<p>Une déferlante de tics : « Il convient de souligner que… », « Dans le cadre de nos missions… », « Il est important de noter que la mobilité est un enjeu majeur ». Le texte est devenu plus long de 40 % et ne dit rien de plus qu'avant — mais avec des formules qui trahissent la machine.</p>
+<h5>Pourquoi ça a raté</h5>
+<p>« Améliorer » sans définir « meilleur », c'est laisser l'IA optimiser la moyenne statistique : or la moyenne des textes administratifs francophones est précisément ce remplissage (module 7, radar à tics). L'IA n'a pas de goût — elle a des critères, et vous ne lui en avez donné aucun.</p>
+<h5>Refaire autrement</h5>
+<pre class="prompt">Tu es rédacteur pour une administration communale. Réécris la note [coller] avec
+ces critères précis, dans cet ordre d'importance :
+1. Niveau de lecture : compréhensible par un conseiller communal non spécialiste,
+phrases de 20 mots maximum.
+2. Chaque phrase apporte une information nouvelle (supprime toute phrase qui ne
+ferait que faire joli).
+3. Interdiction des formules creuses (« il convient de », « dans le cadre de »,
+« il est important de noter que », « enjeu majeur »).
+4. Les arguments concrets (chiffres, délais, exemples de terrain) passent avant
+les qualifications.
+Garde ma longueur ou moins. Signale en fin de réponse les passages où l'info me
+semble manquer.</pre>
+</div>
+</details>
+
+<details class="acc">
+<summary><span class="acc-head"><span class="acc-title">Échec n° 7 — Le compte rendu qui tranche ce qui ne l'était pas</span><span class="badge">Module 2</span><span class="acc-chev">Complétion</span></span><br>Notes brutes en entrée ; décisions imaginaires en sortie.</summary>
+<div class="acc-body">
+<h5>Ce qu'on a demandé</h5>
+<pre class="prompt">Fais un compte rendu propre avec mes notes. [notes brutes collées]</pre>
+<h5>Ce que l'IA a produit</h5>
+<p>Un compte rendu impeccable de mise en forme — qui annonce « le collège décide de reporter le projet à septembre » alors que la réunion s'est séparée sans vote sur ce point. Trois phrases coupées de mes notes (« budget → ? voir échevin ») sont devenues trois décisions affirmées.</p>
+<h5>Pourquoi ça a raté</h5>
+<p>L'IA ne peut pas savoir ce qui a été tranché ou non : elle voit du texte et produit le texte le plus cohérent possible (module 2). Un blanc dans vos notes n'est pas, pour elle, un mystère à signaler — c'est un trou à boucher. Elle complète, mécaniquement, et le faux prend l'apparence du propre.</p>
+<h5>Refaire autrement</h5>
+<pre class="prompt">Tu es secrétaire de séance. Voici mes notes brutes [coller], souvent incomplètes.
+Produis un relevé de décisions : chaque ligne = décision | responsable | échéance.
+CONTRAINTES : ne consigne comme décision que ce qui est explicitement acté dans mes
+notes ; signale séparément ce qui est resté à l'état de discussion ; liste à part
+les points flous ou incomplets de mes notes au lieu de les inventer — pose-moi les
+questions correspondantes.</pre>
+</div>
+</details>
+
+<details class="acc">
+<summary><span class="acc-head"><span class="acc-title">Échec n° 8 — L'image du parc peuplée de faux citoyens</span><span class="badge">Modules 3-4</span><span class="acc-chev">Transparence</span></span><br>Photo-réaliste, « habitants » fictifs presque reconnaissables — publiés sans mention.</summary>
+<div class="acc-body">
+<h5>Ce qu'on a demandé</h5>
+<pre class="prompt">Génère une image du nouveau parc pour le bulletin.</pre>
+<h5>Ce que l'IA a produit</h5>
+<p>Une scène photo-réaliste : un parc magnifique, et au premier plan des « citoyens » fictifs mais si crédibles qu'un lecteur a demandé si c'était la photo de l'inauguration. L'un des visages rappelait fortement une commerçante du centre. Aucune mention d'origine synthétique n'accompagnait l'image.</p>
+<h5>Pourquoi ça a raté</h5>
+<p>Deux angles morts (modules 3-4) : aucun usage défini (illustrer une réalisation passée ? un projet ?), donc l'IA a fait du « photo-journalisme » implicite ; et aucune transparence prévue, alors qu'une image générée diffusée au public doit être identifiée comme telle — c'est une obligation, pas une politesse. Les visages « reconnaissables » ajoutent un risque portrait.</p>
+<h5>Refaire autrement</h5>
+<pre class="prompt">Génère une illustration du nouveau parc [décrire : pelouse, aires de jeux,
+plantations, bancs] pour illustration d'article de bulletin communal.
+CONTRAINTES : style illustration vue d'ensemble, lumineux, légèrement stylisé
+(pas photoréalisme) ; AUCUNE personne au premier plan ni visage identifiable ;
+aucune logo ni enseigne réel.
+Note : l'image sera légendée « image générée par intelligence artificielle ».</pre>
+</div>
+</details>
+
+<details class="acc">
+<summary><span class="acc-head"><span class="acc-title">Échec n° 9 — « Tu es le bourgmestre, réponds à ce citoyen furieux »</span><span class="badge">Module 5 · Rôle</span><span class="acc-chev">Engagement</span></span><br>Ton obséquieux en sortie, et « tout sera réglé en mars » — sans mandat pour le promettre.</summary>
+<div class="acc-body">
+<h5>Ce qu'on a demandé</h5>
+<pre class="prompt">Tu es le bourgmestre, réponds à ce citoyen furieux. [courrier du citoyen collé]</pre>
+<h5>Ce que l'IA a produit</h5>
+<p>Une lettre obséquieuse qui excuse la commune avant d'avoir vérifié quoi que ce soit, et promet que « tout sera réglé en mars ». Non mandatée pour promettre un délai, l'IA a pris l'engagement la plus courte pour calmer le ton — au nom du collège.</p>
+<h5>Pourquoi ça a raté</h5>
+<p>Le rôle assigné est précisément celui qui engage juridiquement et politiquement la commune (module 5) : le bourgmestre parle au nom de tous. Sans contraintes d'engagement — pas de date, pas de montant, pas de reconnaissance de faute — l'IA optimise la satisfaction immédiate du lecteur, pas la protectabilité de la position communale.</p>
+<h5>Refaire autrement</h5>
+<pre class="prompt">Tu es chargé de communication communale, pas un membre du collège. Rédige une
+réponse préliminaire à ce courrier de citoyen [coller] : ton respectueux et calme,
+qui accuse réception, reformule la plainte pour montrer qu'elle est comprise, et
+rappelle les éléments de procédure connus [coller].
+INTERDICTIONS STRICTES : n'engage ni date, ni montant, ni reconnaissance de
+responsabilité ; ne rien affirmer sur le fond tant que l'instruction n'est pas faite.
+TERMINE par proposer une rencontre avec le service concerné et laisse [2] créneaux
+en attente de validation par l'échevin compétent.</pre>
+</div>
+</details>
+
+<details class="acc">
+<summary><span class="acc-head"><span class="acc-title">Échec n° 10 — La traduction néerlandaise mot à mot</span><span class="badge">Module 5 · Contexte</span><span class="acc-chev">Contexte</span></span><br>Traduction littérale, contresens administratif : les habitants n'y ont rien compris.</summary>
+<div class="acc-body">
+<h5>Ce qu'on a demandé</h5>
+<pre class="prompt">Traduis ce courrier en néerlandais pour nos habitants. [courrier collé]</pre>
+<h5>Ce que l'IA a produit</h5>
+<p>Un néerlandais administrativement littéral : « redevance » traduit par le mot juridique flamand qui ne désigne pas la même taxe communale, des tournures françaises calquées phrase par phrase, un registre de circulaire là où on parlait aux habitants. Contresens sur le point pratique central — qui paie quoi.</p>
+<h5>Pourquoi ça a raté</h5>
+<p>Sans contexte, une traduction est un exercice d'aveugle (module 5) : l'IA ne sait pas pour qui elle traduit (des habitants néerlandophones, pas des juristes), dans quel registre, ni que « redevance », « règlement de taxe » ou « taxe communale » n'ont pas d'équivalent automatique de l'autre côté de la frontière linguistique. Elle colle le mot le plus proche, pas le sens.</p>
+<h5>Refaire autrement</h5>
+<pre class="prompt">Tu es traducteur spécialisé en langage administratif belge. Traduis ce courrier
+en néerlandais pour des habitants non juristes [coller le courrier].
+CONTEXTE : destinataires = habitants néerlandophones de [commune] ; registre simple
+et chaleureux, pas un communiqué officiel.
+GLOSSAIRE IMPOSÉ (à utiliser pour ces termes) :
+- redevance communale → [terme exact retenu par votre service, ex. « gemeentelijke
+  belasting » — à confirmer]
+- règlement de taxe → [terme exact]
+- [autres termes techniques du courrier]
+Après traduction, relis-toi en comparant phrase par phrase au texte français et
+signale tout passage où le sens juridique pourrait glisser, avec une note pour
+relecture humaine avant envoi.</pre>
+</div>
+</details>
+
+</section>
+
+<h2>Le fil rouge</h2>
+<div class="rituel"><div class="r-t">Presque tous ces échecs se ramènent à deux gestes</div>Écrire une page blanche — une phrase pour une tâche qui en demandait cinq — ou prier l'IA de savoir ce qu'on ne lui a pas donné : la date, le contexte, les critères, la loi, le public. Les corrections de cette galerie ne sont pas des tours de passe-passe : ce sont les cinq ingrédients du compas à prompt, appliqués cas par cas. Avant chaque envoi, une question suffit : « qu'est-ce que la réponse ne peut pas savoir, et est-ce que je le lui ai écrit ? »</div>
+
+<p>Pour approfondir : <a href="../modules/module-5.html">module 5 — bien prompter</a>, <a href="../modules/module-7.html">module 7 — l'œil critique</a>. Pour les templates complets : <a href="boite-outils.html">la boîte à outils</a>. Pour les termes utilisés ici : <a href="glossaire.html">le glossaire</a>.</p>
+</div>
+<div class="wrap"><div class="foot">L'IA en conscience — formation v2 · contenu rédigé décembre 2026 · vérifier les données réglementaires à chaque usage</div></div>
+<script>
+(function(){document.querySelectorAll('details.acc').forEach(function(d){d.addEventListener('toggle',function(){if(!d.open)return;var g=d.closest('section');if(!g)return;g.querySelectorAll('details.acc[open]').forEach(function(o){if(o!==d)o.open=false;});});});})();
+</script>
+</body>
+</html>

@@ -21,6 +21,8 @@ modules/                    les 8 modules de la formation
 ressources/
   boite-outils.html         fiche A4, liste noire, politique d'usage, 6 templates
   glossaire.html            30 termes liés depuis tous les modules
+  prompts-qui-echouent.html   galerie de 10 prompts qui ratent, diagnostiqués et refaits
+  affiche-a3.html             affiche murale A3 paysage à imprimer (ingrédients, liste noire, rituel)
 exercices/
   exemple-audit.txt         extrait d'audit énergétique (synthèse — modules 1 et 5)
   exemple-reunion.txt       notes brutes de réunion (relevé de décisions — module 5)

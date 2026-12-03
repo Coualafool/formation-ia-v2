@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Affiche A3 — L'IA en conscience (formation v2)</title>
+<style>
+:root{--bg:#0f1115;--card:#171a21;--border:#2a2f3a;--fg:#e6e9ef;--muted:#9aa3b2;--accent:#4da3ff;--jamais:#e74c3c;--prudence:#f1c40f;--won:#2ecc71}
+*{box-sizing:border-box}
+body{margin:0;background:#080a0d;color:var(--fg);font:14pt/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+@page{size:A3 landscape;margin:8mm}
+.feuille{max-width:404mm;margin:10mm auto;padding:0 6mm 10mm;display:flex;flex-direction:column;gap:6mm}
+header{display:flex;justify-content:space-between;align-items:baseline;gap:10mm;border-bottom:2px solid var(--accent);padding-bottom:3mm}
+h1{font-size:28pt;line-height:1.1;margin:0}
+.entete-sub{color:var(--muted);font-size:13pt;white-space:nowrap}
+.grille{display:grid;grid-template-columns:1fr 1.22fr 1.05fr;gap:6mm;align-items:stretch}
+.panel{background:var(--card);border:1px solid var(--border);border-radius:4mm;padding:5mm 6mm;display:flex;flex-direction:column}
+.panel h2{font-size:22pt;line-height:1.2;margin:0 0 4mm;padding-bottom:2mm;border-bottom:1px solid var(--border)}
+.num{color:var(--accent);font-variant-numeric:tabular-nums}
+.ing{margin:0 0 3.5mm}
+.ing b{display:block;font-size:16pt;letter-spacing:.03em;color:var(--accent)}
+.ing span{font-size:14pt;color:var(--fg)}
+.regle{margin-top:auto;padding-top:3mm;border-top:1px dashed var(--border);font-size:14pt;font-style:italic}
+.ligne-noire{display:flex;gap:3mm;align-items:flex-start;margin:0 0 3.5mm}
+.badge{flex:none;font-size:11pt;font-weight:800;letter-spacing:.04em;text-transform:uppercase;border-radius:2mm;padding:.5mm 2.5mm;margin-top:.6mm;white-space:nowrap;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.badge.jamais{color:#fff;background:var(--jamais)}
+.badge.prudence{color:#111;background:var(--prudence)}
+.ligne-noire p{margin:0;font-size:14pt}
+.ligne-noire p i{display:block;font-size:12pt;color:var(--muted);font-style:normal}
+.rituel-sub{margin:0 0 4mm;font-size:14pt;font-weight:700;color:var(--won)}
+ol.reflexes{list-style:none;margin:0;padding:0;counter-reset:ref}
+ol.reflexes li{counter-increment:ref;display:flex;gap:4mm;align-items:flex-start;margin:0 0 5mm}
+ol.reflexes li::before{content:counter(ref);font-size:44pt;font-weight:900;line-height:.85;color:var(--won);font-variant-numeric:tabular-nums}
+ol.reflexes b{font-size:15.5pt}
+ol.reflexes span{font-size:14pt}
+.credo{border:2px solid var(--accent);border-radius:4mm;padding:4mm 6mm;text-align:center}
+.credo p{margin:0;font-size:16pt;font-weight:800}
+.foot{text-align:center;color:var(--muted);font-size:10.5pt}
+.ui{max-width:404mm;margin:0 auto;padding:4mm 6mm;display:flex;align-items:center;gap:6mm;flex-wrap:wrap}
+.ui button{font:13pt/1 system-ui,sans-serif;font-weight:700;color:#fff;background:var(--accent);border:0;border-radius:2.5mm;padding:3mm 6mm;cursor:pointer}
+.ui button:hover{filter:brightness(1.15)}
+.ui p{margin:0;color:var(--muted);font-size:11.5pt;max-width:220mm}
+@media print{
+:root{--bg:#fff;--card:#fff;--border:#000;--fg:#111;--muted:#333;--accent:#000;--won:#000;--jamais:#b3261e;--prudence:#f1c40f}
+body{background:#fff}
+.ui{display:none}
+.feuille{margin:0;max-width:none;padding:0}
+header{border-bottom-color:#000}
+.panel{border:1px solid #000;border-radius:0}
+.panel h2{border-bottom-color:#666}
+.ing b,.num,.badge.prudence,.ui,.credo{color:#000}
+.credo{border-color:#000}
+ol.reflexes li::before{color:#000}
+}
+.topbar{position:sticky;top:0;z-index:9;background:rgba(15,17,21,.96);border-bottom:1px solid var(--border)}
+.topbar nav{max-width:1200px;margin:0 auto;display:flex;gap:2px;flex-wrap:wrap;padding:10px 14px;font-size:13.5px}
+.topbar a{color:var(--muted);text-decoration:none;padding:6px 10px;border-radius:8px}
+.topbar a:hover{color:var(--fg);background:var(--card2)}
+.topbar a.here{color:var(--accent);background:rgba(77,163,255,.12);font-weight:700}
+</style>
+</head>
+<body>
+<div class="topbar"><nav>
+<a href="../index.html">Accueil</a>
+<a href="../parcours.html">Parcours</a>
+<a href="../modules/module-1.html">1</a>
+<a href="../modules/module-2.html">2</a>
+<a href="../modules/module-3.html">3</a>
+<a href="../modules/module-4.html">4</a>
+<a href="../modules/module-5.html">5</a>
+<a href="../modules/module-6.html">6</a>
+<a href="../modules/module-7.html">7</a>
+<a href="../modules/module-8.html">8</a>
+<a href="boite-outils.html">Boîte à outils</a>
+<a href="prompts-qui-echouent.html">Échecs</a>
+<a href="affiche-a3.html" class="here">Affiche A3</a>
+<a href="glossaire.html">Glossaire</a>
+<a href="prompts-qui-echouent.html">Échecs</a>
+<a href="affiche-a3.html">Affiche A3</a>
+</nav></div>
+
+<div class="ui">
+<button onclick="window.print()">Imprimer l'affiche</button>
+<p>Imprimer en A3 paysage, sans marges si possible — à plastifier et afficher là où se travaillent les brouillons.</p>
+</div>
+
+<div class="feuille">
+<header>
+<h1>L'IA en conscience — l'essentiel du service</h1>
+<div class="entete-sub">À IMPRIMER · AFFICHER AU MUR</div>
+</header>
+
+<div class="grille">
+
+<section class="panel" id="ingredients">
+<h2><span class="num">1 ·</span> Les 5 ingrédients d'une bonne requête</h2>
+<p class="ing"><b>RÔLE</b><span>Tu es [expert du domaine — ex. : chargé de communication publique].</span></p>
+<p class="ing"><b>CONTEXTE</b><span>[Ce que l'IA doit savoir : public, dossier, contraintes de fond.]</span></p>
+<p class="ing"><b>TÂCHE</b><span>[Verbe d'action + objet précis — ex. : rédige un article de 150 mots.]</span></p>
+<p class="ing"><b>CONTRAINTES</b><span>[Longueur, ton, niveau de lecture, éléments à citer ou éviter.]</span></p>
+<p class="ing"><b>FORMAT</b><span>[Tableau, liste, paragraphes — précisément la forme voulue.]</span></p>
+<p class="regle">Règle d'or : « la qualité de la requête détermine la qualité de la réponse ». Une requête précise dès le départ évite cinq allers-retours (et consomme moins).</p>
+</section>
+
+<section class="panel" id="liste-noire">
+<h2><span class="num">2 ·</span> La liste noire : ce qu'on ne colle jamais dans un chatbot</h2>
+<div class="ligne-noire"><span class="badge jamais">Jamais</span><p>Données nominatives de citoyens (nom + adresse, situation sociale, santé)<i>la conversation peut sortir de l'UE ou servir à entraîner un modèle</i></p></div>
+<div class="ligne-noire"><span class="badge jamais">Jamais</span><p>Dossiers confidentiels (urbanisme en litige, RH, marchés publics en cours)<i>Secret professionnel et loyauté des procédures</i></p></div>
+<div class="ligne-noire"><span class="badge jamais">Jamais</span><p>Délibérations et notes non publiques<i>Elles n'ont pas vocation à quitter vos outils</i></p></div>
+<div class="ligne-noire"><span class="badge jamais">Jamais</span><p>Mots de passe, accès, clés<i>Un chatbot n'est pas un coffre-fort</i></p></div>
+<div class="ligne-noire"><span class="badge prudence">Prudence</span><p>Documents sous clause de confidentialité<i>Vérifiez la clause avant tout téléversement</i></p></div>
+<div class="ligne-noire"><span class="badge prudence">Prudence</span><p>Toute pièce sensible, même anonymisée<i>L'anonymisation est plus fragile qu'elle n'y paraît</i></p></div>
+</section>
+
+<section class="panel" id="rituel">
+<h2><span class="num">3 ·</span> Le rituel de vérification</h2>
+<p class="rituel-sub">Trois réflexes, à chaque usage professionnel</p>
+<ol class="reflexes">
+<li><p><b>Exiger les sources</b><br><span>demandez à l'IA de citer (article, page, document) ce dont elle parle.</span></p></li>
+<li><p><b>Vérifier une référence par réponse</b><br><span>la source existe-t-elle ? dit-elle vraiment cela ?</span></p></li>
+<li><p><b>Ne jamais recopier</b> une date, un chiffre ou une base légale<span>sans contrôle à la source officielle.</span></p></li>
+</ol>
+</section>
+
+</div>
+
+<footer>
+<div class="credo"><p>« Ce que vous ne pouvez pas défendre vous-même, vous ne publiez pas. »</p></div>
+<p class="foot">L'IA en conscience — formation v2 · contenu rédigé décembre 2026 · vérifier les données réglementaires à chaque usage</p>
+</footer>
+</div>
+
+</body>
+</html>
