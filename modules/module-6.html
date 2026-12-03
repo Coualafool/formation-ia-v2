@@ -65,8 +65,8 @@ a{color:var(--accent)}
 </head>
 <body>
 <div class="topbar"><nav>
-<a href="index.html">Accueil</a>
-<a href="parcours.html">Parcours</a>
+<a href="../index.html">Accueil</a>
+<a href="../parcours.html">Parcours</a>
 <a href="module-1.html">1</a>
 <a href="module-2.html">2</a>
 <a href="module-3.html">3</a>
@@ -75,8 +75,8 @@ a{color:var(--accent)}
 <a href="module-6.html" class="here">6</a>
 <a href="module-7.html">7</a>
 <a href="module-8.html">8</a>
-<a href="boite-outils.html">Boîte à outils</a>
-<a href="glossaire.html">Glossaire</a>
+<a href="../ressources/boite-outils.html">Boîte à outils</a>
+<a href="../ressources/glossaire.html">Glossaire</a>
 </nav></div>
 <div class="wrap">
   <div class="tag">Module 6 · environ 45 min</div>
@@ -88,7 +88,7 @@ a{color:var(--accent)}
   <ul>
     <li>situer les grands outils en ligne et les précautions associées ;</li>
     <li>appliquer une grille de 5 critères à tout nouvel outil, y compris dans deux ans ;</li>
-    <li>comprendre le rôle du <a href="glossaire.html#harness">harness</a>, du <a href="glossaire.html#rag">RAG</a> et de l'exécution locale.</li>
+    <li>comprendre le rôle du <a href="../ressources/glossaire.html#harness">harness</a>, du <a href="../ressources/glossaire.html#rag">RAG</a> et de l'exécution locale.</li>
   </ul>
 
   <h2>1. Panorama des outils en ligne</h2>
@@ -110,22 +110,22 @@ a{color:var(--accent)}
     <li><strong>Qualité en français.</strong> Testez avec un de vos textes réels, pas avec une phrase générique.</li>
     <li><strong>Localisation des données.</strong> Où sont stockées et traitées les conversations ? Union européenne, États-Unis, ailleurs ?</li>
     <li><strong>Le contrat.</strong> Un DPA (accord de traitement des données) existe-t-il ? Vos données servent-elles à entraîner le modèle ? Pouvez-vous l'interdire ?</li>
-    <li><strong>Le coût réel.</strong> Abonnement fixe par personne, ou facturation à l'<a href="glossaire.html#api">API</a> au million de <a href="glossaire.html#token">tokens</a> ? Un usage intensif à l'API peut coûter plus cher qu'un grand abonnement.</li>
+    <li><strong>Le coût réel.</strong> Abonnement fixe par personne, ou facturation à l'<a href="../ressources/glossaire.html#api">API</a> au million de <a href="../ressources/glossaire.html#token">tokens</a> ? Un usage intensif à l'API peut coûter plus cher qu'un grand abonnement.</li>
     <li><strong>Fonctionne-t-il hors connexion ?</strong> En déplacement, en zone blanche, ou simplement quand le service tombe.</li>
   </ol>
 
   <h2>3. L'open source local : des poids que vous possédez</h2>
-  <p>Un modèle à <a href="glossaire.html#open-weights">poids ouverts</a> se télécharge : vous pouvez l'auditer, l'exécuter hors ligne sur votre machine, le modifier. Avec un outil comme <a href="glossaire.html#ollama">Ollama</a>, l'installation tient en quelques minutes et le chat se passe entièrement sur l'ordinateur : aucune donnée ne quitte la machine, ce qui change tout pour les dossiers sensibles.</p>
+  <p>Un modèle à <a href="../ressources/glossaire.html#open-weights">poids ouverts</a> se télécharge : vous pouvez l'auditer, l'exécuter hors ligne sur votre machine, le modifier. Avec un outil comme <a href="../ressources/glossaire.html#ollama">Ollama</a>, l'installation tient en quelques minutes et le chat se passe entièrement sur l'ordinateur : aucune donnée ne quitte la machine, ce qui change tout pour les dossiers sensibles.</p>
   <p>Les licences varient : la plupart autorisent l'usage gratuit, certaines imposent une mention ou une redevance au-delà d'une certaine taille d'entreprise — deux lignes de lecture avant déploiement suffisent souvent.</p>
   <p>Limite honnête : ces modèles restent plus modestes que les meilleurs modèles fermés, et leur qualité en français est variable. Pour de la rédaction courante, le fossé s'est nettement réduit ; pour des cas complexes, testez avant de promettre.</p>
 
   <h2>4. Le harness : la couche qui change tout</h2>
-  <p>Le modèle est le moteur ; le <a href="glossaire.html#harness">harness</a> est la voiture. C'est le logiciel construit autour du modèle : les outils qui lui permettent de lire un fichier, lancer une recherche web, écrire dans un tableur ; la mémoire qui persiste entre les séances ; les boucles qui l'obligent à agir, vérifier, corriger ; l'orchestration de sous-<a href="glossaire.html#agent">agents</a> qui travaillent en parallèle.</p>
+  <p>Le modèle est le moteur ; le <a href="../ressources/glossaire.html#harness">harness</a> est la voiture. C'est le logiciel construit autour du modèle : les outils qui lui permettent de lire un fichier, lancer une recherche web, écrire dans un tableur ; la mémoire qui persiste entre les séances ; les boucles qui l'obligent à agir, vérifier, corriger ; l'orchestration de sous-<a href="../ressources/glossaire.html#agent">agents</a> qui travaillent en parallèle.</p>
   <p>C'est pourquoi deux produits utilisant exactement le même modèle donnent des résultats opposés : l'un laisse le moteur seul dans son coin, l'autre lui donne des roues, des freins et un tableau de bord.</p>
   <p>Conséquence pratique directe : quand vous évaluez un outil, vous évaluez aussi son harness. A-t-il accès aux fichiers ? Lesquels ? Chaque action est-elle validée par vous ou exécutée sans demander ? Un harness puissant sans garde-fous est précisément la vigilance demandée dans le <a href="module-4.html">module 4</a> : les agents qui « travaillent pour vous » sont des modèles plus des harness, pas de la magie.</p>
 
   <h2>5. RAG et contexte : rendre l'IA utile à votre organisation</h2>
-  <p>Un modèle général ne connaît pas votre règlement de taxe communale. Le <a href="glossaire.html#rag">RAG</a> (recherche augmentée par génération) résout cela simplement : vos documents sont indexés une fois ; à chaque question, l'outil retrouve les passages pertinents, les fournit au modèle avec la question, et la réponse vient avec les citations exactes.</p>
+  <p>Un modèle général ne connaît pas votre règlement de taxe communale. Le <a href="../ressources/glossaire.html#rag">RAG</a> (recherche augmentée par génération) résout cela simplement : vos documents sont indexés une fois ; à chaque question, l'outil retrouve les passages pertinents, les fournit au modèle avec la question, et la réponse vient avec les citations exactes.</p>
   <p>Pour débuter sans projet informatique, l'alternative légère suffit souvent : copier le règlement pertinent directement dans la conversation, puis poser vos questions dessus. Réponse ancrée sur votre texte, zéro installation.</p>
 
   <h2>6. Python local : automatiser sans rien envoyer</h2>

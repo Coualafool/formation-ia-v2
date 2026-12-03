@@ -65,8 +65,8 @@ a{color:var(--accent)}
 </head>
 <body>
 <div class="topbar"><nav>
-<a href="index.html">Accueil</a>
-<a href="parcours.html">Parcours</a>
+<a href="../index.html">Accueil</a>
+<a href="../parcours.html">Parcours</a>
 <a href="module-1.html">1</a>
 <a href="module-2.html" class="here">2</a>
 <a href="module-3.html">3</a>
@@ -75,14 +75,14 @@ a{color:var(--accent)}
 <a href="module-6.html">6</a>
 <a href="module-7.html">7</a>
 <a href="module-8.html">8</a>
-<a href="boite-outils.html">Boîte à outils</a>
-<a href="glossaire.html">Glossaire</a>
+<a href="../ressources/boite-outils.html">Boîte à outils</a>
+<a href="../ressources/glossaire.html">Glossaire</a>
 </nav></div>
 <div class="wrap">
 <div class="prose">
 <div class="tag">Module 2 · ≈25 min</div>
 <h1>Ce qui se passe vraiment dans un modèle</h1>
-<p class="sub">Le minimum conceptuel pour utiliser l'IA sans se faire avoir. Lecture : dix pages A4 au grand maximum. Chaque sigle est expliqué ici et lié au <a href="glossaire.html">glossaire</a>.</p>
+<p class="sub">Le minimum conceptuel pour utiliser l'IA sans se faire avoir. Lecture : dix pages A4 au grand maximum. Chaque sigle est expliqué ici et lié au <a href="../ressources/glossaire.html">glossaire</a>.</p>
 
 <div class="exo">
 <div class="exo-t">À la fin de ce module, vous saurez…</div>
@@ -94,27 +94,27 @@ a{color:var(--accent)}
 </div>
 
 <h2>1. La prédiction du prochain mot</h2>
-<p>Un <a href="glossaire.html#llm">LLM</a> (grand modèle de langage) n'a pas de base de données de réponses. Il prédit, <a href="glossaire.html#token">token</a> par token (un fragment de mot ; environ 0,75 mot français par token), la suite la plus probable de tout ce qu'il a lu pendant son apprentissage — des livres, des sites web, des forums, des rapports. Quand il écrit « la taxe communale a été créée en 19… », il ne consulte rien : il complète, comme vous complétiez une phrase connue à l'école. C'est très performant pour la langue, et dangereusement doué pour les faits.</p>
+<p>Un <a href="../ressources/glossaire.html#llm">LLM</a> (grand modèle de langage) n'a pas de base de données de réponses. Il prédit, <a href="../ressources/glossaire.html#token">token</a> par token (un fragment de mot ; environ 0,75 mot français par token), la suite la plus probable de tout ce qu'il a lu pendant son apprentissage — des livres, des sites web, des forums, des rapports. Quand il écrit « la taxe communale a été créée en 19… », il ne consulte rien : il complète, comme vous complétiez une phrase connue à l'école. C'est très performant pour la langue, et dangereusement doué pour les faits.</p>
 
 <h2>2. Plausibilité n'est pas vérité</h2>
 <p>Point crucial : une réponse exacte et une réponse inventée sortent du <em>même mécanisme</em>. Le modèle ne « sent » pas quand il ne sait pas : il produit la suite la plus probable, point. Une référence de loi inventée mais bien formatée, une date réglementaire plausible, un arrêt qui n'existe pas — tout cela a la même apparence que du vrai, et le même niveau de confiance affiché.</p>
 <div class="rituel">
 <div class="r-t">Pourquoi le rituel de vérification existe</div>
-<p>L'<a href="glossaire.html#hallucination">hallucination</a> est structurelle : elle vient du fonctionnement même du modèle, pas d'un bug ni d'une « erreur de jeunesse ». On ne l'élimine pas, on la contrôle. D'où le rituel, à chaque usage professionnel : 1) exiger les sources ; 2) vérifier au moins une référence précise à la source originale ; 3) ne jamais recopier une date réglementaire, un chiffre ou un texte de loi sans contrôle.</p>
+<p>L'<a href="../ressources/glossaire.html#hallucination">hallucination</a> est structurelle : elle vient du fonctionnement même du modèle, pas d'un bug ni d'une « erreur de jeunesse ». On ne l'élimine pas, on la contrôle. D'où le rituel, à chaque usage professionnel : 1) exiger les sources ; 2) vérifier au moins une référence précise à la source originale ; 3) ne jamais recopier une date réglementaire, un chiffre ou un texte de loi sans contrôle.</p>
 </div>
 
 <h2>3. La fenêtre de contexte</h2>
-<p>Le modèle ne travaille qu'avec ce qui se trouve dans la conversation en cours : c'est la <a href="glossaire.html#fenetre-contexte">fenêtre de contexte</a>. Selon les modèles, elle va de 8 000 à plus d'un million de tokens — grosso modo 10 à plus de 160 pages. Deux conséquences pratiques : sur les très longues conversations, le modèle « oublie » le début ; et surtout, <strong>rien ne persiste</strong> entre deux conversations différentes si aucun réglage de mémoire n'est activé. Vos habitudes de la semaine dernière ne sont pas là : à vous de redonner le contexte à chaque nouvelle session.</p>
+<p>Le modèle ne travaille qu'avec ce qui se trouve dans la conversation en cours : c'est la <a href="../ressources/glossaire.html#fenetre-contexte">fenêtre de contexte</a>. Selon les modèles, elle va de 8 000 à plus d'un million de tokens — grosso modo 10 à plus de 160 pages. Deux conséquences pratiques : sur les très longues conversations, le modèle « oublie » le début ; et surtout, <strong>rien ne persiste</strong> entre deux conversations différentes si aucun réglage de mémoire n'est activé. Vos habitudes de la semaine dernière ne sont pas là : à vous de redonner le contexte à chaque nouvelle session.</p>
 
 <h2>4. Les modèles à raisonnement</h2>
-<p>Depuis 2024, certains modèles sont entraînés à produire une réflexion intermédiaire — un calcul supplémentaire, une sorte de brouillon interne — avant d'afficher leur réponse (<a href="glossaire.html#modele-raisonnement">modèle à raisonnement</a>). Ils sont généralement meilleurs sur les tâches en plusieurs étapes : comparatifs, plans, problèmes à contraintes. Ils répondent plus lentement et peuvent rester faux sur les faits : le raisonnement améliore la logique, pas la mémoire des dates.</p>
+<p>Depuis 2024, certains modèles sont entraînés à produire une réflexion intermédiaire — un calcul supplémentaire, une sorte de brouillon interne — avant d'afficher leur réponse (<a href="../ressources/glossaire.html#modele-raisonnement">modèle à raisonnement</a>). Ils sont généralement meilleurs sur les tâches en plusieurs étapes : comparatifs, plans, problèmes à contraintes. Ils répondent plus lentement et peuvent rester faux sur les faits : le raisonnement améliore la logique, pas la mémoire des dates.</p>
 
 <h2>5. Comment on fabrique un modèle (et pourquoi il a un « caractère »)</h2>
 <p>Trois étapes, en clair :</p>
 <ul>
-<li><strong><a href="glossaire.html#pre-entrainement">Pré-entraînement</a></strong> : lire d'énormes quantités de texte du web et de livres pour apprendre la langue et le monde tel qu'il y est écrit. C'est là que le modèle absorbe aussi les préjugés et les opinions dominantes de ses sources.</li>
-<li><strong><a href="glossaire.html#sft">SFT</a></strong> (apprentissage supervisé) : on le réentraîne sur des exemples de conversations idéales écrits par des humains, pour lui apprendre à répondre utilement plutôt qu'à simplement continuer un texte.</li>
-<li><strong><a href="glossaire.html#rlhf">RLHF</a></strong> (calage sur les préférences humaines) : des noteurs comparent plusieurs réponses et indiquent laquelle est préférable ; le modèle apprend à plaire à ce barème. C'est le cœur de l'<a href="glossaire.html#alignement">alignement</a> — et c'est ce qui explique sa personnalité, ses refus, et les biais politiques qu'on lui reproche : le modèle reflète les choix (et les angles morts) des données et des noteurs.</li>
+<li><strong><a href="../ressources/glossaire.html#pre-entrainement">Pré-entraînement</a></strong> : lire d'énormes quantités de texte du web et de livres pour apprendre la langue et le monde tel qu'il y est écrit. C'est là que le modèle absorbe aussi les préjugés et les opinions dominantes de ses sources.</li>
+<li><strong><a href="../ressources/glossaire.html#sft">SFT</a></strong> (apprentissage supervisé) : on le réentraîne sur des exemples de conversations idéales écrits par des humains, pour lui apprendre à répondre utilement plutôt qu'à simplement continuer un texte.</li>
+<li><strong><a href="../ressources/glossaire.html#rlhf">RLHF</a></strong> (calage sur les préférences humaines) : des noteurs comparent plusieurs réponses et indiquent laquelle est préférable ; le modèle apprend à plaire à ce barème. C'est le cœur de l'<a href="../ressources/glossaire.html#alignement">alignement</a> — et c'est ce qui explique sa personnalité, ses refus, et les biais politiques qu'on lui reproche : le modèle reflète les choix (et les angles morts) des données et des noteurs.</li>
 </ul>
 
 <h2>6. La famille en 5 lignes</h2>
@@ -122,7 +122,7 @@ a{color:var(--accent)}
 <li><strong>IA</strong> : tout système qui accomplit des tâches en apprenant ou en raisonnant.</li>
 <li><strong>Apprentissage machine</strong> : une branche de l'IA — on entraîne un modèle avec des données au lieu de programmer les règles.</li>
 <li><strong>Deep learning</strong> : une branche de l'apprentissage machine, avec de grands réseaux de neurones.</li>
-<li><strong>LLM</strong> : un modèle de deep learning entraîné sur du texte ; <strong>IA générative</strong>, c'est un modèle qui produit du contenu nouveau (texte, image, son), et <a href="glossaire.html#multimodal">multimodal</a> quand il manipule plusieurs médias à la fois.</li>
+<li><strong>LLM</strong> : un modèle de deep learning entraîné sur du texte ; <strong>IA générative</strong>, c'est un modèle qui produit du contenu nouveau (texte, image, son), et <a href="../ressources/glossaire.html#multimodal">multimodal</a> quand il manipule plusieurs médias à la fois.</li>
 </ul>
 
 <h2>Question bien posée vs question hors-sol</h2>
