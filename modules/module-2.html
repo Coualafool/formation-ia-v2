@@ -59,6 +59,32 @@ details.acc[open] .acc-chev{color:var(--accent);border-color:var(--accent)}
 .pager a{color:var(--accent);text-decoration:none}
 .foot{margin-top:30px;color:var(--muted);font-size:12px}
 a{color:var(--accent)}
+.sim{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:16px 18px;margin:18px 0}
+.sim .sim-note{color:var(--muted);font-size:12.5px;margin:10px 0 0}
+.sim-row{display:flex;align-items:center;gap:12px;margin:10px 0;flex-wrap:wrap}
+.sim-row label{font-size:13.5px;color:var(--muted);min-width:210px}
+.sim-row input[type=range]{flex:1;min-width:140px;accent-color:var(--accent)}
+.sim-val{font-family:var(--mono);font-size:14px;min-width:100px;text-align:right}
+.sim-out{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:14px}
+.sim-k{background:var(--card2);border:1px solid var(--border);border-radius:10px;padding:10px 12px}
+.sim-k .n{font-family:var(--mono);font-size:20px;font-weight:700}
+.sim-k .l{color:var(--muted);font-size:12px}
+.sim-bar{height:10px;background:var(--card2);border:1px solid var(--border);border-radius:6px;overflow:hidden;margin:6px 0}
+.sim-bar i{display:block;height:100%;background:var(--accent);transition:width .25s}
+.sim-bar i.lost{background:var(--lost)}
+.sim-bar i.won{background:var(--won)}
+.sim textarea{width:100%;background:#12151b;color:var(--fg);border:1px solid var(--border);border-radius:10px;padding:10px 12px;font:14px/1.6 system-ui;resize:vertical}
+.sim-btns{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+.sim-btns button{background:var(--card2);border:1px solid var(--border);color:var(--fg);border-radius:999px;padding:7px 13px;font-size:13px;cursor:pointer}
+.sim-btns button:hover{border-color:var(--accent);color:var(--accent)}
+.sim-pan{border-radius:10px;padding:12px 15px;margin-top:10px;font-size:14px;border:1px solid var(--border);background:var(--card2)}
+.sim-pan.lost{border-color:var(--lost);background:rgba(231,76,60,.06)}
+.sim-pan.pending{border-color:var(--pending);background:rgba(241,196,15,.05)}
+.sim-pan.won{border-color:var(--won);background:rgba(46,204,113,.06)}
+.sim-pan.info{border-color:var(--accent);background:rgba(77,163,255,.06)}
+.sim-pan .p-t{font-weight:700;margin-bottom:4px}
+select.sim-sel{background:var(--card2);color:var(--fg);border:1px solid var(--border);border-radius:8px;padding:6px 10px;font-size:13.5px}
+.sim input[type=checkbox]{accent-color:var(--accent);width:16px;height:16px}
 @media (max-width:560px){h1{font-size:20px}}
 @media print{.topbar,.pager{display:none}body{background:#fff;color:#111}}
 </style>
@@ -106,6 +132,53 @@ a{color:var(--accent)}
 <h2>3. La fenêtre de contexte</h2>
 <p>Le modèle ne travaille qu'avec ce qui se trouve dans la conversation en cours : c'est la <a href="../ressources/glossaire.html#fenetre-contexte">fenêtre de contexte</a>. Selon les modèles, elle va de 8 000 à plus d'un million de tokens — grosso modo 10 à plus de 160 pages. Deux conséquences pratiques : sur les très longues conversations, le modèle « oublie » le début ; et surtout, <strong>rien ne persiste</strong> entre deux conversations différentes si aucun réglage de mémoire n'est activé. Vos habitudes de la semaine dernière ne sont pas là : à vous de redonner le contexte à chaque nouvelle session.</p>
 
+<h2>Le labo des tokens — la fenêtre, ça se voit</h2>
+<div class="prose"><p>Écrivez (ou laissez) un exemple d'échange, choisissez combien d'allers-retours contient votre conversation et la fenêtre du modèle : la barre montre la place occupée, et ce que le modèle commence à oublier.</p></div>
+<div class="sim" id="sim-token">
+  <div class="sim-row"><label for="tokText">Votre échange type (modifiable)</label><span class="sim-val" id="tokWords">—</span></div>
+  <textarea id="tokText" rows="4">Nous accompagnons 40 familles dans un programme d'insertion depuis six mois. Voici mes notes d'entretien : merci d'en faire une synthèse d'une page pour le collège communal, avec trois recommandations prioritaires, un ton accessible et les verbatims entre guillemets.</textarea>
+  <div class="sim-row"><label for="tokN">Allers-retours dans la conversation</label><input type="range" id="tokN" min="1" max="60" value="8"><span class="sim-val" id="tokNv">8</span></div>
+  <div class="sim-row"><label for="tokWin">Fenêtre du modèle</label><input type="range" id="tokWin" min="0" max="3" step="1" value="1"><span class="sim-val" id="tokWinv">—</span></div>
+  <div class="sim-bar"><i id="tokBar"></i></div>
+  <div class="sim-out">
+    <div class="sim-k"><div class="n" id="tokT">—</div><div class="l">tokens de votre échange (≈ mots ÷ 0,75)</div></div>
+    <div class="sim-k"><div class="n" id="tokTot">—</div><div class="l">tokens de la conversation entière</div></div>
+    <div class="sim-k"><div class="n" id="tokLost">—</div><div class="l">tokens du début « oubliés »</div></div>
+  </div>
+  <p class="sim-note" id="tokMsg"></p>
+  <p class="sim-note">Repère pratique : une page A4 pleine ≈ 800 tokens. Le modèle ne « regrette » pas : il ne voit littéralement plus ce qui a dépassé la fenêtre.</p>
+</div>
+<script>
+(function(){
+var wins=[8000,32000,128000,200000], wlbl=["8 000","32 000","128 000","200 000"];
+function $(i){return document.getElementById(i)}
+var t=$("tokText"),n=$("tokN"),w=$("tokWin");
+function fmt(x){return x.toLocaleString("fr-FR")}
+function calc(){
+ var words=t.value.trim().split(/\s+/).filter(Boolean).length;
+ var tk=Math.round(words/0.75);
+ var total=tk*parseInt(n.value,10);
+ var win=wins[parseInt(w.value,10)];
+ $("tokWords").textContent=words+" mots";
+ $("tokNv").textContent=n.value+" ×";
+ $("tokWinv").textContent=wlbl[parseInt(w.value,10)]+" tokens";
+ $("tokT").textContent=fmt(tk);
+ $("tokTot").textContent=fmt(total);
+ var lost=Math.max(0,total-win);
+ $("tokLost").textContent=fmt(lost);
+ var bar=$("tokBar");
+ var pct=Math.min(100,total/win*100);
+ bar.style.width=pct+"%";
+ bar.className=lost>0?"lost":"";
+ $("tokMsg").textContent = lost>0
+  ? "Débordement : le modèle a perdu environ "+Math.round(lost/800)+" pages du début. Symptômes typiques — il oublie vos consignes du matin, reformule à côté. Réflexe : ouvrir une nouvelle conversation ou faire résumer l'historique."
+  : (pct>70 ? "La fenêtre se remplit : la précision se dégrade avant même la saturation. Faites résumer les vieux échanges maintenant."
+            : "La conversation tient confortablement. Profitez-en tant que ça dure !");
+}
+[t,n,w].forEach(function(e){e.addEventListener("input",calc)});
+calc();
+})();
+</script>
 <h2>4. Les modèles à raisonnement</h2>
 <p>Depuis 2024, certains modèles sont entraînés à produire une réflexion intermédiaire — un calcul supplémentaire, une sorte de brouillon interne — avant d'afficher leur réponse (<a href="../ressources/glossaire.html#modele-raisonnement">modèle à raisonnement</a>). Ils sont généralement meilleurs sur les tâches en plusieurs étapes : comparatifs, plans, problèmes à contraintes. Ils répondent plus lentement et peuvent rester faux sur les faits : le raisonnement améliore la logique, pas la mémoire des dates.</p>
 

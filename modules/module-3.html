@@ -59,6 +59,32 @@ details.acc[open] .acc-chev{color:var(--accent);border-color:var(--accent)}
 .pager a{color:var(--accent);text-decoration:none}
 .foot{margin-top:30px;color:var(--muted);font-size:12px}
 a{color:var(--accent)}
+.sim{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:16px 18px;margin:18px 0}
+.sim .sim-note{color:var(--muted);font-size:12.5px;margin:10px 0 0}
+.sim-row{display:flex;align-items:center;gap:12px;margin:10px 0;flex-wrap:wrap}
+.sim-row label{font-size:13.5px;color:var(--muted);min-width:210px}
+.sim-row input[type=range]{flex:1;min-width:140px;accent-color:var(--accent)}
+.sim-val{font-family:var(--mono);font-size:14px;min-width:100px;text-align:right}
+.sim-out{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:14px}
+.sim-k{background:var(--card2);border:1px solid var(--border);border-radius:10px;padding:10px 12px}
+.sim-k .n{font-family:var(--mono);font-size:20px;font-weight:700}
+.sim-k .l{color:var(--muted);font-size:12px}
+.sim-bar{height:10px;background:var(--card2);border:1px solid var(--border);border-radius:6px;overflow:hidden;margin:6px 0}
+.sim-bar i{display:block;height:100%;background:var(--accent);transition:width .25s}
+.sim-bar i.lost{background:var(--lost)}
+.sim-bar i.won{background:var(--won)}
+.sim textarea{width:100%;background:#12151b;color:var(--fg);border:1px solid var(--border);border-radius:10px;padding:10px 12px;font:14px/1.6 system-ui;resize:vertical}
+.sim-btns{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+.sim-btns button{background:var(--card2);border:1px solid var(--border);color:var(--fg);border-radius:999px;padding:7px 13px;font-size:13px;cursor:pointer}
+.sim-btns button:hover{border-color:var(--accent);color:var(--accent)}
+.sim-pan{border-radius:10px;padding:12px 15px;margin-top:10px;font-size:14px;border:1px solid var(--border);background:var(--card2)}
+.sim-pan.lost{border-color:var(--lost);background:rgba(231,76,60,.06)}
+.sim-pan.pending{border-color:var(--pending);background:rgba(241,196,15,.05)}
+.sim-pan.won{border-color:var(--won);background:rgba(46,204,113,.06)}
+.sim-pan.info{border-color:var(--accent);background:rgba(77,163,255,.06)}
+.sim-pan .p-t{font-weight:700;margin-bottom:4px}
+select.sim-sel{background:var(--card2);color:var(--fg);border:1px solid var(--border);border-radius:8px;padding:6px 10px;font-size:13.5px}
+.sim input[type=checkbox]{accent-color:var(--accent);width:16px;height:16px}
 @media (max-width:560px){h1{font-size:20px}}
 @media print{.topbar,.pager{display:none}body{background:#fff;color:#111}}
 </style>
@@ -132,6 +158,38 @@ a{color:var(--accent)}
 <tr><td>Tâche à enjeu juridique ou financier (texte réglementaire, marché, délibération)</td><td>Brouillon par IA autorisé, validation obligatoire par le service compétent — la publication reste humaine.</td></tr>
 <tr><td>Tout ce qui décide à la place d'un humain (tri, scoring, notation)</td><td>Ne pas faire sans décision de la hiérarchie : risque AI Act élevé.</td></tr>
 </table>
+
+<h2>Testez votre cas : quel niveau de risque ?</h2>
+<div class="prose"><p>Cliquez sur une situation : l'AI Act la classe quelque part sur l'échelle des risques, avec des obligations correspondantes. Repère pédagogique — pas un avis juridique.</p></div>
+<div class="sim" id="sim-risk">
+  <div class="sim-btns" id="riskBtns"></div>
+  <div class="sim-pan" id="riskPan"><div class="p-t">Choisissez une situation ci-dessus.</div>Cinq minutes, et vous retiendrez mieux les quatre niveaux qu'avec un tableau.</div>
+  <p class="sim-note">Le piège classique : croire que « minimal » veut dire « n'importe quoi ». Le niveau AI Act et vos règles internes (RGPD, liste noire) se cumulent.</p>
+</div>
+<script>
+(function(){
+var cases=[
+ {t:"Rédiger un brouillon d'article pour le bulletin",lvl:"won",n:"Risque minimal",x:"Aucune obligation AI Act spécifique. Vos règles habituelles suffisent : relecture, ton, vérification des faits. C'est le cas d'usage roi de la journée."},
+ {t:"Résumer un rapport régional de 150 pages",lvl:"won",n:"Risque minimal",x:"Traitement de documents internes non nominatifs : minimal. Vigilance classique : chiffres et dates à contrôler à la source (le rituel)."},
+ {t:"Chatbot public répondant aux citoyens, sans humain",lvl:"info",n:"Obligation de transparence",x:"Les citoyens doivent savoir qu'ils parlent à une machine, pas à un agent. Et dès qu'une conversation contient des données personnelles, le RGPD s'ajoute : hébergement, durée de conservation, information des personnes."},
+ {t:"Trier automatiquement des demandes d'aide sociale",lvl:"pending",n:"Haut risque",x:"L'accès à une prestation essentielle est un cas à haut risque de l'AI Act : documentation, contrôle humain effectif, sécurité, supervision. À ne jamais déployer sans la hiérarchie, le DPO et le juridique. En pratique : la machine propose, un agent décide — toujours."},
+ {t:"Reconnaissance faciale dans l'espace public",lvl:"lost",n:"Interdit (principe)",x:"L'AI Act interdit la reconnaissance faciale en temps réel dans l'espace public pour les autorités, sauf exceptions judiciaires très encadrées. Pour une commune : c'est non."},
+ {t:"Illustrer un article par une photo de citoyen fictif",lvl:"info",n:"Transparence + prudence",x:"Image générée = contenu synthétique : obligation d'indiquer qu'il n'est pas réel. Et sémantiquement : un « faux citoyen » affaiblit la confiance dans vos communications — de vraies photos locales font mieux."},
+ {t:"Scorer des entreprises pour attribuer un marché",lvl:"pending",n:"Haut risque + déloyauté",x:"Décision d'accès à une activité économique : haut risque au sens de l'AI Act — et en droit des marchés publics, un critère non annoncé est illégal. Double mur. À éviter purement et simplement."},
+ {t:"Brainstorming interne anonyme sur l'organisation",lvl:"won",n:"Risque minimal",x:"Pas de données personnelles, pas de décision automatisée, pas de public : minimal. Profitez-en pour explorer la technique sans enjeu."}
+];
+var box=document.getElementById("riskBtns"), pan=document.getElementById("riskPan");
+cases.forEach(function(c){
+ var b=document.createElement("button");
+ b.type="button"; b.textContent=c.t;
+ b.addEventListener("click",function(){
+  pan.className="sim-pan "+c.lvl;
+  pan.innerHTML='<div class="p-t">'+c.n+' — « '+c.t+' »</div>'+c.x;
+ });
+ box.appendChild(b);
+});
+})();
+</script>
 
 <h2>Quiz</h2>
 <details class="acc">

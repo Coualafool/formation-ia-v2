@@ -59,6 +59,32 @@ details.acc[open] .acc-chev{color:var(--accent);border-color:var(--accent)}
 .pager a{color:var(--accent);text-decoration:none}
 .foot{margin-top:30px;color:var(--muted);font-size:12px}
 a{color:var(--accent)}
+.sim{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:16px 18px;margin:18px 0}
+.sim .sim-note{color:var(--muted);font-size:12.5px;margin:10px 0 0}
+.sim-row{display:flex;align-items:center;gap:12px;margin:10px 0;flex-wrap:wrap}
+.sim-row label{font-size:13.5px;color:var(--muted);min-width:210px}
+.sim-row input[type=range]{flex:1;min-width:140px;accent-color:var(--accent)}
+.sim-val{font-family:var(--mono);font-size:14px;min-width:100px;text-align:right}
+.sim-out{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:14px}
+.sim-k{background:var(--card2);border:1px solid var(--border);border-radius:10px;padding:10px 12px}
+.sim-k .n{font-family:var(--mono);font-size:20px;font-weight:700}
+.sim-k .l{color:var(--muted);font-size:12px}
+.sim-bar{height:10px;background:var(--card2);border:1px solid var(--border);border-radius:6px;overflow:hidden;margin:6px 0}
+.sim-bar i{display:block;height:100%;background:var(--accent);transition:width .25s}
+.sim-bar i.lost{background:var(--lost)}
+.sim-bar i.won{background:var(--won)}
+.sim textarea{width:100%;background:#12151b;color:var(--fg);border:1px solid var(--border);border-radius:10px;padding:10px 12px;font:14px/1.6 system-ui;resize:vertical}
+.sim-btns{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+.sim-btns button{background:var(--card2);border:1px solid var(--border);color:var(--fg);border-radius:999px;padding:7px 13px;font-size:13px;cursor:pointer}
+.sim-btns button:hover{border-color:var(--accent);color:var(--accent)}
+.sim-pan{border-radius:10px;padding:12px 15px;margin-top:10px;font-size:14px;border:1px solid var(--border);background:var(--card2)}
+.sim-pan.lost{border-color:var(--lost);background:rgba(231,76,60,.06)}
+.sim-pan.pending{border-color:var(--pending);background:rgba(241,196,15,.05)}
+.sim-pan.won{border-color:var(--won);background:rgba(46,204,113,.06)}
+.sim-pan.info{border-color:var(--accent);background:rgba(77,163,255,.06)}
+.sim-pan .p-t{font-weight:700;margin-bottom:4px}
+select.sim-sel{background:var(--card2);color:var(--fg);border:1px solid var(--border);border-radius:8px;padding:6px 10px;font-size:13.5px}
+.sim input[type=checkbox]{accent-color:var(--accent);width:16px;height:16px}
 @media (max-width:560px){h1{font-size:20px}}
 @media print{.topbar,.pager{display:none}body{background:#fff;color:#111}}
 </style>
@@ -111,7 +137,48 @@ a{color:var(--accent)}
   </div>
   <p>Complément : quand une tâche est répétitive, automatiser en local (module 6) remplace des milliers de requêtes cloud par un script qui tourne sur votre machine.</p>
 
+  <h2>Le simulateur d'empreinte : vos réflexes changent la barre</h2>
+  <div class="prose"><p>Ordres de grandeur volontairement prudents (cf. section 1 — le diable est dans les mélanges de sources). Barre rouge : votre usage brut. Barre verte : avec les réflexes activés.</p></div>
+  <div class="sim" id="sim-eco">
+    <div class="sim-row"><label for="eP">Requêtes de texte par jour</label><input type="range" id="eP" min="1" max="100" value="30"><span class="sim-val" id="ePv">30</span></div>
+    <div class="sim-row"><label for="eI">Générations d'images par semaine</label><input type="range" id="eI" min="0" max="50" value="5"><span class="sim-val" id="eIv">5</span></div>
+    <div class="sim-row"><label for="eGroup"><input type="checkbox" id="eGroup" checked> Regrouper les questions d'un même dossier</label><span class="sim-val">−25 %</span></div>
+    <div class="sim-row"><label for="eShort"><input type="checkbox" id="eShort" checked> Demander des réponses courtes quand ça suffit</label><span class="sim-val">−15 %</span></div>
+    <div class="sim-row"><label for="eNoReg"><input type="checkbox" id="eNoReg" checked> Format précisé d'emblée (pas de régénération)</label><span class="sim-val">−20 %</span></div>
+    <div class="sim-bar"><i class="lost" id="eBase"></i></div>
+    <div class="sim-bar"><i class="won" id="eNet"></i></div>
+    <div class="sim-out">
+      <div class="sim-k"><div class="n" id="eWh">—</div><div class="l">Wh par jour, usage brut</div></div>
+      <div class="sim-k"><div class="n" id="eKwh">—</div><div class="l">kWh par an avec les réflexes</div></div>
+      <div class="sim-k"><div class="n" id="eEq">—</div><div class="l">≈ km en voiture électrique (15 kWh/100 km)</div></div>
+    </div>
+    <p class="sim-note" id="eMsg"></p>
+    <p class="sim-note">L'empreinte réelle dépend du mix électrique du centre de données, de la longueur réelle des échanges et de la matériel — ces barres comparent des usages entre eux, pas des vérités absolues.</p>
+  </div>
   <h2>4. L'IA du bon côté</h2>
+<script>
+(function(){
+function $(i){return document.getElementById(i)}
+function calc(){
+ var p=+$("eP").value, img=+$("eI").value;
+ var base=p*5 + img*30/7;
+ var red=1;
+ if($("eGroup").checked)red-=0.25;
+ if($("eShort").checked)red-=0.15;
+ if($("eNoReg").checked)red-=0.20;
+ var net=base*red;
+ $("ePv").textContent=p; $("eIv").textContent=img;
+ $("eWh").textContent=Math.round(base)+" Wh";
+ $("eKwh").textContent=(net*250/1000).toFixed(1)+" kWh";
+ $("eEq").textContent=(net*250/1000/0.15).toFixed(0)+" km";
+ $("eBase").style.width="100%";
+ $("eNet").style.width=Math.max(4,red*100)+"%";
+ $("eMsg").textContent = red<=0.45 ? "Tous les réflexes actifs : votre usage numérique pèse moins qu'un aller-retour en voiture par an pour charger le smartphone du service." : "Chaque réflexe décoché le montre : la sobriété de l'IA tient d'abord à la façon dont on la questionne.";
+}
+["eP","eI","eGroup","eShort","eNoReg"].forEach(function(id){$(id).addEventListener("input",calc)});
+calc();
+})();
+</script>
   <p>L'IA sert aussi la transition : prévision de la production éolienne et solaire, équilibrage des réseaux électriques, agriculture de précision (moins d'intrants au bon endroit), suivi environnemental par satellite. Les promesses type « +20 % de production » sont des cas d'étude documentés, pas des garanties généralisables — le rituel s'applique aussi aux chiffres verts.</p>
 
   <h2>5. Décider en conscience : les 5 questions</h2>

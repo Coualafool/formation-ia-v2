@@ -59,6 +59,32 @@ details.acc[open] .acc-chev{color:var(--accent);border-color:var(--accent)}
 .pager a{color:var(--accent);text-decoration:none}
 .foot{margin-top:30px;color:var(--muted);font-size:12px}
 a{color:var(--accent)}
+.sim{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:16px 18px;margin:18px 0}
+.sim .sim-note{color:var(--muted);font-size:12.5px;margin:10px 0 0}
+.sim-row{display:flex;align-items:center;gap:12px;margin:10px 0;flex-wrap:wrap}
+.sim-row label{font-size:13.5px;color:var(--muted);min-width:210px}
+.sim-row input[type=range]{flex:1;min-width:140px;accent-color:var(--accent)}
+.sim-val{font-family:var(--mono);font-size:14px;min-width:100px;text-align:right}
+.sim-out{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:14px}
+.sim-k{background:var(--card2);border:1px solid var(--border);border-radius:10px;padding:10px 12px}
+.sim-k .n{font-family:var(--mono);font-size:20px;font-weight:700}
+.sim-k .l{color:var(--muted);font-size:12px}
+.sim-bar{height:10px;background:var(--card2);border:1px solid var(--border);border-radius:6px;overflow:hidden;margin:6px 0}
+.sim-bar i{display:block;height:100%;background:var(--accent);transition:width .25s}
+.sim-bar i.lost{background:var(--lost)}
+.sim-bar i.won{background:var(--won)}
+.sim textarea{width:100%;background:#12151b;color:var(--fg);border:1px solid var(--border);border-radius:10px;padding:10px 12px;font:14px/1.6 system-ui;resize:vertical}
+.sim-btns{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+.sim-btns button{background:var(--card2);border:1px solid var(--border);color:var(--fg);border-radius:999px;padding:7px 13px;font-size:13px;cursor:pointer}
+.sim-btns button:hover{border-color:var(--accent);color:var(--accent)}
+.sim-pan{border-radius:10px;padding:12px 15px;margin-top:10px;font-size:14px;border:1px solid var(--border);background:var(--card2)}
+.sim-pan.lost{border-color:var(--lost);background:rgba(231,76,60,.06)}
+.sim-pan.pending{border-color:var(--pending);background:rgba(241,196,15,.05)}
+.sim-pan.won{border-color:var(--won);background:rgba(46,204,113,.06)}
+.sim-pan.info{border-color:var(--accent);background:rgba(77,163,255,.06)}
+.sim-pan .p-t{font-weight:700;margin-bottom:4px}
+select.sim-sel{background:var(--card2);color:var(--fg);border:1px solid var(--border);border-radius:8px;padding:6px 10px;font-size:13.5px}
+.sim input[type=checkbox]{accent-color:var(--accent);width:16px;height:16px}
 @media (max-width:560px){h1{font-size:20px}}
 @media print{.topbar,.pager{display:none}body{background:#fff;color:#111}}
 </style>
@@ -133,7 +159,47 @@ a{color:var(--accent)}
 
   <div class="rituel"><div class="r-t">Le rituel, encore</div>Quel que soit l'outil choisi — en ligne, local, avec ou sans RAG : exiger les sources, vérifier une référence par réponse, ne jamais recopier une date ou une base légale sans contrôle à la source officielle.</div>
 
+  <h2>Le simulateur de coût : API ou machine ?</h2>
+  <div class="prose"><p>Les automatisations du module (tri de dossiers, réponses pré-remplies) passent par une <a href="glossaire.html#api">API</a> facturée au volume. Déplacez les curseurs pour sentir les ordres de grandeur — prix illustratifs de début 2026, à vérifier au moment de votre choix.</p></div>
+  <div class="sim" id="sim-cost">
+    <div class="sim-row"><label for="cReq">Requêtes automatisées par jour ouvrable</label><input type="range" id="cReq" min="10" max="500" step="10" value="50"><span class="sim-val" id="cReqv">50</span></div>
+    <div class="sim-row"><label for="cIn">Tokens envoyés par requête (document + consigne)</label><input type="range" id="cIn" min="200" max="5000" step="100" value="1500"><span class="sim-val" id="cInv">1 500</span></div>
+    <div class="sim-row"><label for="cOut">Tokens produits par requête</label><input type="range" id="cOut" min="100" max="2000" step="50" value="400"><span class="sim-val" id="cOutv">400</span></div>
+    <div class="sim-row"><label for="cTier">Gamme de modèle</label><select id="cTier" class="sim-sel"><option value="0">Économique — simple et rapide</option><option value="1" selected>Intermédiaire — qualité de rédaction</option><option value="2">Premium — analyse fine</option></select></div>
+    <div class="sim-out">
+      <div class="sim-k"><div class="n" id="cMois">—</div><div class="l">coût API par mois (22 jours)</div></div>
+      <div class="sim-k"><div class="n" id="cAn">—</div><div class="l">par an</div></div>
+      <div class="sim-k"><div class="n" id="cUnit">—</div><div class="l">par requête</div></div>
+    </div>
+    <div class="sim-bar"><i id="cBar"></i></div>
+    <p class="sim-note" id="cMsg"></p>
+    <p class="sim-note">Repères : abonnement « équipe » d'un grand chatbot ≈ 25–30 € par personne et par mois ; un petit PC correct + modèle ouvert = 0 € à la requête, mais qualité et confort moindres. Et une requête de moins est toujours la moins chère — la fiche à trous (module 5) paie ici.</p>
+  </div>
   <h2>Quiz</h2>
+<script>
+(function(){
+var tiers=[[0.5,1.5],[1.5,7.5],[3,15]];
+function $(i){return document.getElementById(i)}
+function eur(x){return x.toLocaleString("fr-FR",{maximumFractionDigits:2})+" €"}
+function calc(){
+ var req=+$("cReq").value, tin=+$("cIn").value, tout=+$("cOut").value;
+ var t=tiers[+$("cTier").value];
+ var mois=(req*22)*(tin*t[0]+tout*t[1])/1e6*0.92;
+ $("cReqv").textContent=req.toLocaleString("fr-FR");
+ $("cInv").textContent=tin.toLocaleString("fr-FR");
+ $("cOutv").textContent=tout.toLocaleString("fr-FR");
+ $("cUnit").textContent=(mois/(req*22)<0.01?"< 0,01":eur(mois/(req*22)));
+ $("cMois").textContent=eur(mois);
+ $("cAn").textContent=eur(mois*12);
+ $("cBar").style.width=Math.min(100,mois/300*100)+"%";
+ $("cMsg").textContent = mois<30 ? "Pour ce volume, une simple conversation manuelle ou un abonnement équipe suffit probablement — ne sur-construisez pas."
+  : (mois<150 ? "Budget réaliste d'une automatisation utile à un service. Comparez au temps gagné : c'est là que se joue la décision."
+              : "Volume important : exigez une estimation écrite du fournisseur, un plafond de dépense, et évaluez sérieusement le modèle local (section 3).");
+}
+["cReq","cIn","cOut","cTier"].forEach(function(id){$(id).addEventListener("input",calc)});
+calc();
+})();
+</script>
   <details class="acc"><summary><span class="acc-head"><span class="acc-title">1. Pourquoi dit-on que « le modèle est le moteur, le harness est la voiture » ?</span><span class="acc-chev">Réponse</span></span></summary><div class="acc-body">Parce que la qualité perçue d'un produit dépend autant de la couche logicielle autour du modèle (outils, mémoire, boucles de vérification) que du modèle lui-même. Deux produits avec le même modèle peuvent donner des résultats opposés.</div></details>
   <details class="acc"><summary><span class="acc-head"><span class="acc-title">2. Quel avantage décisif offre un modèle exécuté en local avec Ollama ?</span><span class="acc-chev">Réponse</span></span></summary><div class="acc-body">Aucune donnée ne quitte la machine : c'est la seule option garantie sans nuance juridique pour des dossiers très sensibles. En échange, il faut accepter des modèles plus modestes et une qualité variable en français.</div></details>
   <details class="acc"><summary><span class="acc-head"><span class="acc-title">3. Un outil « cite ses sources » : suffit-il pour conclure qu'il est fiable ?</span><span class="acc-chev">Réponse</span></span></summary><div class="acc-body">Non. Une citation peut pointer vers un passage qui ne dit pas ce qu'elle lui fait dire, ou vers un document qui n'existe pas (hallucination). Le rituel de vérification — existe-t-elle vraiment, dit-elle cela ? — reste indispensable.</div></details>
