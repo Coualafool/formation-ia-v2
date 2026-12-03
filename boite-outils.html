@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Boîte à outils — L'IA en conscience (formation v2)</title>
+<style>
+:root{--bg:#0f1115;--card:#171a21;--card2:#1d212b;--border:#2a2f3a;--fg:#e6e9ef;--muted:#9aa3b2;--accent:#4da3ff;--won:#2ecc71;--lost:#e74c3c;--pending:#f1c40f;--draft:#7f8c8d;--mono:ui-monospace,SFMono-Regular,Menlo,monospace}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.65 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.wrap{max-width:900px;margin:0 auto;padding:0 20px 80px}
+.topbar{position:sticky;top:0;z-index:9;background:rgba(15,17,21,.96);border-bottom:1px solid var(--border)}
+.topbar nav{max-width:1200px;margin:0 auto;display:flex;gap:2px;flex-wrap:wrap;padding:10px 14px;font-size:13.5px}
+.topbar a{color:var(--muted);text-decoration:none;padding:6px 10px;border-radius:8px}
+.topbar a:hover{color:var(--fg);background:var(--card2)}
+.topbar a.here{color:var(--accent);background:rgba(77,163,255,.12);font-weight:700}
+h1{font-size:24px;line-height:1.25;margin:22px 0 6px}
+.sub{color:var(--muted);font-size:15px;margin:0 0 24px}
+h2{font-size:19px;margin:32px 0 10px}
+.prose{max-width:72ch}
+.tag{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--accent);border:1px solid rgba(77,163,255,.35);border-radius:999px;padding:2px 10px;margin-bottom:6px}
+h4{margin:0 0 8px;font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
+table{width:100%;border-collapse:collapse;font-size:14px;margin:12px 0}
+th{color:var(--muted);font-weight:600;text-align:left;border-bottom:1px solid var(--border);padding:8px 10px}
+td{border-bottom:1px solid var(--border);padding:8px 10px;vertical-align:top}
+.badge{font-size:10.5px;font-weight:700;color:var(--accent);background:rgba(77,163,255,.14);padding:1px 7px;border-radius:10px;white-space:nowrap}
+.badge.lost{color:var(--lost);background:rgba(231,76,60,.16)}
+.exo{background:var(--card2);border:1px solid var(--border);border-left:3px solid var(--accent);border-radius:10px;padding:14px 16px;margin:16px 0}
+.exo .exo-t{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--accent);margin-bottom:8px}
+.fill{font-family:var(--mono);background:rgba(77,163,255,.10);border:1px dashed rgba(77,163,255,.5);border-radius:6px;padding:0 5px;font-size:14px}
+.rituel{border:1px solid var(--won);border-radius:12px;padding:14px 18px;margin:16px 0;background:rgba(46,204,113,.06)}
+.rituel .r-t{font-weight:800;color:var(--won);margin-bottom:6px}
+.pager{display:flex;justify-content:space-between;gap:12px;margin-top:40px;padding-top:16px;border-top:1px solid var(--border);font-size:14px}
+.pager a{color:var(--accent);text-decoration:none}
+.foot{margin-top:30px;color:var(--muted);font-size:12px}
+a{color:var(--accent)}
+pre.prompt{background:#12151b;border:1px solid var(--border);border-radius:10px;padding:12px 14px;font:13.5px/1.6 var(--mono);overflow-x:auto;white-space:pre-wrap}
+details.acc{background:var(--card);border:1px solid var(--border);border-radius:12px;margin-bottom:10px}
+details.acc summary{list-style:none;cursor:pointer;padding:13px 16px;font-weight:700;font-size:15px}
+details.acc summary::-webkit-details-marker{display:none}
+details.acc[open] summary{border-bottom:1px solid var(--border);background:var(--card2)}
+@media (max-width:560px){h1{font-size:20px}}
+@media print{.topbar,.pager{display:none}body{background:#fff;color:#111}pre.prompt{border:1px solid #999}}
+</style>
+</head>
+<body>
+<div class="topbar"><nav>
+<a href="index.html">Accueil</a>
+<a href="parcours.html">Parcours</a>
+<a href="module-1.html">1</a>
+<a href="module-2.html">2</a>
+<a href="module-3.html">3</a>
+<a href="module-4.html">4</a>
+<a href="module-5.html">5</a>
+<a href="module-6.html">6</a>
+<a href="module-7.html">7</a>
+<a href="module-8.html">8</a>
+<a href="boite-outils.html" class="here">Boîte à outils</a>
+<a href="glossaire.html">Glossaire</a>
+</nav></div>
+
+<div class="wrap">
+<div class="tag">À IMPRIMER · ŒUVRE DU MÉTIER</div>
+<h1>La boîte à outils</h1>
+<p class="sub">Tout ce qu'on emporte de la formation : la fiche A4 des 5 ingrédients, la liste noire, le rituel de vérification, la trame de politique d'usage, six prompts prêts à l'emploi, la FAQ de la réassurance et le plan de suivi à J+30. Chaque encadré est fait pour être imprimé et affiché.</p>
+
+<div class="prose">
+
+<h2 id="a4">1 · La fiche A4 : les 5 ingrédients d'une bonne requête</h2>
+<pre class="prompt">RÔLE        Tu es [expert du domaine — ex. : chargé de communication publique].
+CONTEXTE    [Ce que l'IA doit savoir : public, dossier, contraintes de fond.]
+TÂCHE       [Verbe d'action + objet précis — ex. : rédige un article de 150 mots.]
+CONTRAINTES [Longueur, ton, niveau de lecture, éléments à citer ou éviter.]
+FORMAT      [Tableau, liste, paragraphes — précisément la forme voulue.]
+
+Règle d'or : « la qualité de la requête détermine la qualité de la réponse ».
+Une requête précise dès le départ évite cinq allers-retours (et consomme moins).</pre>
+
+<h2 id="liste-noire">2 · La liste noire : ce qu'on ne colle jamais dans un chatbot</h2>
+<table>
+<tr><th>Ne jamais coller</th><th>Pourquoi</th></tr>
+<tr><td><span class="badge lost">Jamais</span> Données nominatives de citoyens (nom + adresse, situation sociale, santé)</td><td>Règles sur les données personnelles ; la conversation peut sortir de l'UE ou servir à entraîner un modèle</td></tr>
+<tr><td><span class="badge lost">Jamais</span> Dossiers confidentiels (urbanisme en litige, RH, marchés publics en cours)</td><td>Secret professionnel et loyauté des procédures</td></tr>
+<tr><td><span class="badge lost">Jamais</span> Délibérations et notes non publiques</td><td>Elles n'ont pas vocation à quitter vos outils</td></tr>
+<tr><td><span class="badge lost">Jamais</span> Mots de passe, accès, clés</td><td>Un chatbot n'est pas un coffre-fort</td></tr>
+<tr><td><span class="badge">Prudence</span> Documents sous clause de confidentialité</td><td>Vérifiez la clause avant tout téléversement</td></tr>
+<tr><td><span class="badge">Prudence</span> Toute pièce sensible, même anonymisée</td><td>L'anonymisation est plus fragile qu'elle n'y paraît</td></tr>
+</table>
+<p>Cette liste se transpose à chaque type de pièce que manipule votre service. Le module 4 explique les cas limites ; l'option « local » (module 6) est la réponse structurelle quand le besoin est régulier.</p>
+
+<h2 id="rituel">3 · Le rituel de vérification</h2>
+<div class="rituel"><div class="r-t">Trois réflexes, à chaque usage professionnel</div>
+1. <b>Exiger les sources</b> : demandez à l'IA de citer (article, page, document) ce dont elle parle.<br>
+2. <b>Vérifier une référence par réponse</b> : la source existe-t-elle ? dit-elle vraiment cela ?<br>
+3. <b>Ne jamais recopier</b> une date, un chiffre ou une base légale sans contrôle à la source officielle.<br>
+Ce que vous ne pouvez pas défendre vous-même, vous ne le publiez pas au nom du service.</div>
+
+<h2 id="politique">4 · Trame de politique d'usage pour votre service</h2>
+<p>À remplir en équipe sur la base du module 4 — cinq paragraphes suffisent pour commencer :</p>
+<pre class="prompt">OUTILS AUTORISÉS       [liste : quels chatbots/services, avec quel compte — nominatif]
+DONNÉES INTERDITES     [notre version de la liste noire, adaptée à nos pièces]
+VÉRIFICATION           [le rituel, qui valide avant publication, seuils]
+CONSERVATION & PARTAGE [où l'on enregistre les prompts et productions, qui y a accès]
+RÉFÉRENT IA            [une personne ressource + son suppléant, comment la joindre]</pre>
+<p><span class="badge">À savoir</span> C'est la séquence que le programme officiel promettait sans jamais la livrer : ici, elle tient sur une page.</p>
+
+<h2 id="templates">5 · Six templates communaux prêts à l'emploi</h2>
+<details class="acc"><summary>Info-bulletin communal</summary>
+<pre class="prompt">Tu es chargé de communication publique communale. Rédige un article de [150] mots
+pour notre bulletin, sur [la nouvelle collecte des déchets organiques].
+PUBLIC : habitants de [commune], y compris peu habitués au vocabulaire administratif.
+TON : pédagogique et positif sans être triumphaliste ; pas de jargon.
+CONTRAINTES : commencer par ce que le citoyen doit faire concrètement ; citer les
+deux dates clés [date 1] et [date 2] ; une FAQ de 3 questions en fin d'article.
+FORMAT : titre + chapô + 3 paragraphes + FAQ.</pre></details>
+<details class="acc"><summary>Note de synthèse pour élu</summary>
+<pre class="prompt">Tu es analyste de politique publique. Voici le rapport [coller l'extrait ou le fichier
+.txt]. Rédige une note d'UNE page pour un élu non spécialiste.
+CONTENU : 5 faits saillants chiffrés ; 3 recommandations hiérarchisées avec coût et
+délai estimés quand le rapport les donne ; les 2 points de vigilance politique.
+CONTRAINTES : chaque chiffre doit renvoyer à une page du rapport ; aucun chiffre que
+le rapport ne contient ; ton neutre. FORMAT : chapô 3 lignes + 3 sections.</pre></details>
+<details class="acc"><summary>Compte rendu de réunion</summary>
+<pre class="prompt">Tu es secrétaire de séance. Voici mes notes brutes [coller]. Produis un relevé de
+décisions : chaque ligne = décision | responsable | échéance. Signale séparément ce
+qui reste à l'état de discussion, et les points obscurs de mes notes (au lieu de les
+réinventer, demande-moi).</pre></details>
+<details class="acc"><summary>FAQ citoyenne à partir d'un règlement</summary>
+<pre class="prompt">Tu es médiateur communal. À partir du règlement [coller le texte], écris 10 questions
+que les citoyens poseraient vraiment + réponses en 2 phrases maximum, langue simple.
+Chaque réponse cite l'article dont elle vient. Si le règlement est silencieux sur une
+question légitime, écris « le règlement ne tranche pas » — ne devine pas.</pre></details>
+<details class="acc"><summary>Préparation d'animation</summary>
+<pre class="prompt">Tu es animateur en éducation permanente. Pour [la Semaine de la mobilité], propose
+5 activités de 20 minutes pour [public : enfants 6-12 / adultes]. Pour chaque activité :
+matériel, budget, nombre d'animateurs. Puis joue le rôle du logistique sceptique et
+classe tes propres idées de la plus réaliste à la plus fragile.</pre></details>
+<details class="acc"><summary>Comparatif d'options pour le collège</summary>
+<pre class="prompt">Tu es expert en finances locales. Compare ces trois options [coller] sous quatre
+angles : coût d'investissement, coût de fonctionnement, impact environnemental,
+acceptabilité citoyenne. Presente un tableau, puis une synthèse qui montre les
+arbitrages plutôt qu'une recommandation unique. Cite mes chiffres, n'en ajoute pas.</pre></details>
+
+<h2 id="faq">6 · Réassurance : les questions qu'on n'ose pas poser</h2>
+<details class="acc"><summary>« Serai-je remplacé ? »</summary><p>L'IA déplace les tâches : elle fait le premier jet, vous gardez le jugement, la relation, la décision. Dans le service public, le risque le plus réel n'est pas le remplacement, c'est que le travail bien fait par d'autres sans contrôle vous revienne. L'aisance avec ces outils devient une compétence professionnelle — c'est une position, pas une menace.</p></details>
+<details class="acc"><summary>« Faut-il être à l'aise en informatique ? »</summary><p>Non. Tout ce que demande cette formation, c'est écrire du français clairement. Pas une ligne de code, pas un réglage système.</p></details>
+<details class="acc"><summary>« Ai-je le droit de l'utiliser au travail ? »</summary><p>La réponse dépend de votre service, pas de vous seul : consultez la politique d'usage (ou lancez-la avec la trame ci-dessus). En attendant : la liste noire, le rituel de vérification, et le bon sens.</p></details>
+<details class="acc"><summary>« Et si je n'ai pas de connexion ? »</summary><p>Les modules sont des pages HTML autonomes : une fois téléchargées, elles marchent hors ligne. Les modèles locaux (module 6) fonctionnent aussi sans réseau.</p></details>
+
+<h2 id="suivi">7 · Plan de suivi J+30</h2>
+<table>
+<tr><th>Quand</th><th>Quoi</th></tr>
+<tr><td>J+7</td><td>Utiliser son template une fois par semaine minimum ; noter ce qui a marché / coincé</td></tr>
+<tr><td>J+15</td><td>Déposer son template dans l'espace de partage entre pairs ; tester un template d'un collègue</td></tr>
+<tr><td>J+30</td><td>Session en ligne d'une heure : ce qui est devenu un réflexe, ce qui n'a pas pris, ce qu'on encadre (politique de service)</td></tr>
+<tr><td>Trimestriel</td><td>Revoir la grille de choix des outils : le paysage bouge tous les six mois</td></tr>
+</table>
+
+<h2 id="fichiers">8 · Fiers d'exemple pour s'entraîner</h2>
+<ul>
+<li><a href="exemple-audit.txt">exemple-audit.txt</a> — extrait d'audit énergétique communal pour l'exercice de synthèse (modules 1 et 5)</li>
+<li><a href="exemple-reunion.txt">exemple-reunion.txt</a> — notes brutes de réunion pour l'exercice de relevé de décisions (module 5)</li>
+</ul>
+</div>
+</div>
+
+<div class="wrap"><div class="pager">
+<a href="module-8.html">← Module 8 · Empreinte &amp; discernement</a>
+<a href="glossaire.html">Glossaire →</a>
+</div>
+<div class="foot">L'IA en conscience — formation v2 · contenu rédigé décembre 2026 · vérifier les données réglementaires à chaque usage</div></div>
+</body>
+</html>

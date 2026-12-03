@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Le cadre : AI Act, RGPD, votre responsabilité — L'IA en conscience (formation v2)</title>
+<style>
+:root{--bg:#0f1115;--card:#171a21;--card2:#1d212b;--border:#2a2f3a;--fg:#e6e9ef;--muted:#9aa3b2;--accent:#4da3ff;--won:#2ecc71;--lost:#e74c3c;--pending:#f1c40f;--draft:#7f8c8d;--mono:ui-monospace,SFMono-Regular,Menlo,monospace}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.65 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.wrap{max-width:900px;margin:0 auto;padding:0 20px 80px}
+.topbar{position:sticky;top:0;z-index:9;background:rgba(15,17,21,.96);border-bottom:1px solid var(--border)}
+.topbar nav{max-width:1200px;margin:0 auto;display:flex;gap:2px;flex-wrap:wrap;padding:10px 14px;font-size:13.5px}
+.topbar a{color:var(--muted);text-decoration:none;padding:6px 10px;border-radius:8px}
+.topbar a:hover{color:var(--fg);background:var(--card2)}
+.topbar a.here{color:var(--accent);background:rgba(77,163,255,.12);font-weight:700}
+h1{font-size:24px;line-height:1.25;margin:22px 0 6px}
+.sub{color:var(--muted);font-size:15px;margin:0 0 24px}
+h2{font-size:19px;margin:32px 0 10px}
+.prose{max-width:72ch}
+.tag{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--accent);border:1px solid rgba(77,163,255,.35);border-radius:999px;padding:2px 10px;margin-bottom:6px}
+h4{margin:0 0 8px;font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
+table{width:100%;border-collapse:collapse;font-size:14px;margin:12px 0}
+th{color:var(--muted);font-weight:600;text-align:left;border-bottom:1px solid var(--border);padding:8px 10px}
+td{border-bottom:1px solid var(--border);padding:8px 10px;vertical-align:top}
+.badge{font-size:10.5px;font-weight:700;color:var(--accent);background:rgba(77,163,255,.14);padding:1px 7px;border-radius:10px;white-space:nowrap}
+.badge.won{color:var(--won);background:rgba(46,204,113,.15)}
+.badge.lost{color:var(--lost);background:rgba(231,76,60,.16)}
+.badge.pending{color:var(--pending);background:rgba(241,196,15,.14)}
+.badge.draft{color:var(--draft);background:rgba(127,140,141,.16)}
+details.acc{background:var(--card);border:1px solid var(--border);border-radius:12px;overflow:hidden;transition:border-color .15s;margin-bottom:10px}
+details.acc summary{list-style:none;cursor:pointer;padding:14px 18px;transition:background .15s ease}
+details.acc summary::-webkit-details-marker{display:none}
+details.acc summary:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+details.acc:hover{border-color:var(--accent)}
+details.acc[open]{border-color:var(--accent)}
+details.acc[open] summary{border-bottom:1px solid var(--border);background:var(--card2)}
+.acc-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.acc-title{font-weight:700;font-size:15.5px}
+.acc-chev{margin-left:auto;color:var(--muted);font-size:12px;font-weight:600;border:1px solid var(--border);border-radius:999px;padding:3px 10px;white-space:nowrap}
+details.acc[open] .acc-chev{color:var(--accent);border-color:var(--accent)}
+.acc-body{padding:6px 18px 16px}
+.acc-body h5{margin:14px 0 6px;font-size:12px;letter-spacing:.07em;text-transform:uppercase;color:var(--accent)}
+.exo{background:var(--card2);border:1px solid var(--border);border-left:3px solid var(--accent);border-radius:10px;padding:14px 16px;margin:16px 0}
+.exo .exo-t{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--accent);margin-bottom:8px}
+.fill{font-family:var(--mono);background:rgba(77,163,255,.10);border:1px dashed rgba(77,163,255,.5);border-radius:6px;padding:0 5px;font-size:14px}
+.ex-bad,.ex-good{border-radius:10px;padding:12px 15px;margin:10px 0;font-size:14.5px;border:1px solid var(--border)}
+.ex-bad{border-left:3px solid var(--lost);background:rgba(231,76,60,.05)}
+.ex-good{border-left:3px solid var(--won);background:rgba(46,204,113,.05)}
+.ex-bad b,.ex-good b{display:block;font-size:11px;letter-spacing:.07em;text-transform:uppercase;margin-bottom:6px}
+.ex-bad b{color:var(--lost)}.ex-good b{color:var(--won)}
+.rituel{border:1px solid var(--won);border-radius:12px;padding:14px 18px;margin:16px 0;background:rgba(46,204,113,.06)}
+.rituel .r-t{font-weight:800;color:var(--won);margin-bottom:6px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin:14px 0}
+.card{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:14px 16px}
+.card a{color:var(--fg);text-decoration:none}
+.card a:hover{color:var(--accent)}
+.pager{display:flex;justify-content:space-between;gap:12px;margin-top:40px;padding-top:16px;border-top:1px solid var(--border);font-size:14px}
+.pager a{color:var(--accent);text-decoration:none}
+.foot{margin-top:30px;color:var(--muted);font-size:12px}
+a{color:var(--accent)}
+@media (max-width:560px){h1{font-size:20px}}
+@media print{.topbar,.pager{display:none}body{background:#fff;color:#111}}
+</style>
+</head>
+<body>
+<div class="topbar"><nav>
+<a href="index.html">Accueil</a>
+<a href="parcours.html">Parcours</a>
+<a href="module-1.html">1</a>
+<a href="module-2.html">2</a>
+<a href="module-3.html" class="here">3</a>
+<a href="module-4.html">4</a>
+<a href="module-5.html">5</a>
+<a href="module-6.html">6</a>
+<a href="module-7.html">7</a>
+<a href="module-8.html">8</a>
+<a href="boite-outils.html">Boîte à outils</a>
+<a href="glossaire.html">Glossaire</a>
+</nav></div>
+<div class="wrap">
+<div class="prose">
+<div class="tag">Module 3 · ≈30 min · badge cadre légal</div>
+<h1>Le cadre : AI Act, RGPD, votre responsabilité</h1>
+<p class="sub">Le module qui manquait à la formation d'origine. En langage clair, avec des tableaux. Important : ce qui suit est un repère général pour s'orienter, pas un conseil juridique — confirmez chaque point sensible avec votre référent RGPD ou votre hiérarchie.</p>
+
+<div class="exo">
+<div class="exo-t">À la fin de ce module, vous saurez…</div>
+<ul>
+<li>situer votre usage quotidien dans les niveaux de risque de l'AI Act ;</li>
+<li>savoir quelles données ne doivent jamais entrer dans un chatbot grand public ;</li>
+<li>formuler la règle d'or de la responsabilité : ce que vous défendez, vous le publiez.</li>
+</ul>
+</div>
+
+<h2>1. L'AI Act européen (règlement UE 2024/1689)</h2>
+<p>L'<a href="glossaire.html#ai-act">AI Act</a> classe les systèmes d'IA par niveaux de risque. Plus le risque pour les personnes est élevé, plus les obligations sont lourdes.</p>
+<table>
+<tr><th>Niveau</th><th>C'est quoi</th><th>Pour une commune, concrètement</th></tr>
+<tr><td><span class="badge lost">Interdit</span></td><td>Pratiques jugées inacceptables (scoring social, manipulation nuisible…).</td><td>Un « score du citoyen » fondé sur son profil : interdit.</td></tr>
+<tr><td><span class="badge lost">Haut risque</span></td><td>IA décisive pour l'accès à un service essentiel, l'emploi, etc. Obligations lourdes : documentation, contrôle humain, sécurité.</td><td>Un outil de scoring ou de tri automatique des demandes d'aide sociale serait haut risque — à ne jamais déployer sans passer par la hiérarchie, le DPO et le service juridique.</td></tr>
+<tr><td><span class="badge pending">Transparence</span></td><td>Obligation d'informer les personnes : on doit savoir qu'elles parlent à une IA ou que du contenu est généré.</td><td>Un chatbot sur le site communal doit se déclarer comme IA ; un contenu généré susceptible d'être pris pour vrai (photo d'événement inexistant, voix synthétique) doit être signalé comme généré.</td></tr>
+<tr><td><span class="badge won">Minimal</span></td><td>Le gros des usages : aucune obligation spécifique au-delà du bon sens.</td><td>Rédiger un brouillon d'e-mail, résumer un rapport, préparer une réunion : usage administratif courant = minimal.</td></tr>
+</table>
+<p>Depuis août 2025, des obligations s'appliquent déjà aux fournisseurs de modèles généraux (transparence sur l'entraînement, respect du droit d'auteur — voir l'<a href="glossaire.html#opt-out">opt-out</a> des auteurs). Le calendrier complet s'étale jusqu'en 2027 : traitez ces éléments comme des repères généraux à confirmer, pas comme un avis juridique.</p>
+
+<h2>2. Le RGPD appliqué à l'IA</h2>
+<p>Règle simple : les <strong>données nominatives des citoyens n'entrent jamais dans un chatbot grand public</strong> (version gratuite ou personnelle d'un service en ligne). Pourquoi ?</p>
+<table>
+<tr><th>Risque</th><th>Explication en une ligne</th></tr>
+<tr><td>Transfert hors UE</td><td>Vos données peuvent partir sur des serveurs situés hors de l'Union européenne, souvent sous d'autres juridictions et avec moins de garanties.</td></tr>
+<tr><td>Réutilisation pour l'entraînement</td><td>Sans réglage contraire, ce que vous tapez peut servir à entraîner le modèle — un nom de citoyen s'y retrouve alors durablement.</td></tr>
+<tr><td>Absence de <a href="glossaire.html#dpa">DPA</a></td><td>Sans convention de traitement des données entre votre commune et le fournisseur, il n'y a pas de base légale pour ce traitement : vous êtes en tort.</td></tr>
+</table>
+<p>Un contrat <em>entreprise ou administration</em> change la situation : une <a href="glossaire.html#dpa">DPA</a> encadre le traitement, les données ne servent pas à l'entraînement, et l'hébergement peut être garanti en UE. Troisième option : traiter les données en local, sur une machine de la commune — elles ne quittent jamais le matériel (voir le <a href="module-6.html">module 6</a> et le glossaire <a href="glossaire.html#rgpd">RGPD</a>).</p>
+
+<h2>3. Votre responsabilité : l'IA ne signe rien</h2>
+<p>Une IA n'a pas la personnalité juridique : elle ne signe pas, elle n'engage rien, elle n'est jamais « responsable ». C'est le service qui publie, donc c'est la commune qui répond. Une erreur réglementaire diffusée dans le bulletin communal ou sur le site — mauvaise date de dépôt, taxe mal expliquée, référence de loi inventée — engage la commune devant les citoyens, et potentiellement devant un tribunal.</p>
+<div class="rituel">
+<div class="r-t">Règle d'or + rituel de vérification</div>
+<p><strong>Ce que vous ne pouvez pas défendre vous-même, vous ne le publiez pas.</strong> Avant toute publication : 1) exiger les sources du modèle et le raisonnement ; 2) vérifier au moins une référence précise à la source originale (le texte de loi, l'arrêté, l'avis officiel) ; 3) ne jamais recopier une date réglementaire, un montant ou un article de loi sans contrôle. Si une affirmation résiste mal à votre relecture, elle sort du document.</p>
+</div>
+
+<h2>4. Ce que votre marché ou marché public peut exiger</h2>
+<p>Quand votre commune achète un outil d'IA (ou quand vous évaluez une offre), quatre clauses comptent : hébergement des données en UE ; une <a href="glossaire.html#dpa">DPA</a> signée ; l'interdiction de réutiliser vos données pour entraîner des modèles ; la traçabilité (journal des usages, version du modèle, capacité d'auditer). Ces critères se discutent aussi avec le service informatique et le DPO avant tout essai concluant.</p>
+
+<h2>5. Mini-arbre de décision</h2>
+<table>
+<tr><th>Type de tâche</th><th>Outil autorisé</th></tr>
+<tr><td>Rédiger ou résumer sans donnée personnelle (annonce, compte rendu interne, brouillon de courrier type)</td><td>Outil approuvé par le service ; à défaut, outil grand public sans rien de nominatif.</td></tr>
+<tr><td>Tâche contenant des données citoyennes nominatives</td><td>Uniquement outil couvert par une DPA avec votre commune, ou solution locale (module 6).</td></tr>
+<tr><td>Tâche à enjeu juridique ou financier (texte réglementaire, marché, délibération)</td><td>Brouillon par IA autorisé, validation obligatoire par le service compétent — la publication reste humaine.</td></tr>
+<tr><td>Tout ce qui décide à la place d'un humain (tri, scoring, notation)</td><td>Ne pas faire sans décision de la hiérarchie : risque AI Act élevé.</td></tr>
+</table>
+
+<h2>Quiz</h2>
+<details class="acc">
+<summary><span class="acc-head"><span class="acc-title">1. Pouvez-vous coller la liste nominative des demandeurs d'un service social dans un chatbot gratuit ?</span><span class="acc-chev">Réponse</span></span></summary>
+<div class="acc-body"><p>Non. Données nominatives + outil sans DPA = violation du RGPD (et transfert possible hors UE, avec réutilisation pour l'entraînement). Il faut un outil couvert par une convention de traitement, ou une solution locale.</p></div>
+</details>
+<details class="acc">
+<summary><span class="acc-head"><span class="acc-title">2. Quel niveau de risque pour un usage quotidien de rédaction assistée ?</span><span class="acc-chev">Réponse</span></span></summary>
+<div class="acc-body"><p>Risque minimal : le gros des usages administratifs (brouillons, résumés, préparation de réunion). Les niveaux montent pour la transparence (chatbot public, contenu généré) et deviennent « haut risque » pour des outils qui décident de l'accès à un service.</p></div>
+</details>
+<details class="acc">
+<summary><span class="acc-head"><span class="acc-title">3. L'IA a rédigé un communiqué avec une date d'entrée en vigueur fausse, et vous l'avez publié. Qui est responsable ?</span><span class="acc-chev">Réponse</span></span></summary>
+<div class="acc-body"><p>La commune — par votre intermédiaire. L'IA ne signe rien ni n'engage rien. C'est vous qui publiez, donc vous qui deviez vérifier : la règle d'or est de ne publier que ce que vous pouvez défendre vous-même.</p></div>
+</details>
+</div>
+</div>
+<div class="wrap"><div class="pager">
+<a href="module-2.html">← Module 2 : Ce qui se passe vraiment dans un modèle</a>
+<a href="module-4.html">Module 4 : Sécurité →</a>
+</div>
+<div class="foot">L'IA en conscience — formation v2 · contenu rédigé décembre 2026 · vérifier les données réglementaires à chaque usage</div></div>
+<script>
+(function(){document.querySelectorAll('details.acc').forEach(function(d){d.addEventListener('toggle',function(){if(!d.open)return;var g=d.closest('section');if(!g)return;g.querySelectorAll('details.acc[open]').forEach(function(o){if(o!==d)o.open=false;});});});})();
+</script>
+</body>
+</html>

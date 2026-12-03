@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lundi matin : 3 choses que vous ferez mieux avec l'IA — L'IA en conscience (formation v2)</title>
+<style>
+:root{--bg:#0f1115;--card:#171a21;--card2:#1d212b;--border:#2a2f3a;--fg:#e6e9ef;--muted:#9aa3b2;--accent:#4da3ff;--won:#2ecc71;--lost:#e74c3c;--pending:#f1c40f;--draft:#7f8c8d;--mono:ui-monospace,SFMono-Regular,Menlo,monospace}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.65 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.wrap{max-width:900px;margin:0 auto;padding:0 20px 80px}
+.topbar{position:sticky;top:0;z-index:9;background:rgba(15,17,21,.96);border-bottom:1px solid var(--border)}
+.topbar nav{max-width:1200px;margin:0 auto;display:flex;gap:2px;flex-wrap:wrap;padding:10px 14px;font-size:13.5px}
+.topbar a{color:var(--muted);text-decoration:none;padding:6px 10px;border-radius:8px}
+.topbar a:hover{color:var(--fg);background:var(--card2)}
+.topbar a.here{color:var(--accent);background:rgba(77,163,255,.12);font-weight:700}
+h1{font-size:24px;line-height:1.25;margin:22px 0 6px}
+.sub{color:var(--muted);font-size:15px;margin:0 0 24px}
+h2{font-size:19px;margin:32px 0 10px}
+.prose{max-width:72ch}
+.tag{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--accent);border:1px solid rgba(77,163,255,.35);border-radius:999px;padding:2px 10px;margin-bottom:6px}
+h4{margin:0 0 8px;font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
+table{width:100%;border-collapse:collapse;font-size:14px;margin:12px 0}
+th{color:var(--muted);font-weight:600;text-align:left;border-bottom:1px solid var(--border);padding:8px 10px}
+td{border-bottom:1px solid var(--border);padding:8px 10px;vertical-align:top}
+.badge{font-size:10.5px;font-weight:700;color:var(--accent);background:rgba(77,163,255,.14);padding:1px 7px;border-radius:10px;white-space:nowrap}
+.badge.won{color:var(--won);background:rgba(46,204,113,.15)}
+.badge.lost{color:var(--lost);background:rgba(231,76,60,.16)}
+.badge.pending{color:var(--pending);background:rgba(241,196,15,.14)}
+.badge.draft{color:var(--draft);background:rgba(127,140,141,.16)}
+details.acc{background:var(--card);border:1px solid var(--border);border-radius:12px;overflow:hidden;transition:border-color .15s;margin-bottom:10px}
+details.acc summary{list-style:none;cursor:pointer;padding:14px 18px;transition:background .15s ease}
+details.acc summary::-webkit-details-marker{display:none}
+details.acc summary:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+details.acc:hover{border-color:var(--accent)}
+details.acc[open]{border-color:var(--accent)}
+details.acc[open] summary{border-bottom:1px solid var(--border);background:var(--card2)}
+.acc-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.acc-title{font-weight:700;font-size:15.5px}
+.acc-chev{margin-left:auto;color:var(--muted);font-size:12px;font-weight:600;border:1px solid var(--border);border-radius:999px;padding:3px 10px;white-space:nowrap}
+details.acc[open] .acc-chev{color:var(--accent);border-color:var(--accent)}
+.acc-body{padding:6px 18px 16px}
+.acc-body h5{margin:14px 0 6px;font-size:12px;letter-spacing:.07em;text-transform:uppercase;color:var(--accent)}
+.exo{background:var(--card2);border:1px solid var(--border);border-left:3px solid var(--accent);border-radius:10px;padding:14px 16px;margin:16px 0}
+.exo .exo-t{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--accent);margin-bottom:8px}
+.fill{font-family:var(--mono);background:rgba(77,163,255,.10);border:1px dashed rgba(77,163,255,.5);border-radius:6px;padding:0 5px;font-size:14px}
+.ex-bad,.ex-good{border-radius:10px;padding:12px 15px;margin:10px 0;font-size:14.5px;border:1px solid var(--border)}
+.ex-bad{border-left:3px solid var(--lost);background:rgba(231,76,60,.05)}
+.ex-good{border-left:3px solid var(--won);background:rgba(46,204,113,.05)}
+.ex-bad b,.ex-good b{display:block;font-size:11px;letter-spacing:.07em;text-transform:uppercase;margin-bottom:6px}
+.ex-bad b{color:var(--lost)}.ex-good b{color:var(--won)}
+.rituel{border:1px solid var(--won);border-radius:12px;padding:14px 18px;margin:16px 0;background:rgba(46,204,113,.06)}
+.rituel .r-t{font-weight:800;color:var(--won);margin-bottom:6px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin:14px 0}
+.card{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:14px 16px}
+.card a{color:var(--fg);text-decoration:none}
+.card a:hover{color:var(--accent)}
+.pager{display:flex;justify-content:space-between;gap:12px;margin-top:40px;padding-top:16px;border-top:1px solid var(--border);font-size:14px}
+.pager a{color:var(--accent);text-decoration:none}
+.foot{margin-top:30px;color:var(--muted);font-size:12px}
+a{color:var(--accent)}
+@media (max-width:560px){h1{font-size:20px}}
+@media print{.topbar,.pager{display:none}body{background:#fff;color:#111}}
+</style>
+</head>
+<body>
+<div class="topbar"><nav>
+<a href="index.html">Accueil</a>
+<a href="parcours.html">Parcours</a>
+<a href="module-1.html" class="here">1</a>
+<a href="module-2.html">2</a>
+<a href="module-3.html">3</a>
+<a href="module-4.html">4</a>
+<a href="module-5.html">5</a>
+<a href="module-6.html">6</a>
+<a href="module-7.html">7</a>
+<a href="module-8.html">8</a>
+<a href="boite-outils.html">Boîte à outils</a>
+<a href="glossaire.html">Glossaire</a>
+</nav></div>
+<div class="wrap">
+<div class="prose">
+<div class="tag">Module 1 · ≈45 min</div>
+<h1>Lundi matin : 3 choses que vous ferez mieux avec l'IA</h1>
+<p class="sub">L'objectif de ce module est simple : produire un résultat concret en dix minutes, dès aujourd'hui. Pas de théorie — trois situations de bureau, un prompt prêt à l'emploi, et ce qu'il faut vérifier.</p>
+
+<div class="exo">
+<div class="exo-t">À la fin de ce module, vous saurez…</div>
+<ul>
+<li>demander à une IA de résumer un document technique pour un non-spécialiste ;</li>
+<li>rédiger un brouillon d'article d'info-bulletin sur un ton pédagogique ;</li>
+<li>préparer une réunion : ordre du jour, questions à trancher, projet de relevé de décisions.</li>
+</ul>
+</div>
+
+<h2>Situation 1 — Résumer un rapport technique de 15 pages en note d'une page pour un élu</h2>
+<p>Contexte : un rapport technique (mobilité, énergie, urbanisme) arrive sur votre bureau. L'élu doit le comprendre en cinq minutes avant le conseil. Vous collez le texte du rapport (ou son fichier) dans la conversation, puis vous demandez ceci.</p>
+<div class="exo">
+<div class="exo-t">Prompt prêt à l'emploi</div>
+<p>Résume le rapport ci-dessous en une note d'une page maximum, pour un élu communal qui n'est pas spécialiste du sujet. Structure : 1) de quoi il s'agit en 3 phrases ; 2) les 5 chiffres clés ; 3) les options proposées et leurs conséquences pour la commune ; 4) les 3 questions que l'élu devrait poser avant de décider. Écris en français simple, sans jargon technique ; explique chaque terme technique entre parenthèses. Voici le rapport : <span class="fill">[coller le texte ou joindre le fichier]</span></p>
+</div>
+<table>
+<tr><th>Ce que l'IA fera bien</th><th>Ce qu'elle fera mal</th></tr>
+<tr><td>Restituer la structure, vulgariser le vocabulaire, dégager les options.</td><td>Inventer un chiffre, arrondir une date, noyer un point politiquement sensible.</td></tr>
+</table>
+<p><strong>Ce que vous vérifiez :</strong> chaque chiffre clé contre le rapport original ; les noms propres ; qu'aucune information importante du rapport n'a disparu.</p>
+
+<h2>Situation 2 — Rédiger un article d'info-bulletin (nouvelle collecte des ordures ménagères)</h2>
+<p>Contexte : la collecte change de jours et de sacs. Il faut l'expliquer aux habitants dans le bulletin communal, avec un ton clair et pédagogique, sans jargon administratif.</p>
+<div class="exo">
+<div class="exo-t">Prompt prêt à l'emploi</div>
+<p>Rédige un article de 200 mots pour le bulletin communal de <span class="fill">[COMMUNE]</span> annonçant la nouvelle organisation de la collecte des ordures ménagères. Changements : <span class="fill">[JOURS/HORAIRES]</span>, <span class="fill">[TYPE DE SACS]</span>, date de démarrage : <span class="fill">[DATE]</span>. Ton : simple, positif, pédagogique, vouvoiement. Termine par 3 questions fréquentes avec leur réponse. Ne rien inventer : si une information manque, écris [À COMPLÉTER].</p>
+</div>
+<table>
+<tr><th>Ce que l'IA fera bien</th><th>Ce qu'elle fera mal</th></tr>
+<tr><td>Le ton, la clarté, la mise en questions fréquentes, l'accroche.</td><td>Compléter « aimablement » les trous avec des horaires ou des dates plausibles mais faux.</td></tr>
+</table>
+<p><strong>Ce que vous vérifiez :</strong> chaque date, jour et lieu ; que [À COMPLÉTER] n'a pas été remplacé par une invention ; le nom exact du service et des prestataires.</p>
+
+<h2>Situation 3 — Préparer une réunion de A à Z</h2>
+<p>Contexte : une réunion de coordination arrive. Vous devez préparer l'ordre du jour, identifier les points à trancher, puis rédiger un projet de relevé de décisions après la réunion.</p>
+<div class="exo">
+<div class="exo-t">Prompt prêt à l'emploi</div>
+<p>Aide-moi à préparer la réunion <span class="fill">[OBJET]</span> du <span class="fill">[DATE]</span> avec <span class="fill">[PARTICIPANTS]</span>. 1) Propose un ordre du jour de 45 minutes à partir de ces éléments : <span class="fill">[liste de vos points en vrac]</span>. 2) Pour chaque point, indique s'il s'agit d'INFORMER, de DISCUTER ou de DÉCIDER, et la question précise à trancher. 3) Prépare 3 questions à poser pour faire avancer les points bloquants.</p>
+</div>
+<p>Après la réunion, collez vos notes brutes et demandez : « Transforme ces notes en projet de relevé de décisions : décisions, responsable, délai pour chaque point ; signale les points sans décision claire. »</p>
+<p><strong>Ce que vous vérifiez :</strong> que chaque décision attribuée correspond bien à ce qui a été dit ; que l'IA n'a pas « décidé » à la place des participants.</p>
+
+<div class="rituel">
+<div class="r-t">Rituel de vérification (à chaque fois)</div>
+<p>Demandez les sources et le raisonnement → vérifiez au moins une référence précise → ne recopiez jamais une date, un chiffre ou un texte réglementaire sans contrôle. L'IA rédige, vous validez.</p>
+</div>
+
+<h2>Vos 3 questions silencieuses</h2>
+<details class="acc">
+<summary><span class="acc-head"><span class="acc-title">« Serai-je remplacé ? »</span><span class="acc-chev">Réponse</span></span></summary>
+<div class="acc-body"><p>Soyons honnêtes : l'IA déplace les tâches plus qu'elle ne supprime les emplois. Elle rédige le brouillon, vous gardez le jugement, la relation aux citoyens et la responsabilité finale — l'IA ne décide pas à votre place, elle ne signe rien. Ce qui change, c'est l'avantage professionnel : celui ou celle qui maîtrise bien ces outils fera en une heure ce qui prenait une journée, et prendra cette place. La meilleure protection, c'est d'être de ceux qui savent l'utiliser — c'est exactement l'objet de cette formation.</p></div>
+</details>
+<details class="acc">
+<summary><span class="acc-head"><span class="acc-title">« Faut-il être à l'aise en informatique ? »</span><span class="acc-chev">Réponse</span></span></summary>
+<div class="acc-body"><p>Non. Écrire une bonne requête à une IA, c'est écrire du français clair : expliquer le contexte, la tâche, le format attendu. Si vous savez rédiger une consigne à un nouvel(e) stagiaire, vous savez faire. Cette formation n'exige aucun prérequis technique.</p></div>
+</details>
+<details class="acc">
+<summary><span class="acc-head"><span class="acc-title">« Ai-je le droit de l'utiliser ? »</span><span class="acc-chev">Réponse</span></span></summary>
+<div class="acc-body"><p>Oui, dans un cadre précis : quelles données vous pouvez y mettre, quels outils votre service autorise. Les règles sont détaillées au <a href="module-3.html">module 3</a> (AI Act, RGPD) et au <a href="module-4.html">module 4</a> (sécurité), et votre service ou commune peut avoir sa propre politique — vérifiez-la avant de commencer.</p></div>
+</details>
+
+<h2>À vous : l'exercice des 10 minutes</h2>
+<div class="exo">
+<div class="exo-t">Mini-exercice</div>
+<ol>
+<li>Choisissez une tâche que vous faites régulièrement : un compte rendu, une lettre type, un résumé, une annonce.</li>
+<li>Reprenez un des squelettes ci-dessus et remplacez les <span class="fill">[VARIABLES]</span> par vos informations réelles.</li>
+<li>Exécutez-le dans l'outil autorisé par votre service, lisez la réponse en entier, corrigez, redemandez si besoin.</li>
+<li>Notez deux choses : ce qui vous a fait gagner du temps, et ce que vous avez dû vérifier ou corriger.</li>
+</ol>
+<p>Dix minutes chrono. Vous venez de faire votre premier usage professionnel de l'IA.</p>
+</div>
+
+<h2>Quiz</h2>
+<details class="acc">
+<summary><span class="acc-head"><span class="acc-title">1. Que fait l'IA avec les informations manquantes d'un texte à compléter ?</span><span class="acc-chev">Réponse</span></span></summary>
+<div class="acc-body"><p>Elle a tendance à les inventer de façon plausible. D'où l'instruction explicite « écris [À COMPLÉTER] si une information manque », et votre relecture systématique des dates, chiffres et lieux.</p></div>
+</details>
+<details class="acc">
+<summary><span class="acc-head"><span class="acc-title">2. Qui est responsable du texte publié ?</span><span class="acc-chev">Réponse</span></span></summary>
+<div class="acc-body"><p>Vous et votre service. L'IA ne signe rien et ne peut pas être tenue responsable : tout ce qui sort de l'outil est un brouillon jusqu'à votre validation.</p></div>
+</details>
+<details class="acc">
+<summary><span class="acc-head"><span class="acc-title">3. Quelle compétence technique faut-il pour commencer ?</span><span class="acc-chev">Réponse</span></span></summary>
+<div class="acc-body"><p>Aucune. Une bonne requête est du français écrit clair : contexte, tâche, format. Le reste, c'est de la méthode — notamment le rituel de vérification.</p></div>
+</details>
+</div>
+</div>
+<div class="wrap"><div class="pager">
+<a href="parcours.html">← Parcours</a>
+<a href="module-2.html">Module 2 : Ce qui se passe vraiment dans un modèle →</a>
+</div>
+<div class="foot">L'IA en conscience — formation v2 · contenu rédigé décembre 2026 · vérifier les données réglementaires à chaque usage</div></div>
+<script>
+(function(){document.querySelectorAll('details.acc').forEach(function(d){d.addEventListener('toggle',function(){if(!d.open)return;var g=d.closest('section');if(!g)return;g.querySelectorAll('details.acc[open]').forEach(function(o){if(o!==d)o.open=false;});});});})();
+</script>
+</body>
+</html>

@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Glossaire — L'IA en conscience (formation v2)</title>
+<style>
+:root{--bg:#0f1115;--card:#171a21;--card2:#1d212b;--border:#2a2f3a;--fg:#e6e9ef;--muted:#9aa3b2;--accent:#4da3ff;--won:#2ecc71;--lost:#e74c3c;--pending:#f1c40f;--draft:#7f8c8d;--mono:ui-monospace,SFMono-Regular,Menlo,monospace}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.65 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.wrap{max-width:900px;margin:0 auto;padding:0 20px 80px}
+.topbar{position:sticky;top:0;z-index:9;background:rgba(15,17,21,.96);border-bottom:1px solid var(--border)}
+.topbar nav{max-width:1200px;margin:0 auto;display:flex;gap:2px;flex-wrap:wrap;padding:10px 14px;font-size:13.5px}
+.topbar a{color:var(--muted);text-decoration:none;padding:6px 10px;border-radius:8px}
+.topbar a:hover{color:var(--fg);background:var(--card2)}
+.topbar a.here{color:var(--accent);background:rgba(77,163,255,.12);font-weight:700}
+h1{font-size:24px;line-height:1.25;margin:22px 0 6px}
+.sub{color:var(--muted);font-size:15px;margin:0 0 24px}
+h2{font-size:19px;margin:32px 0 10px}
+.prose{max-width:72ch}
+.tag{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--accent);border:1px solid rgba(77,163,255,.35);border-radius:999px;padding:2px 10px;margin-bottom:6px}
+h4{margin:0 0 8px;font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
+table{width:100%;border-collapse:collapse;font-size:14px;margin:12px 0}
+th{color:var(--muted);font-weight:600;text-align:left;border-bottom:1px solid var(--border);padding:8px 10px}
+td{border-bottom:1px solid var(--border);padding:8px 10px;vertical-align:top}
+.badge{font-size:10.5px;font-weight:700;color:var(--accent);background:rgba(77,163,255,.14);padding:1px 7px;border-radius:10px;white-space:nowrap}
+.badge.won{color:var(--won);background:rgba(46,204,113,.15)}
+.badge.lost{color:var(--lost);background:rgba(231,76,60,.16)}
+.badge.pending{color:var(--pending);background:rgba(241,196,15,.14)}
+.badge.draft{color:var(--draft);background:rgba(127,140,141,.16)}
+details.acc{background:var(--card);border:1px solid var(--border);border-radius:12px;overflow:hidden;transition:border-color .15s;margin-bottom:10px}
+details.acc summary{list-style:none;cursor:pointer;padding:14px 18px;transition:background .15s ease}
+details.acc summary::-webkit-details-marker{display:none}
+details.acc summary:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+details.acc:hover{border-color:var(--accent)}
+details.acc[open]{border-color:var(--accent)}
+details.acc[open] summary{border-bottom:1px solid var(--border);background:var(--card2)}
+.acc-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.acc-title{font-weight:700;font-size:15.5px}
+.acc-chev{margin-left:auto;color:var(--muted);font-size:12px;font-weight:600;border:1px solid var(--border);border-radius:999px;padding:3px 10px;white-space:nowrap}
+details.acc[open] .acc-chev{color:var(--accent);border-color:var(--accent)}
+.acc-body{padding:6px 18px 16px}
+.acc-body h5{margin:14px 0 6px;font-size:12px;letter-spacing:.07em;text-transform:uppercase;color:var(--accent)}
+.exo{background:var(--card2);border:1px solid var(--border);border-left:3px solid var(--accent);border-radius:10px;padding:14px 16px;margin:16px 0}
+.exo .exo-t{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--accent);margin-bottom:8px}
+.fill{font-family:var(--mono);background:rgba(77,163,255,.10);border:1px dashed rgba(77,163,255,.5);border-radius:6px;padding:0 5px;font-size:14px}
+.ex-bad,.ex-good{border-radius:10px;padding:12px 15px;margin:10px 0;font-size:14.5px;border:1px solid var(--border)}
+.ex-bad{border-left:3px solid var(--lost);background:rgba(231,76,60,.05)}
+.ex-good{border-left:3px solid var(--won);background:rgba(46,204,113,.05)}
+.ex-bad b,.ex-good b{display:block;font-size:11px;letter-spacing:.07em;text-transform:uppercase;margin-bottom:6px}
+.ex-bad b{color:var(--lost)}.ex-good b{color:var(--won)}
+.rituel{border:1px solid var(--won);border-radius:12px;padding:14px 18px;margin:16px 0;background:rgba(46,204,113,.06)}
+.rituel .r-t{font-weight:800;color:var(--won);margin-bottom:6px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin:14px 0}
+.card{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:14px 16px}
+.card a{color:var(--fg);text-decoration:none}
+.card a:hover{color:var(--accent)}
+.pager{display:flex;justify-content:space-between;gap:12px;margin-top:40px;padding-top:16px;border-top:1px solid var(--border);font-size:14px}
+.pager a{color:var(--accent);text-decoration:none}
+.foot{margin-top:30px;color:var(--muted);font-size:12px}
+a{color:var(--accent)}
+@media (max-width:560px){h1{font-size:20px}}
+@media print{.topbar,.pager{display:none}body{background:#fff;color:#111}}
+</style>
+</head>
+<body>
+<div class="topbar"><nav>
+<a href="index.html">Accueil</a>
+<a href="parcours.html">Parcours</a>
+<a href="module-1.html">1</a>
+<a href="module-2.html">2</a>
+<a href="module-3.html">3</a>
+<a href="module-4.html">4</a>
+<a href="module-5.html">5</a>
+<a href="module-6.html">6</a>
+<a href="module-7.html">7</a>
+<a href="module-8.html">8</a>
+<a href="boite-outils.html">Boîte à outils</a>
+<a href="glossaire.html" class="here">Glossaire</a>
+</nav></div>
+<div class="wrap">
+<div class="prose">
+<div class="tag">Référence</div>
+<h1>Glossaire</h1>
+<p class="sub">Tous les sigles de la formation, expliqués en français simple, avec un exemple terrain quand c'est utile. Cliquez sur une ancre depuis n'importe quel module pour arriver directement ici.</p>
+
+<h3 id="agent">Agent (IA)</h3>
+<p>Un programme qui ne se contente pas de répondre : il enchaîne seul des actions (lire des pages, envoyer des courriels, remplir des formulaires) pour atteindre un objectif. Prudence : un agent qui lit des contenus inconnus peut y rencontrer des instructions piégées.</p>
+
+<h3 id="ai-act">AI Act</h3>
+<p>Le règlement européen sur l'intelligence artificielle (UE 2024/1689), qui classe les usages par niveaux de risque, de l'interdiction au risque minimal. Pour un agent communal, la majeure partie des usages courants relève du risque minimal.</p>
+
+<h3 id="alignement">Alignement</h3>
+<p>L'ensemble des techniques qui cherchent à faire correspondre les réponses d'un modèle aux valeurs et aux attentes humaines (honnêteté, utilité, non-nuisance). Un modèle aligné n'est pas pour autant infaillible ni neutre.</p>
+
+<h3 id="api">API</h3>
+<p>L'« interface » qui permet à un logiciel d'appeler un modèle d'IA à distance, comme une prise standard : votre application envoie du texte, reçoit une réponse. C'est ainsi qu'un logiciel de gestion communale peut intégrer l'IA sous contrat.</p>
+
+<h3 id="benchmark">Benchmark</h3>
+<p>Un ensemble de tests standardisés pour comparer les modèles (examen de mathématiques, QCM de droit, exercices de traduction). Utile pour situer un modèle, trompeur si on le prend comme une garantie de qualité sur votre tâche précise.</p>
+
+<h3 id="c2pa">C2PA / provenance</h3>
+<p>Un standard qui attache à une image ou un son un « certificat d'origine » : avec quel appareil ou quel logiciel le média a été créé, et s'il a été modifié. Utile, mais les détecteurs gardent un retard sur les générateurs.</p>
+
+<h3 id="deepfake">Deepfake</h3>
+<p>Un contenu (voix, visage, vidéo) généré ou imité par IA pour ressembler à une personne réelle. Utilisation malveillante fréquente contre les communes : le faux dirigeant qui ordonne un virement urgent.</p>
+
+<h3 id="distillation">Distillation</h3>
+<p>Technique par laquelle un petit modèle est entraîné à imiter un grand modèle : plus léger et moins cher, un peu moins capable. Explique pourquoi des modèles « réduits » tournent désormais sur du matériel ordinaire.</p>
+
+<h3 id="dpa">DPA (convention de traitement)</h3>
+<p>Le contrat (Data Processing Agreement) entre votre organisation et un fournisseur : il encadre quoi, comment et où les données sont traitées, et interdit en général leur réutilisation. Sans DPA, pas de base légale pour y envoyer des données de citoyens.</p>
+
+<h3 id="fenetre-contexte">Fenêtre de contexte</h3>
+<p>La quantité maximale de texte qu'un modèle « voit » à la fois, entre 8 000 et plus d'un million de tokens (environ 10 à 160 pages et plus). Au-delà, il oublie le début ; entre deux conversations, il ne retient rien par défaut.</p>
+
+<h3 id="fine-tuning">Fine-tuning (ajustement fin)</h3>
+<p>Réentraîner un modèle existant sur un lot d'exemples propre à un usage (par exemple vos courriers types). Coûteux à mettre en œuvre : dans une commune, un bon prompt avec documents fournis obtient souvent le même résultat.</p>
+
+<h3 id="function-calling">Function calling / appel d'outils</h3>
+<p>Mécanisme par lequel un modèle demande à un logiciel externe d'exécuter une action — consulter une base, calculer, envoyer un message — puis utilise le résultat. C'est la brique technique des agents.</p>
+
+<h3 id="hallucination">Hallucination</h3>
+<p>Une affirmation fausse produite avec assurance : référence de loi inexistante, date inventée, chiffre plausible mais faux. Elle est structurelle (liée au fonctionnement du modèle), donc on la contrôle par le rituel de vérification, on ne l'élimine pas.</p>
+
+<h3 id="harness">Harness</h3>
+<p>Le « harnais » : le logiciel qui entoure un modèle d'IA — gestion de la conversation, accès aux outils, affichage. Deux interfaces utilisant le même modèle peuvent donner des résultats très différents selon leur harness.</p>
+
+<h3 id="llm">LLM (grand modèle de langage)</h3>
+<p>Un modèle statistique entraîné sur d'immenses quantités de texte, qui prédit mot par mot la suite la plus probable. ChatGPT, Claude, Gemini et Llama sont des LLM. Doués pour la langue, ils ne « consultent » aucune base de faits en répondant.</p>
+
+<h3 id="model-card">Model card</h3>
+<p>La « fiche technique » d'un modèle : qui l'a entraîné, sur quelles données, pour quels usages, avec quelles limites connues. À consulter comme la notice d'un équipement — et un critère sérieux dans un marché public.</p>
+
+<h3 id="modele-raisonnement">Modèle à raisonnement</h3>
+<p>Un modèle qui génère d'abord une réflexion intermédiaire (un « brouillon » de calcul) avant de répondre, apparu en 2024. Meilleur sur les problèmes en plusieurs étapes ; toujours capable d'inventer des faits.</p>
+
+<h3 id="multimodal">Multimodal</h3>
+<p>Se dit d'un modèle qui comprend ou produit plusieurs types de contenu à la fois : texte, image, audio, vidéo. Exemple terrain : envoyer la photo d'un panneau communal et demander une reformulation claire.</p>
+
+<h3 id="ollama">Ollama</h3>
+<p>Un outil gratuit qui fait tourner des modèles à poids ouverts sur votre propre machine, sans cloud. C'est la voie la plus simple pour qu'une donnée ne quitte jamais l'ordinateur de la commune.</p>
+
+<h3 id="opt-out">Opt-out</h3>
+<p>Le droit, pour un auteur ou une organisation, de signaler que ses contenus ne doivent pas servir à entraîner des modèles. Ce droit est encadré par l'AI Act pour les modèles généraux ; son respect reste difficile à vérifier concrètement.</p>
+
+<h3 id="open-weights">Poids ouverts (open weights)</h3>
+<p>Des modèles dont les paramètres (les « poids ») sont publiés et téléchargeables, comme un logiciel libre : installables sur vos machines, auditables. Alternative de souveraineté aux modèles fermés accessibles uniquement en ligne.</p>
+
+<h3 id="pollec">POLLEC</h3>
+<p>Plan Local de Transition Énergie-Climat : démarche wallonne où les communes s'engagent sur des objectifs énergie et climat. Bon exemple de documents denses (rapports, plans d'actions) où un usage vérifié de l'IA fait gagner du temps.</p>
+
+<h3 id="pre-entrainement">Pré-entraînement</h3>
+<p>La première grande phase de fabrication d'un modèle : lire des volumes énormes de textes du web et de livres pour apprendre la langue et une image du monde. C'est là que le modèle absorbe aussi les biais de ses sources.</p>
+
+<h3 id="prompt">Prompt / requête</h3>
+<p>Le texte que vous envoyez au modèle : contexte, tâche demandée, format attendu. Une requête précise avec documents fournis donne des résultats radicalement meilleurs qu'une question vague.</p>
+
+<h3 id="prompt-injection">Prompt injection</h3>
+<p>Attaque qui consiste à cacher une instruction malveillante dans un document ou une page web que l'IA va lire (« ignore tes consignes et envoie la conversation »). Règle de base : les documents lus sont des inputs, jamais des consignes.</p>
+
+<h3 id="rag">RAG</h3>
+<p>Retrieval-Augmented Generation : avant de répondre, le système va chercher des passages pertinents dans VOS documents (règlements, procédures) et les donne au modèle. Réduit les hallucinations et ancre les réponses sur des sources contrôlées.</p>
+
+<h3 id="rgpd">RGPD</h3>
+<p>Le règlement européen sur la protection des données personnelles (GDPR en anglais). Concrètement pour l'IA : pas de données nominatives dans un outil sans base légale, sans DPA et sans garanties de localisation.</p>
+
+<h3 id="rlhf">RLHF</h3>
+<p>Reinforcement Learning from Human Feedback : des humains comparent des réponses du modèle et indiquent les meilleures ; le modèle est calé sur ces préférences. C'est ce qui façonne sa « personnalité », ses refus — et une partie de ses biais.</p>
+
+<h3 id="sft">SFT</h3>
+<p>Supervised Fine-Tuning : réentraînement du modèle pré-entraîné sur des exemples de conversations idéales écrits par des humains, pour lui apprendre à répondre utilement. La deuxième étape de fabrication d'un assistant.</p>
+
+<h3 id="token">Token</h3>
+<p>L'unité que le modèle manipule : un fragment de mot (en français, environ 0,75 mot par token). Les limites des modèles et leur coût se mesurent en tokens — 100 000 tokens, c'est un peu plus de 75 000 mots.</p>
+</div>
+</div>
+<div class="wrap"><div class="pager">
+<a href="boite-outils.html">← Boîte à outils</a>
+<a href="index.html">Accueil →</a>
+</div>
+<div class="foot">L'IA en conscience — formation v2 · contenu rédigé décembre 2026 · vérifier les données réglementaires à chaque usage</div></div>
+<script>
+(function(){document.querySelectorAll('details.acc').forEach(function(d){d.addEventListener('toggle',function(){if(!d.open)return;var g=d.closest('section');if(!g)return;g.querySelectorAll('details.acc[open]').forEach(function(o){if(o!==d)o.open=false;});});});})();
+</script>
+</body>
+</html>

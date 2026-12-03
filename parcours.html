@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Le parcours de la journée — L'IA en conscience (formation v2)</title>
+<style>
+:root{--bg:#0f1115;--card:#171a21;--card2:#1d212b;--border:#2a2f3a;--fg:#e6e9ef;--muted:#9aa3b2;--accent:#4da3ff;--won:#2ecc71;--lost:#e74c3c;--pending:#f1c40f;--draft:#7f8c8d;--mono:ui-monospace,SFMono-Regular,Menlo,monospace}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.65 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.wrap{max-width:900px;margin:0 auto;padding:0 20px 80px}
+.topbar{position:sticky;top:0;z-index:9;background:rgba(15,17,21,.96);border-bottom:1px solid var(--border)}
+.topbar nav{max-width:1200px;margin:0 auto;display:flex;gap:2px;flex-wrap:wrap;padding:10px 14px;font-size:13.5px}
+.topbar a{color:var(--muted);text-decoration:none;padding:6px 10px;border-radius:8px}
+.topbar a:hover{color:var(--fg);background:var(--card2)}
+.topbar a.here{color:var(--accent);background:rgba(77,163,255,.12);font-weight:700}
+h1{font-size:24px;line-height:1.25;margin:22px 0 6px}
+.sub{color:var(--muted);font-size:15px;margin:0 0 24px}
+h2{font-size:19px;margin:32px 0 10px}
+.prose{max-width:72ch}
+.tag{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--accent);border:1px solid rgba(77,163,255,.35);border-radius:999px;padding:2px 10px;margin-bottom:6px}
+h4{margin:0 0 8px;font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
+table{width:100%;border-collapse:collapse;font-size:14px;margin:12px 0}
+th{color:var(--muted);font-weight:600;text-align:left;border-bottom:1px solid var(--border);padding:8px 10px}
+td{border-bottom:1px solid var(--border);padding:8px 10px;vertical-align:top}
+.badge{font-size:10.5px;font-weight:700;color:var(--accent);background:rgba(77,163,255,.14);padding:1px 7px;border-radius:10px;white-space:nowrap}
+.badge.won{color:var(--won);background:rgba(46,204,113,.15)}
+.badge.lost{color:var(--lost);background:rgba(231,76,60,.16)}
+.badge.pending{color:var(--pending);background:rgba(241,196,15,.14)}
+.badge.draft{color:var(--draft);background:rgba(127,140,141,.16)}
+details.acc{background:var(--card);border:1px solid var(--border);border-radius:12px;overflow:hidden;transition:border-color .15s;margin-bottom:10px}
+details.acc summary{list-style:none;cursor:pointer;padding:14px 18px;transition:background .15s ease}
+details.acc summary::-webkit-details-marker{display:none}
+details.acc summary:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+details.acc:hover{border-color:var(--accent)}
+details.acc[open]{border-color:var(--accent)}
+details.acc[open] summary{border-bottom:1px solid var(--border);background:var(--card2)}
+.acc-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.acc-title{font-weight:700;font-size:15.5px}
+.acc-chev{margin-left:auto;color:var(--muted);font-size:12px;font-weight:600;border:1px solid var(--border);border-radius:999px;padding:3px 10px;white-space:nowrap}
+details.acc[open] .acc-chev{color:var(--accent);border-color:var(--accent)}
+.acc-body{padding:6px 18px 16px}
+.acc-body h5{margin:14px 0 6px;font-size:12px;letter-spacing:.07em;text-transform:uppercase;color:var(--accent)}
+.exo{background:var(--card2);border:1px solid var(--border);border-left:3px solid var(--accent);border-radius:10px;padding:14px 16px;margin:16px 0}
+.exo .exo-t{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--accent);margin-bottom:8px}
+.fill{font-family:var(--mono);background:rgba(77,163,255,.10);border:1px dashed rgba(77,163,255,.5);border-radius:6px;padding:0 5px;font-size:14px}
+.rituel{border:1px solid var(--won);border-radius:12px;padding:14px 18px;margin:16px 0;background:rgba(46,204,113,.06)}
+.rituel .r-t{font-weight:800;color:var(--won);margin-bottom:6px}
+.pager{display:flex;justify-content:space-between;gap:12px;margin-top:40px;padding-top:16px;border-top:1px solid var(--border);font-size:14px}
+.pager a{color:var(--accent);text-decoration:none}
+.foot{margin-top:30px;color:var(--muted);font-size:12px}
+a{color:var(--accent)}
+.horaire td:first-child{font-family:var(--mono);white-space:nowrap;color:var(--muted)}
+@media (max-width:560px){h1{font-size:20px}}
+@media print{.topbar,.pager{display:none}body{background:#fff;color:#111}}
+</style>
+</head>
+<body>
+<div class="topbar"><nav>
+<a href="index.html">Accueil</a>
+<a href="parcours.html" class="here">Parcours</a>
+<a href="module-1.html">1</a>
+<a href="module-2.html">2</a>
+<a href="module-3.html">3</a>
+<a href="module-4.html">4</a>
+<a href="module-5.html">5</a>
+<a href="module-6.html">6</a>
+<a href="module-7.html">7</a>
+<a href="module-8.html">8</a>
+<a href="boite-outils.html">Boîte à outils</a>
+<a href="glossaire.html">Glossaire</a>
+</nav></div>
+
+<div class="wrap">
+<div class="tag">UNE JOURNÉE · 9H00 – 16H30 · 15 PERSONNES MAXIMUM</div>
+<h1>Le parcours : comment se déroule réellement la journée</h1>
+<p class="sub">Le principe directeur : plus de la moitié du temps sur ordinateur, selon le cycle « je fais → on fait → vous faites ». Chaque séquence courte est suivie d'une mise en œuvre immédiate. Le fil conducteur reste le discernement : comprendre pour décider.</p>
+
+<div class="prose">
+<h2>Le déroulé</h2>
+<table class="horaire">
+<tr><th>Heure</th><th>Séquence</th><th>Méthode</th></tr>
+<tr><td>9h00</td><td>Accueil, tour de table, <b>quiz de positionnement</b> (4 questions, corrigé donné tout de suite — pas de piège, pour situer chacun)</td><td>Collectif</td></tr>
+<tr><td>9h20</td><td><a href="module-1.html">Module 1 — Lundi matin</a> : l'animateur produit une note d'élu à partir d'un vrai rapport (10 min), le groupe refait la même chose, puis chacun sur sa tâche</td><td><span class="badge">je fais</span> <span class="badge">on fait</span> <span class="badge">vous faites</span></td></tr>
+<tr><td>10h05</td><td><a href="module-2.html">Module 2 — Ce qui se passe vraiment</a> : apport court et illustré, aucune équation, tous les mots au glossaire</td><td>Apports + questions</td></tr>
+<tr><td>10h35</td><td>Pause</td><td></td></tr>
+<tr><td>10h45</td><td><a href="module-3.html">Module 3 — Le cadre</a> : AI Act et RGPD en langage clair, puis cas pratiques par table (« avons-nous le droit ? » sur cinq situations réelles)</td><td>Apports + tables</td></tr>
+<tr><td>11h15</td><td><a href="module-4.html">Module 4 — Sécurité</a> : constitution de la liste noire du service, étude de cas de l'arnaque au faux échevin</td><td>Atelier</td></tr>
+<tr><td>11h35</td><td><a href="module-7.html">Rituel de vérification</a> (première partie) : démonstration « le prompt qui tourne mal » — l'animateur se fait piéger en direct, on vérifie ensemble</td><td><span class="badge">je fais</span></td></tr>
+<tr><td>12h30</td><td>Repas (libre)</td><td></td></tr>
+<tr><td>13h30</td><td><a href="module-5.html">Module 5 — Bien prompter</a> : les 5 ingrédients démontrés, puis chacun remplit sa fiche à trous et l'exécute sur sa propre tâche</td><td><span class="badge">je fais</span> <span class="badge">vous faites</span></td></tr>
+<tr><td>14h15</td><td><a href="module-6.html">Module 6 — Outils &amp; harness</a> : démonstration comparée en ligne / local, chacun applique la grille de choix à un outil de son service</td><td>Démo + grille</td></tr>
+<tr><td>14h50</td><td>Pause</td><td></td></tr>
+<tr><td>15h05</td><td><b>Atelier longue durée</b> : chacun avance sur sa vraie tâche (bulletin, synthèse, réunion…) ; l'animateur et l'assistant tournent ; mini-séquences « tics de texte » et « ne pas gober les benchmarks » (<a href="module-7.html">module 7</a>)</td><td><span class="badge">vous faites</span></td></tr>
+<tr><td id="fair">15h50</td><td><b>Le « fair »</b> : chacun montre en 60 secondes un prompt qui marche sur sa tâche réelle — c'est l'artefact de la journée, testé et sauvegardé</td><td>Collectif</td></tr>
+<tr><td>16h10</td><td><a href="module-8.html">Module 8 — Empreinte &amp; discernement</a> : les chiffres dits avec prudence, les 7 réflexes économes, les 5 questions avant d'adopter</td><td>Apports + échange</td></tr>
+<tr><td>16h30</td><td>Quiz final (les 4 mêmes questions), tour de table, <b>plan de suivi</b> : espace de partage entre pairs, rappel à J+30</td><td>Collectif</td></tr>
+</table>
+
+<h2>La logistique qui fait la différence</h2>
+<ul>
+<li><b>15 participants maximum, deux personnes d'animation</b> — l'assistant est là pour ceux qui bloquent, pendant que l'animateur continue.</li>
+<li><b>Comptes et fichiers d'exemple provisionnés avant la session</b> : personne ne perd la journée à créer un compte ou à retrouver un document. Un fichier d'audit et deux textes types attendent sur place (et en ligne, à télécharger depuis la <a href="boite-outils.html">boîte à outils</a>).</li>
+<li><b>Écran géant + grand caractère</b> : chaque démonstration reste lisible du fond de la salle ; les pages de ce site sont imprimables.</li>
+<li><b>Le Python n'est jamais obligatoire</b> : une table « découverte » le propose aux curieux sur la pause de l'après-midi.</li>
+</ul>
+
+<h2>Le rituel, entraîné trois fois</h2>
+</div>
+<div class="rituel"><div class="r-t">Le rituel de vérification</div>
+Exiger les sources → vérifier une référence par réponse → ne jamais recopier une date, un chiffre ou une base légale sans contrôle à la source officielle. Il est démontré à 11h35, pratiqué en atelier à 15h05, et quizé à 16h30. C'est le seul réflexe que cette formation exige de vous — le reste, vous pouvez l'oublier.</div>
+<div class="prose">
+
+<h2>Après la journée : le suivi</h2>
+<ul>
+<li><b>Espace de partage entre pairs</b>, organisé par fonction et par tâche : prompts éprouvés, retours d'usage responsable, questions de terrain. Un prompt qui a marché pour une commune évite dix itérations inutiles à une autre — c'est aussi un geste écologique.</li>
+<li><b>Rappel à J+30</b> : une session en ligne d'une heure où chacun rapporte ce qu'il a réellement utilisé, et où l'on débloque ce qui n'a pas pris. Une journée sans transfert retombe à presque rien ; ce rappel est le mécanisme anti-retombée.</li>
+<li><b>À imprimer dès aujourd'hui</b> : la <a href="boite-outils.html">boîte à outils</a> (A4 des 5 ingrédients, liste noire, rituel, trame de politique d'usage, six templates).</li>
+</ul>
+
+<h2>Ce qui change par rapport à la version d'origine</h2>
+<table>
+<tr><th>Version d'origine</th><th>Cette version</th></tr>
+<tr><td>Ouverture par la taxonomie et l'histoire de l'IA</td><td>Ouverture par trois tâches réelles — le concept vient ensuite, en 25 minutes</td></tr>
+<tr><td>Quatre exercices en fin de journée, briefs ouverts</td><td>Des fiches à trous dès le matin ; un prompt personnel fonctionnel produit et présenté (« fair »)</td></tr>
+<tr><td>Confidentialité = une puce « opt-out dans les réglages »</td><td>Modules 3 et 4 complets : AI Act, RGPD, liste noire, prompt injection, deepfakes, trame de politique d'usage</td></tr>
+<tr><td>Agents et « prise en main de l'ordinateur » cités sans explication</td><td>Module 6 : harness et RAG expliqués, grille de choix de 5 critères</td></tr>
+<tr><td>Chiffres écologiques fragiles (dont un tableau avec « ????? »)</td><td>Module 8 : ordres de grandeur sourcés, incertitudes dites — en cohérence avec l'esprit critique enseigné</td></tr>
+<tr><td>Rien après 16h30 (espace de pairs « à l'étude »)</td><td>Espace lancé dès la session + rappel J+30 + boîte à outils imprimable</td></tr>
+<tr><td>Jargon assumé (« sans prérequis » mais tokens/openclaw non définis)</td><td>Glossaire de 30 termes, chaque sigle cliquable, zéro jargon non expliqué</td></tr>
+</table>
+
+<h2>Pour organiser cette formation dans votre organisation</h2>
+<p>Ce site est l'ensemble pédagogique complet : les huit modules se déroulent en une journée selon le tableau ci-dessus, ou en quatre demi-journées par thème (1+2, 3+4, 5+6, 7+8) pour laisser le temps de la pratique entre les séances. La version interne d'une commune ou d'une zone de police gagne à remplacer les exemples par les siens — chaque module est fait pour cela.</p>
+</div>
+</div>
+
+<div class="wrap"><div class="pager">
+<a href="index.html">← Accueil</a>
+<a href="module-1.html">Module 1 · Lundi matin →</a>
+</div>
+<div class="foot">L'IA en conscience — formation v2 · contenu rédigé décembre 2026 · vérifier les données réglementaires à chaque usage</div></div>
+<script>
+(function(){document.querySelectorAll('details.acc').forEach(function(d){d.addEventListener('toggle',function(){if(!d.open)return;var g=d.closest('section');if(!g)return;g.querySelectorAll('details.acc[open]').forEach(function(o){if(o!==d)o.open=false;});});});})();
+</script>
+</body>
+</html>

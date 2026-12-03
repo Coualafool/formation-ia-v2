@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>L'œil critique : hallucinations, tics, vérification — L'IA en conscience (formation v2)</title>
+<style>
+:root{--bg:#0f1115;--card:#171a21;--card2:#1d212b;--border:#2a2f3a;--fg:#e6e9ef;--muted:#9aa3b2;--accent:#4da3ff;--won:#2ecc71;--lost:#e74c3c;--pending:#f1c40f;--draft:#7f8c8d;--mono:ui-monospace,SFMono-Regular,Menlo,monospace}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.65 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.wrap{max-width:900px;margin:0 auto;padding:0 20px 80px}
+.topbar{position:sticky;top:0;z-index:9;background:rgba(15,17,21,.96);border-bottom:1px solid var(--border)}
+.topbar nav{max-width:1200px;margin:0 auto;display:flex;gap:2px;flex-wrap:wrap;padding:10px 14px;font-size:13.5px}
+.topbar a{color:var(--muted);text-decoration:none;padding:6px 10px;border-radius:8px}
+.topbar a:hover{color:var(--fg);background:var(--card2)}
+.topbar a.here{color:var(--accent);background:rgba(77,163,255,.12);font-weight:700}
+h1{font-size:24px;line-height:1.25;margin:22px 0 6px}
+.sub{color:var(--muted);font-size:15px;margin:0 0 24px}
+h2{font-size:19px;margin:32px 0 10px}
+.prose{max-width:72ch}
+.tag{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--accent);border:1px solid rgba(77,163,255,.35);border-radius:999px;padding:2px 10px;margin-bottom:6px}
+h4{margin:0 0 8px;font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
+table{width:100%;border-collapse:collapse;font-size:14px;margin:12px 0}
+th{color:var(--muted);font-weight:600;text-align:left;border-bottom:1px solid var(--border);padding:8px 10px}
+td{border-bottom:1px solid var(--border);padding:8px 10px;vertical-align:top}
+.badge{font-size:10.5px;font-weight:700;color:var(--accent);background:rgba(77,163,255,.14);padding:1px 7px;border-radius:10px;white-space:nowrap}
+.badge.won{color:var(--won);background:rgba(46,204,113,.15)}
+.badge.lost{color:var(--lost);background:rgba(231,76,60,.16)}
+.badge.pending{color:var(--pending);background:rgba(241,196,15,.14)}
+.badge.draft{color:var(--draft);background:rgba(127,140,141,.16)}
+details.acc{background:var(--card);border:1px solid var(--border);border-radius:12px;overflow:hidden;transition:border-color .15s;margin-bottom:10px}
+details.acc summary{list-style:none;cursor:pointer;padding:14px 18px;transition:background .15s ease}
+details.acc summary::-webkit-details-marker{display:none}
+details.acc summary:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+details.acc:hover{border-color:var(--accent)}
+details.acc[open]{border-color:var(--accent)}
+details.acc[open] summary{border-bottom:1px solid var(--border);background:var(--card2)}
+.acc-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.acc-title{font-weight:700;font-size:15.5px}
+.acc-chev{margin-left:auto;color:var(--muted);font-size:12px;font-weight:600;border:1px solid var(--border);border-radius:999px;padding:3px 10px;white-space:nowrap}
+details.acc[open] .acc-chev{color:var(--accent);border-color:var(--accent)}
+.acc-body{padding:6px 18px 16px}
+.acc-body h5{margin:14px 0 6px;font-size:12px;letter-spacing:.07em;text-transform:uppercase;color:var(--accent)}
+.exo{background:var(--card2);border:1px solid var(--border);border-left:3px solid var(--accent);border-radius:10px;padding:14px 16px;margin:16px 0}
+.exo .exo-t{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--accent);margin-bottom:8px}
+.fill{font-family:var(--mono);background:rgba(77,163,255,.10);border:1px dashed rgba(77,163,255,.5);border-radius:6px;padding:0 5px;font-size:14px}
+.ex-bad,.ex-good{border-radius:10px;padding:12px 15px;margin:10px 0;font-size:14.5px;border:1px solid var(--border)}
+.ex-bad{border-left:3px solid var(--lost);background:rgba(231,76,60,.05)}
+.ex-good{border-left:3px solid var(--won);background:rgba(46,204,113,.05)}
+.ex-bad b,.ex-good b{display:block;font-size:11px;letter-spacing:.07em;text-transform:uppercase;margin-bottom:6px}
+.ex-bad b{color:var(--lost)}.ex-good b{color:var(--won)}
+.rituel{border:1px solid var(--won);border-radius:12px;padding:14px 18px;margin:16px 0;background:rgba(46,204,113,.06)}
+.rituel .r-t{font-weight:800;color:var(--won);margin-bottom:6px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin:14px 0}
+.card{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:14px 16px}
+.card a{color:var(--fg);text-decoration:none}
+.card a:hover{color:var(--accent)}
+.pager{display:flex;justify-content:space-between;gap:12px;margin-top:40px;padding-top:16px;border-top:1px solid var(--border);font-size:14px}
+.pager a{color:var(--accent);text-decoration:none}
+.foot{margin-top:30px;color:var(--muted);font-size:12px}
+a{color:var(--accent)}
+@media (max-width:560px){h1{font-size:20px}}
+@media print{.topbar,.pager{display:none}body{background:#fff;color:#111}}
+</style>
+</head>
+<body>
+<div class="topbar"><nav>
+<a href="index.html">Accueil</a>
+<a href="parcours.html">Parcours</a>
+<a href="module-1.html">1</a>
+<a href="module-2.html">2</a>
+<a href="module-3.html">3</a>
+<a href="module-4.html">4</a>
+<a href="module-5.html">5</a>
+<a href="module-6.html">6</a>
+<a href="module-7.html" class="here">7</a>
+<a href="module-8.html">8</a>
+<a href="boite-outils.html">Boîte à outils</a>
+<a href="glossaire.html">Glossaire</a>
+</nav></div>
+<div class="wrap">
+  <div class="tag">Module 7 · environ 45 min</div>
+  <h1>L'œil critique : hallucinations, tics, vérification</h1>
+  <p class="sub">Un texte fluide n'est pas un texte juste. Ce module installe le réflexe qui rend tous les autres sûrs.</p>
+
+  <div class="prose">
+  <p><strong>À la fin de ce module, vous saurez :</strong></p>
+  <ul>
+    <li>appliquer le rituel de vérification à toute réponse produite par une IA ;</li>
+    <li>reconnaître une <a href="glossaire.html#hallucination">hallucination</a> probable et les tics d'écriture des chatbots ;</li>
+    <li>lire les <a href="glossaire.html#benchmark">benchmarks</a> sans vous faire impressionner par un score.</li>
+  </ul>
+
+  <h2>1. Le rituel de vérification</h2>
+  <div class="rituel"><div class="r-t">LE RITUEL — le réflexe de la journée</div>
+  <ol>
+    <li><strong>Exiger les sources.</strong>Terminez toute requête importante par : « cite tes sources, et signale ce que tu n'es pas sûr de savoir ».</li>
+    <li><strong>Vérifier une référence par réponse.</strong>Pour chaque citation : la source existe-t-elle vraiment ? Dit-elle ce que l'outil lui fait dire ?</li>
+    <li><strong>Ne jamais recopier</strong> une date, un chiffre ou une base légale sans contrôle à la source officielle (moniteur, site de l'administration, règlement communal).</li>
+  </ol></div>
+  <p>Ce rituel coûte trente secondes par réponse. Son absence a coûté des courriers officiels citant des articles de loi inexistants — des cas réels, en Belgique comme ailleurs.</p>
+
+  <h2>2. Les hallucinations : quand l'outil invente avec assurance</h2>
+  <p>Les modèles se trompent dans quelques pourcents des cas, et ce taux monte dès qu'on touche aux références : article de loi, jurisprudence, publication, chiffre précis. Ils ne « consultent » pas une base : ils produisent le texte le plus plausible. Une référence fausse mais plausible, c'est exactement leur spécialité involontaire.</p>
+  <p>Les outils branchés sur la recherche scientifique ou le web (Consensus, Perplexity) réduisent fortement le risque en s'appuyant sur des documents retrouvés — ils ne le suppriment jamais. Le cas où ces outils marchent le mieux : des questions enchaînées sur un document que vous fournissez vous-même et qui reste vérifiable sous la main.</p>
+  <div class="exo">
+    <div class="exo-t">Exercice — le prompt qui tourne mal (10 min)</div>
+    <p>Demandez à un outil en ligne : « Quel est le délai légal exact pour contester <span class="fill">[une décision communale précise de votre service]</span> en Région wallonne / bruxelloise / flamande, avec la base légale ? » Notez la réponse. Cherchez la vraie règle à la source officielle. Comparez. Échangez vos résultats : qui a obtenu une référence exacte, qui a obtenu une référence inventée ?</p>
+  </div>
+
+  <h2>3. Les tics d'écriture des chatbots</h2>
+  <p>Avant de vérifier le fond, apprenez à repérer la forme. Un paragraphe qui cumule ces signes mérite une relecture deux fois plus attentive — et une réécriture pour votre courrier officiel.</p>
+  <table>
+    <tr><th>Tic</th><th>À quoi on le reconnaît</th></tr>
+    <tr><td>Deux-points et tirets sans liens</td><td>« Trois points : • un • deux » — des listes sans connecteurs logiques (donc, or, cependant).</td></tr>
+    <tr><td>Phrases jamais commencées par le décor</td><td>Aucune phrase ne s'ouvre sur un complément de temps ou de lieu ; tout démarre par le sujet, rythme mécanique.</td></tr>
+    <tr><td>Formules de remplissage</td><td>« Reste à… », « Il convient de… », répétés en boucle en fin de paragraphe.</td></tr>
+    <tr><td>Pivots négatifs</td><td>« Ce n'est pas X, c'est Y » utilisé comme ressort de style toutes les trois phrases.</td></tr>
+    <tr><td>Intro creuse, conclusion redondante</td><td>« Dans un monde en constante évolution… » suivi d'une conclusion qui répète l'intro mot pour mot.</td></tr>
+    <tr><td>Fillers administratifs vides</td><td>« Dans le cadre de », « en termes de », « il est important de noter que » collés sans nécessité.</td></tr>
+  </table>
+  <div class="exo">
+    <div class="exo-t">Mini-exercice — dé-gribouiller le texte (8 min)</div>
+    <p>Prenez un paragraphe généré par un outil (celui de l'exercice précédent ou une note interne). Entourez chaque tic du tableau. Réécrivez-le en trois phrases directes, avec un connecteur logique vrai et une information vérifiée. Gardez les deux versions : la différence de longueur est généralement de moitié, pas de qualité.</p>
+  </div>
+
+  <h2>4. Ne pas gober les promesses</h2>
+  <p>Un <a href="glossaire.html#benchmark">benchmark</a> est un examen standardisé : un jeu de questions auquel tous les modèles sont confrontés. Utile, mais faillible : certaines questions finissent apprises par cœur (elles figuraient dans les données d'entraînement), les classements se saturent quand tout le monde dépasse 95 %, et certains éditeurs optimisent leurs modèles pour le classement plutôt que pour l'usage — le « benchmark gaming ».</p>
+  <p>Les contre-pouvoirs existent : les arènes indépendantes où de vrais humains comparent des réponses à l'aveugle (LMArena), les mesures techniques autonomes (Artificial Analysis), et les fiches techniques publiées par les laboratoires (les <a href="glossaire.html#model-card">model cards</a>), qui disent ce que le modèle sait faire et comment il a été construit.</p>
+  <p>Règle simple : un score ne prédit pas votre usage. Testez l'outil sur une de vos tâches réelles — c'est le seul benchmark qui compte pour votre service.</p>
+
+  <h2>5. Biais : d'où parlent ces modèles</h2>
+  <p>Les biais politiques et culturels sont mesurables : les mêmes questions posées à des modèles différents reçoivent des réponses orientées. Ces orientances viennent en partie du calage final du modèle — <a href="glossaire.html#sft">SFT</a> et <a href="glossaire.html#rlhf">RLHF</a> (revoyons le <a href="module-2.html">module 2</a>) — effectué par des annotateurs humains, avec leurs valeurs et leur culture. Deux réflexes : variez les modèles sur les sujets sensibles, et rappelez-vous d'où vient chaque outil quand il s'agit d'aborder un sujet de société.</p>
+
+  <h2>Quiz</h2>
+  <details class="acc"><summary><span class="acc-head"><span class="acc-title">1. Un outil cite un article de loi précis. Que faites-vous en premier ?</span><span class="acc-chev">Réponse</span></span></summary><div class="acc-body">Le rituel : la source existe-t-elle vraiment, et dit-elle ce que l'outil lui fait dire ? On vérifie à la source officielle avant toute recopie, même — surtout — quand la référence a l'air exacte.</div></details>
+  <details class="acc"><summary><span class="acc-head"><span class="acc-title">2. Un nouveau modèle « dépasse tous les records sur 12 benchmarks ». Que concluez-vous ?</span><span class="acc-chev">Réponse</span></span></summary><div class="acc-body">Rien qui concerne votre travail. Les scores peuvent refléter des questions apprises, un classement saturé ou du « benchmark gaming ». La seule question qui compte : comment se comporte-t-il sur une de vos tâches réelles ?</div></details>
+  <details class="acc"><summary><span class="acc-head"><span class="acc-title">3. Citez trois tics d'écriture qui doivent vous mettre la puce à l'oreille.</span><span class="acc-chev">Réponse</span></span></summary><div class="acc-body">Au choix parmi : listes à puces sans connecteurs logiques, formules « Reste à… » / « Il convient de… », pivots « Ce n'est pas X, c'est Y », intro creuse et conclusion redondante, fillers « dans le cadre de » / « en termes de », phrases jamais ouvertes par un complément de temps ou de lieu.</div></details>
+</div>
+</div>
+<div class="wrap"><div class="pager">
+<a href="module-6.html">← Choisir ses outils</a>
+<a href="module-8.html">Empreinte écologique →</a>
+</div>
+<div class="foot">L'IA en conscience — formation v2 · contenu rédigé décembre 2026 · vérifier les données réglementaires à chaque usage</div></div>
+<script>
+(function(){document.querySelectorAll('details.acc').forEach(function(d){d.addEventListener('toggle',function(){if(!d.open)return;var g=d.closest('section');if(!g)return;g.querySelectorAll('details.acc[open]').forEach(function(o){if(o!==d)o.open=false;});});});})();
+</script>
+</body>
+</html>

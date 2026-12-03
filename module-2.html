@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ce qui se passe vraiment dans un modèle — L'IA en conscience (formation v2)</title>
+<style>
+:root{--bg:#0f1115;--card:#171a21;--card2:#1d212b;--border:#2a2f3a;--fg:#e6e9ef;--muted:#9aa3b2;--accent:#4da3ff;--won:#2ecc71;--lost:#e74c3c;--pending:#f1c40f;--draft:#7f8c8d;--mono:ui-monospace,SFMono-Regular,Menlo,monospace}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.65 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.wrap{max-width:900px;margin:0 auto;padding:0 20px 80px}
+.topbar{position:sticky;top:0;z-index:9;background:rgba(15,17,21,.96);border-bottom:1px solid var(--border)}
+.topbar nav{max-width:1200px;margin:0 auto;display:flex;gap:2px;flex-wrap:wrap;padding:10px 14px;font-size:13.5px}
+.topbar a{color:var(--muted);text-decoration:none;padding:6px 10px;border-radius:8px}
+.topbar a:hover{color:var(--fg);background:var(--card2)}
+.topbar a.here{color:var(--accent);background:rgba(77,163,255,.12);font-weight:700}
+h1{font-size:24px;line-height:1.25;margin:22px 0 6px}
+.sub{color:var(--muted);font-size:15px;margin:0 0 24px}
+h2{font-size:19px;margin:32px 0 10px}
+.prose{max-width:72ch}
+.tag{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--accent);border:1px solid rgba(77,163,255,.35);border-radius:999px;padding:2px 10px;margin-bottom:6px}
+h4{margin:0 0 8px;font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
+table{width:100%;border-collapse:collapse;font-size:14px;margin:12px 0}
+th{color:var(--muted);font-weight:600;text-align:left;border-bottom:1px solid var(--border);padding:8px 10px}
+td{border-bottom:1px solid var(--border);padding:8px 10px;vertical-align:top}
+.badge{font-size:10.5px;font-weight:700;color:var(--accent);background:rgba(77,163,255,.14);padding:1px 7px;border-radius:10px;white-space:nowrap}
+.badge.won{color:var(--won);background:rgba(46,204,113,.15)}
+.badge.lost{color:var(--lost);background:rgba(231,76,60,.16)}
+.badge.pending{color:var(--pending);background:rgba(241,196,15,.14)}
+.badge.draft{color:var(--draft);background:rgba(127,140,141,.16)}
+details.acc{background:var(--card);border:1px solid var(--border);border-radius:12px;overflow:hidden;transition:border-color .15s;margin-bottom:10px}
+details.acc summary{list-style:none;cursor:pointer;padding:14px 18px;transition:background .15s ease}
+details.acc summary::-webkit-details-marker{display:none}
+details.acc summary:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+details.acc:hover{border-color:var(--accent)}
+details.acc[open]{border-color:var(--accent)}
+details.acc[open] summary{border-bottom:1px solid var(--border);background:var(--card2)}
+.acc-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.acc-title{font-weight:700;font-size:15.5px}
+.acc-chev{margin-left:auto;color:var(--muted);font-size:12px;font-weight:600;border:1px solid var(--border);border-radius:999px;padding:3px 10px;white-space:nowrap}
+details.acc[open] .acc-chev{color:var(--accent);border-color:var(--accent)}
+.acc-body{padding:6px 18px 16px}
+.acc-body h5{margin:14px 0 6px;font-size:12px;letter-spacing:.07em;text-transform:uppercase;color:var(--accent)}
+.exo{background:var(--card2);border:1px solid var(--border);border-left:3px solid var(--accent);border-radius:10px;padding:14px 16px;margin:16px 0}
+.exo .exo-t{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--accent);margin-bottom:8px}
+.fill{font-family:var(--mono);background:rgba(77,163,255,.10);border:1px dashed rgba(77,163,255,.5);border-radius:6px;padding:0 5px;font-size:14px}
+.ex-bad,.ex-good{border-radius:10px;padding:12px 15px;margin:10px 0;font-size:14.5px;border:1px solid var(--border)}
+.ex-bad{border-left:3px solid var(--lost);background:rgba(231,76,60,.05)}
+.ex-good{border-left:3px solid var(--won);background:rgba(46,204,113,.05)}
+.ex-bad b,.ex-good b{display:block;font-size:11px;letter-spacing:.07em;text-transform:uppercase;margin-bottom:6px}
+.ex-bad b{color:var(--lost)}.ex-good b{color:var(--won)}
+.rituel{border:1px solid var(--won);border-radius:12px;padding:14px 18px;margin:16px 0;background:rgba(46,204,113,.06)}
+.rituel .r-t{font-weight:800;color:var(--won);margin-bottom:6px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin:14px 0}
+.card{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:14px 16px}
+.card a{color:var(--fg);text-decoration:none}
+.card a:hover{color:var(--accent)}
+.pager{display:flex;justify-content:space-between;gap:12px;margin-top:40px;padding-top:16px;border-top:1px solid var(--border);font-size:14px}
+.pager a{color:var(--accent);text-decoration:none}
+.foot{margin-top:30px;color:var(--muted);font-size:12px}
+a{color:var(--accent)}
+@media (max-width:560px){h1{font-size:20px}}
+@media print{.topbar,.pager{display:none}body{background:#fff;color:#111}}
+</style>
+</head>
+<body>
+<div class="topbar"><nav>
+<a href="index.html">Accueil</a>
+<a href="parcours.html">Parcours</a>
+<a href="module-1.html">1</a>
+<a href="module-2.html" class="here">2</a>
+<a href="module-3.html">3</a>
+<a href="module-4.html">4</a>
+<a href="module-5.html">5</a>
+<a href="module-6.html">6</a>
+<a href="module-7.html">7</a>
+<a href="module-8.html">8</a>
+<a href="boite-outils.html">Boîte à outils</a>
+<a href="glossaire.html">Glossaire</a>
+</nav></div>
+<div class="wrap">
+<div class="prose">
+<div class="tag">Module 2 · ≈25 min</div>
+<h1>Ce qui se passe vraiment dans un modèle</h1>
+<p class="sub">Le minimum conceptuel pour utiliser l'IA sans se faire avoir. Lecture : dix pages A4 au grand maximum. Chaque sigle est expliqué ici et lié au <a href="glossaire.html">glossaire</a>.</p>
+
+<div class="exo">
+<div class="exo-t">À la fin de ce module, vous saurez…</div>
+<ul>
+<li>expliquer en deux phrases pourquoi une IA invente avec assurance ;</li>
+<li>comprendre ce que le modèle « voit » et ce qu'il oublie ;</li>
+<li>savoir d'où viennent sa personnalité, ses refus et ses biais.</li>
+</ul>
+</div>
+
+<h2>1. La prédiction du prochain mot</h2>
+<p>Un <a href="glossaire.html#llm">LLM</a> (grand modèle de langage) n'a pas de base de données de réponses. Il prédit, <a href="glossaire.html#token">token</a> par token (un fragment de mot ; environ 0,75 mot français par token), la suite la plus probable de tout ce qu'il a lu pendant son apprentissage — des livres, des sites web, des forums, des rapports. Quand il écrit « la taxe communale a été créée en 19… », il ne consulte rien : il complète, comme vous complétiez une phrase connue à l'école. C'est très performant pour la langue, et dangereusement doué pour les faits.</p>
+
+<h2>2. Plausibilité n'est pas vérité</h2>
+<p>Point crucial : une réponse exacte et une réponse inventée sortent du <em>même mécanisme</em>. Le modèle ne « sent » pas quand il ne sait pas : il produit la suite la plus probable, point. Une référence de loi inventée mais bien formatée, une date réglementaire plausible, un arrêt qui n'existe pas — tout cela a la même apparence que du vrai, et le même niveau de confiance affiché.</p>
+<div class="rituel">
+<div class="r-t">Pourquoi le rituel de vérification existe</div>
+<p>L'<a href="glossaire.html#hallucination">hallucination</a> est structurelle : elle vient du fonctionnement même du modèle, pas d'un bug ni d'une « erreur de jeunesse ». On ne l'élimine pas, on la contrôle. D'où le rituel, à chaque usage professionnel : 1) exiger les sources ; 2) vérifier au moins une référence précise à la source originale ; 3) ne jamais recopier une date réglementaire, un chiffre ou un texte de loi sans contrôle.</p>
+</div>
+
+<h2>3. La fenêtre de contexte</h2>
+<p>Le modèle ne travaille qu'avec ce qui se trouve dans la conversation en cours : c'est la <a href="glossaire.html#fenetre-contexte">fenêtre de contexte</a>. Selon les modèles, elle va de 8 000 à plus d'un million de tokens — grosso modo 10 à plus de 160 pages. Deux conséquences pratiques : sur les très longues conversations, le modèle « oublie » le début ; et surtout, <strong>rien ne persiste</strong> entre deux conversations différentes si aucun réglage de mémoire n'est activé. Vos habitudes de la semaine dernière ne sont pas là : à vous de redonner le contexte à chaque nouvelle session.</p>
+
+<h2>4. Les modèles à raisonnement</h2>
+<p>Depuis 2024, certains modèles sont entraînés à produire une réflexion intermédiaire — un calcul supplémentaire, une sorte de brouillon interne — avant d'afficher leur réponse (<a href="glossaire.html#modele-raisonnement">modèle à raisonnement</a>). Ils sont généralement meilleurs sur les tâches en plusieurs étapes : comparatifs, plans, problèmes à contraintes. Ils répondent plus lentement et peuvent rester faux sur les faits : le raisonnement améliore la logique, pas la mémoire des dates.</p>
+
+<h2>5. Comment on fabrique un modèle (et pourquoi il a un « caractère »)</h2>
+<p>Trois étapes, en clair :</p>
+<ul>
+<li><strong><a href="glossaire.html#pre-entrainement">Pré-entraînement</a></strong> : lire d'énormes quantités de texte du web et de livres pour apprendre la langue et le monde tel qu'il y est écrit. C'est là que le modèle absorbe aussi les préjugés et les opinions dominantes de ses sources.</li>
+<li><strong><a href="glossaire.html#sft">SFT</a></strong> (apprentissage supervisé) : on le réentraîne sur des exemples de conversations idéales écrits par des humains, pour lui apprendre à répondre utilement plutôt qu'à simplement continuer un texte.</li>
+<li><strong><a href="glossaire.html#rlhf">RLHF</a></strong> (calage sur les préférences humaines) : des noteurs comparent plusieurs réponses et indiquent laquelle est préférable ; le modèle apprend à plaire à ce barème. C'est le cœur de l'<a href="glossaire.html#alignement">alignement</a> — et c'est ce qui explique sa personnalité, ses refus, et les biais politiques qu'on lui reproche : le modèle reflète les choix (et les angles morts) des données et des noteurs.</li>
+</ul>
+
+<h2>6. La famille en 5 lignes</h2>
+<ul>
+<li><strong>IA</strong> : tout système qui accomplit des tâches en apprenant ou en raisonnant.</li>
+<li><strong>Apprentissage machine</strong> : une branche de l'IA — on entraîne un modèle avec des données au lieu de programmer les règles.</li>
+<li><strong>Deep learning</strong> : une branche de l'apprentissage machine, avec de grands réseaux de neurones.</li>
+<li><strong>LLM</strong> : un modèle de deep learning entraîné sur du texte ; <strong>IA générative</strong>, c'est un modèle qui produit du contenu nouveau (texte, image, son), et <a href="glossaire.html#multimodal">multimodal</a> quand il manipule plusieurs médias à la fois.</li>
+</ul>
+
+<h2>Question bien posée vs question hors-sol</h2>
+<div class="ex-bad"><b>Hors-sol — l'IA va inventer</b>« C'est quoi la loi sur les déchets en Wallonie ? Donne-moi les dates exactes à mettre dans le bulletin. » Le modèle n'a pas vos documents sous les yeux : il va compléter depuis sa « mémoire » de lectures, avec le risque d'inventer dates et références.</div>
+<div class="ex-good"><b>Bien posée — l'IA travaille sur vos pièces</b>« Voici le règlement communal de collecte (texte collé ci-dessous). Résume en 5 puces les changements pour les habitants, en citant pour chaque puce l'article du règlement dont elle vient. Signale toute ambiguïté. Texte : <span class="fill">[coller le règlement]</span> » L'IA travaille sur une source fournie, avec traçabilité : vous pouvez contrôler chaque affirmation.</div>
+
+<h2>Quiz</h2>
+<details class="acc">
+<summary><span class="acc-head"><span class="acc-title">1. Pourquoi une IA peut-elle citer une loi inexistante avec assurance ?</span><span class="acc-chev">Réponse</span></span></summary>
+<div class="acc-body"><p>Parce qu'elle prédit la suite la plus probable d'un texte, pas un fait vérifié. Une citation inventée mais bien formatée est « probable » : le mécanisme ne distingue pas le vrai du plausible. C'est l'hallucination structurelle — d'où le rituel de vérification.</p></div>
+</details>
+<details class="acc">
+<summary><span class="acc-head"><span class="acc-title">2. Que « sait » le modèle de vos conversations de la semaine dernière ?</span><span class="acc-chev">Réponse</span></span></summary>
+<div class="acc-body"><p>Rien, par défaut : il ne voit que la conversation en cours (la fenêtre de contexte), et rien ne persiste entre sessions sans réglage de mémoire. Redonnez le contexte au début de chaque nouvelle conversation.</p></div>
+</details>
+<details class="acc">
+<summary><span class="acc-head"><span class="acc-title">3. D'où viennent la « personnalité », les refus et les biais d'un modèle ?</span><span class="acc-chev">Réponse</span></span></summary>
+<div class="acc-body"><p>Des trois étapes de fabrication : le contenu du web avalé au pré-entraînement, les exemples de réponses idéales du SFT, et le calage sur les préférences humaines du RLHF. Les biais viennent des données et des choix des noteurs — ce n'est pas une neutralité automatique.</p></div>
+</details>
+</div>
+</div>
+<div class="wrap"><div class="pager">
+<a href="module-1.html">← Module 1 : Lundi matin</a>
+<a href="module-3.html">Module 3 : Le cadre légal →</a>
+</div>
+<div class="foot">L'IA en conscience — formation v2 · contenu rédigé décembre 2026 · vérifier les données réglementaires à chaque usage</div></div>
+<script>
+(function(){document.querySelectorAll('details.acc').forEach(function(d){d.addEventListener('toggle',function(){if(!d.open)return;var g=d.closest('section');if(!g)return;g.querySelectorAll('details.acc[open]').forEach(function(o){if(o!==d)o.open=false;});});});})();
+</script>
+</body>
+</html>

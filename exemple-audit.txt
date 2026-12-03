@@ -1,0 +1,55 @@
+EXTRAIT — AUDIT ÉNERGÉTIQUE DES BÂTIMENTS COMMUNAUX DE [COMMUNE]
+Exercice pédagogique (données fictives, structure réaliste). Pages [1]-[6] sur 15.
+
+1. SYNTHÈSE DU PARC
+Le parc communal audité comprend 14 bâtiments : maison communale (1 850 m²), deux écoles
+fondamentales (1 200 et 950 m²), salle omnisports (2 400 m²), hall sportif annexe, trois
+bâtiments annexes (technique, social, archives), ferme de la section, presbytère affecté,
+deux salles de village, hall technique, piscine communale couverte (fermée 11 semaines en 2026
+pour maintenance).
+
+2. CONSOMMATIONS 2024-2025
+Électricité : 1 240 000 kWh (2 024) — 4 % de plus que 2 023, tirée par la pompe à chaleur de
+la piscine.
+Gaz naturel : 310 000 m³ (2 024) — baisse de 6 % grâce à l'effacement des week-ends des salles
+de village.
+Budget énergie 2 025 : 312 000 € (11,8 % du budget fonctionnement ordinaire).
+
+3. ÉTAT DES LIEUX PAR POSTE
+Toitures : 9 bâtiments sur 14 ont une isolation sous toiture insuffisante (valeurs U estimées
+supérieures à 0,35 W/m²K) ; priorité : école communale des Tilleuls (1968) et salle de village
+de Botisse (1975).
+Chaufferies : 4 chaufferies gaz de plus de 18 ans (maison communale, école des Tilleuls,
+collège du Sud — hors périmètre —, piscine). Rendements de génération mesurés entre 84 et 89 %.
+Éclairage : 62 % des luminaires encore fluorescents, dont 100 % du hall sportif annexe.
+Menuiseries : simple vitrage sur 38 % des surfaces vitrées du parc, concentrées sur le
+presbytère et la ferme de la section.
+ECS piscine : production électrique à accumulation, COP annuel estimé 2,1 ; un couplage PAC
+air/eau + PV viserait un COP systématique supérieur à 3,5.
+
+4. GISEAUX ESTIMÉS (extrapolation 12 ans, prix 2025 constants)
+a) Passage LED intégral des communs et sportifs : −96 000 kWh/an ; investissement −/128 000 €
+   (aide C4 possible) ; retour brut 7 ans.
+b) Isolation toiture écoles des Tilleuls + salle de Botisse : −31 000 m³ gaz/an ;
+   investissement 385 000 € subventionnable à concurrence de 60 % (PSWL) ; retour net 6 ans.
+c) Remplacement chaufferie piscine (PAC air/eau + récupération) : −48 000 kWh/an ;
+   investissement 210 000 € ; retour 9 ans.
+d) Pilotage HT et régulation centralisée (GTB simplifiée sur les 6 bâtiments de plus de
+   1 000 m²) : −7 % de chaleur sur le parc ; 58 000 € ; retour 3 ans.
+e) PV toiture hall technique + hall sportif (toitures disponibles) : 112 kWc,
+   94 000 kWh/an autoconsommés ; 78 000 € nets de primes ; retour 5 ans.
+
+5. SÉQUENCE RECOMMANDÉE (volet A du plan pluriannuel d'investissement)
+Année 1 : mesures d'exploitation (pilotage, régulation, effacement) — quasi sans
+investissement, gain immédiat estimé 4 % de l'énergie totale.
+Année 2 : LED intégral + PV hall technique.
+Année 3-4 : isolations prioritaires (Tilleuls, Botisse) en marché cadre.
+Année 5 : chaufferie piscine.
+Gain cumulé estimé à l'horizon 5 ans : −23 % de l'énergie et −68 000 €/an à prix 2025.
+
+6. POINTS DE VIGILANCE
+— Le bail du local « social » expire en 2027 : arbitrer rénovation ou restitution.
+— La pompe à chaleur de la piscine est sous contrat de maintenance jusqu'en 2028.
+— Une demande de permis urbanistique est en cours pour la extension de la salle de Botisse :
+   coordonner l'isolation avec le chantier.
+— Les relevés de la ferme de la section sont estimatifs (compteur unique pour deux affectations).
