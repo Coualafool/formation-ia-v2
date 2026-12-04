@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+<title>Le constructeur de prompt — L'IA en conscience (formation v2)</title>
+<style>
+:root{
+  --bg:#ffffff;            /* page */
+  --warm:#f6f5f4;          /* warm white surface */
+  --card:#ffffff;          /* card surface */
+  --card2:#f6f5f4;         /* alt surface */
+  --border:rgba(0,0,0,.1); /* whisper border */
+  --fg:rgba(0,0,0,.95);    /* near-black text */
+  --muted:#615d59;         /* warm gray 500 */
+  --muted2:#a39e98;        /* warm gray 300 */
+  --accent:#0075de;        /* Notion blue */
+  --accent-ink:#097fe8;    /* focus blue */
+  --accent-bg:#f2f9ff;     /* badge blue bg */
+  --won:#1aae39;           /* green */
+  --lost:#d44c47;          /* red */
+  --pending:#dd5b00;       /* orange */
+  --draft:#a39e98;         /* gray */
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  --shadow:rgba(0,0,0,.04) 0px 4px 18px, rgba(0,0,0,.027) 0px 2.025px 7.85px, rgba(0,0,0,.02) 0px .8px 2.93px, rgba(0,0,0,.01) 0px .175px 1.04px;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 'Inter',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+.wrap{max-width:900px;margin:0 auto;padding:0 24px 96px}
+/* topbar */
+.topbar{position:sticky;top:0;z-index:9;background:rgba(255,255,255,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--border)}
+.topbar nav{max-width:1200px;margin:0 auto;display:flex;gap:2px;flex-wrap:wrap;padding:10px 16px;font-size:13.5px}
+.topbar a{color:var(--muted);text-decoration:none;padding:6px 11px;border-radius:6px;font-weight:500;transition:color .15s,background .15s}
+.topbar a:hover{color:var(--fg);background:var(--warm)}
+.topbar a.here{color:var(--accent-ink);background:var(--accent-bg);font-weight:600}
+/* headings */
+h1{font-size:30px;line-height:1.2;margin:28px 0 8px;font-weight:700;letter-spacing:-.02em}
+.sub{color:var(--muted);font-size:16px;margin:0 0 28px;line-height:1.55}
+h2{font-size:21px;margin:40px 0 12px;font-weight:700;letter-spacing:-.01em;line-height:1.3}
+h2::before{content:"";display:block;width:28px;height:3px;background:var(--accent);border-radius:2px;margin-bottom:10px}
+h3{font-size:18px;margin:28px 0 10px;font-weight:600}
+h4{margin:0 0 8px;font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);font-weight:600}
+.prose{max-width:72ch}
+p{line-height:1.65}
+/* tag pill */
+.tag{display:inline-block;font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--accent-ink);background:var(--accent-bg);border:1px solid rgba(0,117,222,.18);border-radius:999px;padding:3px 12px;margin-bottom:10px}
+/* tables */
+table{width:100%;border-collapse:collapse;font-size:14.5px;margin:16px 0;background:var(--card)}
+th{color:var(--muted);font-weight:600;text-align:left;border-bottom:1px solid var(--border);padding:10px 12px;font-size:12.5px;text-transform:uppercase;letter-spacing:.04em}
+td{border-bottom:1px solid var(--border);padding:11px 12px;vertical-align:top;line-height:1.55}
+tr:last-child td{border-bottom:none}
+/* badges */
+.badge{font-size:11px;font-weight:600;color:var(--accent-ink);background:var(--accent-bg);padding:2px 9px;border-radius:999px;white-space:nowrap;letter-spacing:.02em}
+.badge.won{color:#0f7a2a;background:rgba(26,174,57,.12)}
+.badge.lost{color:#b3261e;background:rgba(212,76,71,.12)}
+.badge.pending{color:#9a4a00;background:rgba(221,91,0,.12)}
+.badge.draft{color:var(--muted2);background:rgba(163,158,152,.16)}
+/* accordion */
+details.acc{background:var(--card);border:1px solid var(--border);border-radius:12px;overflow:hidden;transition:border-color .15s,box-shadow .15s;margin-bottom:10px}
+details.acc summary{list-style:none;cursor:pointer;padding:15px 18px;transition:background .15s ease}
+details.acc summary::-webkit-details-marker{display:none}
+details.acc summary:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+details.acc:hover{border-color:rgba(0,117,222,.4);box-shadow:var(--shadow)}
+details.acc[open]{border-color:rgba(0,117,222,.5);box-shadow:var(--shadow)}
+details.acc[open] summary{border-bottom:1px solid var(--border);background:var(--warm)}
+.acc-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.acc-title{font-weight:600;font-size:15.5px}
+.acc-chev{margin-left:auto;color:var(--muted);font-size:12px;font-weight:600;border:1px solid var(--border);border-radius:999px;padding:3px 11px;white-space:nowrap}
+details.acc[open] .acc-chev{color:var(--accent-ink);border-color:rgba(0,117,222,.4);background:var(--accent-bg)}
+.acc-body{padding:8px 18px 18px}
+.acc-body h5{margin:16px 0 6px;font-size:12px;letter-spacing:.07em;text-transform:uppercase;color:var(--accent-ink);font-weight:600}
+/* exo callout */
+.exo{background:var(--warm);border:1px solid var(--border);border-left:3px solid var(--accent);border-radius:10px;padding:16px 18px;margin:18px 0}
+.exo .exo-t{font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--accent-ink);margin-bottom:8px}
+.fill{font-family:var(--mono);background:var(--accent-bg);border:1px dashed rgba(0,117,222,.5);border-radius:6px;padding:0 6px;font-size:14px;color:var(--accent-ink)}
+/* good/bad */
+.ex-bad,.ex-good{border-radius:10px;padding:13px 16px;margin:12px 0;font-size:14.5px;border:1px solid var(--border)}
+.ex-bad{border-left:3px solid var(--lost);background:rgba(212,76,71,.05)}
+.ex-good{border-left:3px solid var(--won);background:rgba(26,174,57,.05)}
+.ex-bad b,.ex-good b{display:block;font-size:11px;letter-spacing:.07em;text-transform:uppercase;margin-bottom:6px}
+.ex-bad b{color:var(--lost)}.ex-good b{color:var(--won)}
+/* rituel */
+.rituel{border:1px solid rgba(26,174,57,.4);border-radius:12px;padding:16px 18px;margin:18px 0;background:rgba(26,174,57,.06)}
+.rituel .r-t{font-weight:700;color:#0f7a2a;margin-bottom:6px}
+/* grid + cards */
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin:18px 0}
+.card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:16px 18px;transition:box-shadow .15s,transform .15s,border-color .15s}
+.card:hover{box-shadow:var(--shadow);border-color:rgba(0,117,222,.35);transform:translateY(-1px)}
+.card a{color:var(--fg);text-decoration:none}
+.card a:hover{color:var(--accent)}
+/* pager + foot */
+.pager{display:flex;justify-content:space-between;gap:12px;margin-top:48px;padding-top:18px;border-top:1px solid var(--border);font-size:14px}
+.pager a{color:var(--accent);text-decoration:none;font-weight:500}
+.pager a:hover{text-decoration:underline}
+.foot{margin-top:32px;color:var(--muted2);font-size:12.5px}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline}
+/* prompt code */
+pre.prompt{background:var(--warm);border:1px solid var(--border);border-radius:10px;padding:14px 16px;font:13.5px/1.6 var(--mono);overflow-x:auto;white-space:pre-wrap;color:var(--fg)}
+/* simulators */
+.sim{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:18px 20px;margin:20px 0;box-shadow:var(--shadow)}
+.sim .sim-note{color:var(--muted);font-size:12.5px;margin:10px 0 0}
+.sim-row{display:flex;align-items:center;gap:12px;margin:10px 0;flex-wrap:wrap}
+.sim-row label{font-size:13.5px;color:var(--muted);min-width:210px}
+.sim-row input[type=range]{flex:1;min-width:140px;accent-color:var(--accent)}
+.sim-val{font-family:var(--mono);font-size:14px;min-width:100px;text-align:right;color:var(--fg)}
+.sim-out{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:14px}
+.sim-k{background:var(--warm);border:1px solid var(--border);border-radius:10px;padding:10px 12px}
+.sim-k .n{font-family:var(--mono);font-size:20px;font-weight:700}
+.sim-k .l{color:var(--muted);font-size:12px}
+.sim-bar{height:10px;background:var(--warm);border:1px solid var(--border);border-radius:6px;overflow:hidden;margin:6px 0}
+.sim-bar i{display:block;height:100%;background:var(--accent);transition:width .25s}
+.sim-bar i.lost{background:var(--lost)}
+.sim-bar i.won{background:var(--won)}
+.sim textarea{width:100%;background:var(--warm);color:var(--fg);border:1px solid var(--border);border-radius:10px;padding:10px 12px;font:14px/1.6 system-ui;resize:vertical}
+.sim-btns{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+.sim-btns button{background:var(--card);border:1px solid var(--border);color:var(--fg);border-radius:999px;padding:7px 14px;font-size:13px;cursor:pointer;transition:all .15s}
+.sim-btns button:hover{border-color:var(--accent);color:var(--accent)}
+.sim-btns button.on{border-color:var(--accent);color:var(--accent);background:var(--accent-bg)}
+.sim-pan{border-radius:10px;padding:12px 15px;margin-top:10px;font-size:14px;border:1px solid var(--border);background:var(--warm)}
+.sim-pan.lost{border-color:rgba(212,76,71,.5);background:rgba(212,76,71,.06)}
+.sim-pan.pending{border-color:rgba(221,91,0,.5);background:rgba(221,91,0,.05)}
+.sim-pan.won{border-color:rgba(26,174,57,.5);background:rgba(26,174,57,.06)}
+.sim-pan.info{border-color:rgba(0,117,222,.5);background:var(--accent-bg)}
+.sim-pan .p-t{font-weight:700;margin-bottom:4px}
+select.sim-sel{background:var(--card);color:var(--fg);border:1px solid var(--border);border-radius:8px;padding:6px 10px;font-size:13.5px}
+.sim input[type=checkbox]{accent-color:var(--accent);width:16px;height:16px}
+.sim-card2{background:var(--warm);border:1px solid var(--border);border-radius:10px;padding:12px 14px;margin-top:8px}
+/* injection page sim */
+.inj-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start}
+@media (max-width:700px){.inj-grid{grid-template-columns:1fr}}
+.inj-page{background:#fff;color:#15181d;border:1px solid var(--border);border-radius:8px;padding:14px 16px;font-size:14px;line-height:1.6}
+.inj-page h3{margin:0 0 8px;font-size:15.5px;color:#101318}
+.inj-page p{margin:0 0 10px}
+.inj-hidden{color:#fbfbfb;background:#fff}
+.inj-hidden.revealed{color:#9c9c9c;text-decoration:underline dotted}
+.inj-src{font-family:var(--mono);font-size:11.5px;color:#8a8f98;margin:0 !important}
+.inj-alert{border:1px solid var(--lost);background:rgba(212,76,71,.14);color:var(--lost);border-radius:10px;padding:10px 14px;font-weight:700;margin-top:10px}
+/* radar a tics */
+.tics-count{font-weight:700;font-size:14px;margin:10px 0 4px}
+.tics-view{background:var(--warm);border:1px solid var(--border);border-radius:10px;padding:12px 15px;font-size:14.5px;margin-top:4px}
+mark.tic{background:rgba(221,91,0,.28);color:#5a2d00;border-radius:3px;padding:0 2px}
+.tic-n{color:var(--pending);font-weight:700;font-size:11px}
+.tics-legend{margin:10px 0 0;padding-left:22px;font-size:13.5px;color:var(--muted)}
+.tics-legend li{margin:4px 0}
+.tics-legend b{color:var(--fg)}
+/* horaire */
+.horaire td:first-child{font-family:var(--mono);white-space:nowrap;color:var(--muted)}
+/* responsive */
+@media (max-width:560px){h1{font-size:24px}.wrap{padding:0 16px 64px}}
+/* print */
+@media print{.topbar,.pager{display:none}body{background:#fff;color:#111}.card,.sim,details.acc{box-shadow:none}}
+
+/* === spec #8 constructeur de prompt === */
+.s8-quest{display:block;font-size:12.5px;color:var(--muted);font-weight:400;letter-spacing:0;text-transform:none;margin-top:2px}
+#s8-builder input[type=text]{width:100%;background:var(--warm);color:var(--fg);border:1px solid var(--border);border-radius:10px;padding:10px 12px;font:14.5px/1.5 system-ui}
+#s8-builder input[type=text]:focus-visible,#s8-builder textarea:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.s8-prefix{font-family:var(--mono);font-size:13px;color:var(--muted);margin:6px 0 4px}
+.s8-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.s8-actions button{background:var(--card);border:1px solid var(--border);color:var(--fg);border-radius:8px;padding:9px 16px;font-size:13.5px;font-weight:600;cursor:pointer;transition:border-color .15s,color .15s,background .15s}
+.s8-actions button:hover{border-color:var(--accent);color:var(--accent);background:var(--accent-bg)}
+.s8-msg{border-radius:10px;padding:10px 14px;margin-top:10px;font-size:13.5px;border:1px solid var(--border);background:var(--warm)}
+.s8-msg.won{border-color:rgba(26,174,57,.5);background:rgba(26,174,57,.06);color:#0f7a2a}
+.s8-msg.lost{border-color:rgba(212,76,71,.5);background:rgba(212,76,71,.06);color:#b3261e}
+.s8-msg.pending{border-color:rgba(221,91,0,.5);background:rgba(221,91,0,.05)}
+.s8-empty{color:var(--muted);font-style:italic}
+
+</style>
+</head>
+<body>
+<div class="topbar"><nav>
+<a href="../index.html">Accueil</a>
+<a href="../parcours.html">Parcours</a>
+<a href="../modules/module-1.html">1</a>
+<a href="../modules/module-2.html">2</a>
+<a href="../modules/module-3.html">3</a>
+<a href="../modules/module-4.html">4</a>
+<a href="../modules/module-5.html">5</a>
+<a href="../modules/module-6.html">6</a>
+<a href="../modules/module-7.html">7</a>
+<a href="../modules/module-8.html">8</a>
+<a href="boite-outils.html">Boîte à outils</a>
+<a href="prompts-qui-echouent.html">Échecs</a>
+<a href="affiche-a3.html">Affiche A3</a>
+<a href="glossaire.html">Glossaire</a>
+</nav></div>
+<div class="wrap">
+<div class="tag">Ressource · atelier pratique <span class="badge won">≈ 10 min</span></div>
+<h1>Le constructeur de prompt</h1>
+<p class="sub">Cinq champs, un prompt complet. Vous remplissez les cinq ingrédients du module 5 pour une tâche qui est la vôtre, l'aperçu s'assemble en direct, et vous repartez avec un prompt utilisable — copié ou exporté en fichier.</p>
+
+<div class="exo"><div class="exo-t">Comment travailler ici</div>
+<p>Choisissez UNE tâche réelle que vous faites souvent : un courrier type, une synthèse, une préparation de réunion. Remplissez les cinq étapes dans l'ordre — une phrase chacune suffit pour commencer. Ce que vous écrivez est enregistré dans votre navigateur : vous pouvez fermer la page et la retrouver plus tard.</p>
+<p>Deux réflexes à garder : ne collez ici aucune donnée nominative sensible (module 6), et appliquez le rituel de vérification (module 7) à toute réponse obtenue ensuite.</p></div>
+
+<h2>1. Les cinq ingrédients, champ par champ</h2>
+<div class="sim" id="s8-builder">
+  <h3>Étape 1 — Rôle<span class="s8-quest">Qui parle, avec quel métier ?</span></h3>
+  <div class="s8-prefix">Tu es …</div>
+  <input type="text" id="s8-role" placeholder="assistant social en CPAS depuis dix ans" autocomplete="off" spellcheck="false" aria-label="Étape 1 : le rôle — qui parle, avec quel métier">
+  <div class="exo"><div class="exo-t">Aide — le rôle</div><p>Désignez un métier, pas un adjectif. « Expert en marchés publics communaux » oriente le vocabulaire et les réflexes ; « très compétent » ne change rien. Si vous hésitez : quel collègue, en vrai, vous donnerait ce résultat ? C'est ce métier-là.</p></div>
+
+  <h3>Étape 2 — Contexte<span class="s8-quest">Que doit savoir l'outil de votre situation réelle ?</span></h3>
+  <textarea id="s8-ctx" rows="3" placeholder="Petite commune de 8 000 habitants ; le guichet Population ferme le lundi matin depuis mars ; les usagers s'en plaignent à l'accueil." aria-label="Étape 2 : le contexte — la situation réelle, commune, service, chiffres utiles"></textarea>
+  <div class="exo"><div class="exo-t">Aide — le contexte</div><p>L'outil ne connaît ni votre commune, ni vos chiffres, ni votre public : tout ce qui ne se devine pas doit s'écrire. Trois ou quatre lignes suffisent — et pas davantage : la fenêtre de contexte est un budget (module 2). Aucun nom d'usager, aucun numéro de registre national.</p></div>
+
+  <h3>Étape 3 — Tâche<span class="s8-quest">Que doit faire l'outil, concrètement ?</span></h3>
+  <div class="s8-prefix">Tâche : …</div>
+  <input type="text" id="s8-tache" placeholder="rédige un courrier courtois expliquant la nouvelle organisation aux habitants" autocomplete="off" aria-label="Étape 3 : la tâche — verbe d'action et objet précis">
+  <div class="exo"><div class="exo-t">Aide — la tâche</div><p>Un verbe d'action (« rédige », « compare », « liste ») plus un objet précis. Test rapide : soulignez le verbe de votre phrase. S'il n'y en a pas, il n'y a rien à exécuter — l'outil choisira pour vous.</p></div>
+
+  <h3>Étape 4 — Contraintes<span class="s8-quest">Quelles limites ne pas dépasser ?</span></h3>
+  <textarea id="s8-cons" rows="3" placeholder="maximum 150 mots, vouvoiement, ton chaleureux mais factuel ; n'invente aucune date ni base légale ; si une information manque, écris « à confirmer »" aria-label="Étape 4 : les contraintes — longueur, ton, niveau de lecture, éléments à citer ou à éviter"></textarea>
+  <div class="exo"><div class="exo-t">Aide — les contraintes</div><p>Longueur, ton, public, et surtout ce qu'il ne faut PAS inventer. Chaque contrainte élimine des milliers de réponses possibles. La formule « si une information manque, écris à confirmer » est votre pare-feu contre les hallucinations.</p></div>
+
+  <h3>Étape 5 — Format<span class="s8-quest">Sous quelle forme voulez-vous la réponse ?</span></h3>
+  <div class="s8-prefix">Format attendu : …</div>
+  <input type="text" id="s8-fmt" placeholder="un objet, trois paragraphes, une formule de politesse" autocomplete="off" aria-label="Étape 5 : le format attendu — tableau, liste, courrier, nombre de lignes">
+  <div class="exo"><div class="exo-t">Aide — le format</div><p>Tableau, liste à puces, courrier, note d'une page, nombre de lignes : précisez, sinon vous recevrez de la prose et tout sera à restructurer à la main. Le format demandé dès le départ remplace trois allers-retours.</p></div>
+</div>
+
+<h2>2. L'aperçu en direct</h2>
+<div class="prose"><p>Votre prompt s'écrit ici au fur et à mesure, dans l'ordre des cinq ingrédients, avec la phrase de filet de sécurité du module 5 en fin de course. Relisez-le une fois avant de le copier : c'est le prix de cinq minutes économisées plus tard.</p></div>
+<div class="sim">
+  <pre class="prompt" id="s8-preview" aria-label="Aperçu du prompt assemblé"><span class="s8-empty">Votre prompt s'assemblera ici, champ par champ, dès votre première saisie.</span></pre>
+  <p class="sim-note" id="s8-count" aria-live="polite">0 / 5 ingrédients renseignés.</p>
+  <div class="s8-actions">
+    <button id="s8-copy" aria-label="Copier le prompt dans le presse-papiers">Copier le prompt</button>
+    <button id="s8-export" aria-label="Exporter le prompt en fichier texte">Exporter en .txt</button>
+    <button id="s8-clear" aria-label="Vider les cinq champs et l'aperçu">Vider les champs</button>
+  </div>
+  <div class="s8-msg" id="s8-msg" aria-live="polite" hidden></div>
+</div>
+
+<h2>3. Une fois le prompt copié</h2>
+<div class="prose">
+<p>Collez-le dans l'outil de votre choix. La première réponse ne vous satisfait pas ? Ajustez un champ — une contrainte de plus, un format plus net — plutôt que de régénérer dix fois (réflexe du module 8). Quand un prompt fonctionne, enregistrez-le : il rejoint votre bibliothèque de templates, exactement comme la fiche à trous du module 5.</p>
+<p>Pour comprendre pourquoi chaque champ compte : <a href="../modules/module-5.html">module 5 — bien prompter</a>. Pour tester une requête libre : le compas à prompt du même module. Pour des contre-exemples commentés : <a href="prompts-qui-echouent.html">la galerie des échecs</a>. Pour les termes utilisés ici : <a href="glossaire.html">le glossaire</a>.</p>
+</div>
+</div>
+<div class="wrap"><div class="foot">L'IA en conscience — formation v2 · contenu rédigé décembre 2026 · vérifier les données réglementaires à chaque usage</div></div>
+<script>
+(function(){document.querySelectorAll('details.acc').forEach(function(d){d.addEventListener('toggle',function(){if(!d.open)return;var g=d.closest('section');if(!g)return;g.querySelectorAll('details.acc[open]').forEach(function(o){if(o!==d)o.open=false;});});});})();
+</script>
+<script>
+(function(){
+var FIELDS=[
+{id:"s8-role",label:"Tu es",name:"rôle"},
+{id:"s8-ctx",label:"Contexte",name:"contexte"},
+{id:"s8-tache",label:"Tâche",name:"tâche"},
+{id:"s8-cons",label:"Contraintes",name:"contraintes"},
+{id:"s8-fmt",label:"Format attendu",name:"format"}];
+var KEY="ia-v2-s8-constructeur-v1";
+var preview=document.getElementById("s8-preview"),count=document.getElementById("s8-count"),msg=document.getElementById("s8-msg");
+function el(i){return document.getElementById(i)}
+function clean(v){return v.replace(/\s+/g," ").replace(/[.;\s]+$/,"").trim();}
+function load(){
+ try{var raw=localStorage.getItem(KEY);if(!raw)return;var o=JSON.parse(raw);
+  FIELDS.forEach(function(f){if(o&&typeof o[f.id]==="string"&&o[f.id]!==""){el(f.id).value=o[f.id];}});
+ }catch(e){/* localStorage indisponible en mode fichier : la page fonctionne sans persistance */}
+}
+function save(){
+ try{var o={};FIELDS.forEach(function(f){o[f.id]=el(f.id).value;});localStorage.setItem(KEY,JSON.stringify(o));}catch(e){}
+}
+function parts(){
+ var out=[],missing=[];
+ FIELDS.forEach(function(f){
+  var v=el(f.id).value.trim();
+  if(v){out.push(f.id==="s8-role" ? f.label+" "+clean(v)+"." : f.label+": "+clean(v)+".");}else{missing.push(f.name);}
+ });
+ return {lines:out,missing:missing};
+}
+function build(){
+ var p=parts();
+ if(!p.lines.length)return "";
+ return p.lines.join("\n\n")+"\n\nTermine par la liste des points que tu n'as pas pu vérifier.";
+}
+function update(){
+ var p=parts(),txt=build();
+ if(txt){preview.textContent=txt;}
+ else{preview.innerHTML='<span class="s8-empty">Votre prompt s\'assemblera ici, champ par champ, dès votre première saisie.</span>';}
+ count.textContent=(5-p.missing.length)+" / 5 ingrédients renseignés"+(p.missing.length?" · manque encore : "+p.missing.join(", ")+".":" · prompt complet.");
+ save();
+}
+function say(t,klass){msg.className="s8-msg "+(klass||"");msg.hidden=false;msg.textContent=t;}
+function fallbackCopy(txt){
+ try{
+  var ta=document.createElement("textarea");
+  ta.value=txt;ta.setAttribute("readonly","");ta.style.position="fixed";ta.style.top="-1000px";
+  document.body.appendChild(ta);ta.focus();ta.select();ta.setSelectionRange(0,txt.length);
+  var ok=document.execCommand("copy");
+  document.body.removeChild(ta);
+  say(ok?"Prompt copié dans le presse-papiers. Collez-le dans l'outil de votre choix.":"Copie impossible dans ce navigateur : sélectionnez le texte de l'aperçu, puis Ctrl+C (ou Cmd+C).",ok?"won":"lost");
+ }catch(e){say("Copie impossible dans ce navigateur : sélectionnez le texte de l'aperçu, puis Ctrl+C (ou Cmd+C).","lost");}
+}
+function copyPrompt(){
+ var txt=build();
+ if(!txt){say("Rien à copier pour l'instant : remplissez au moins un champ.","pending");return;}
+ if(navigator.clipboard&&navigator.clipboard.writeText){
+  navigator.clipboard.writeText(txt).then(function(){say("Prompt copié dans le presse-papiers. Collez-le dans l'outil de votre choix.","won");},function(){fallbackCopy(txt);});
+ }else{fallbackCopy(txt);}
+}
+function exportTxt(){
+ var txt=build();
+ if(!txt){say("Rien à exporter pour l'instant : remplissez au moins un champ.","pending");return;}
+ try{
+  var blob=new Blob([txt],{type:"text/plain;charset=utf-8"});
+  var url=URL.createObjectURL(blob);
+  var a=document.createElement("a");
+  a.href=url;a.download="prompt-constructeur.txt";
+  document.body.appendChild(a);a.click();document.body.removeChild(a);
+  setTimeout(function(){URL.revokeObjectURL(url);},1000);
+  say("Fichier « prompt-constructeur.txt » téléchargé.","won");
+ }catch(e){say("Export impossible dans ce navigateur : utilisez « Copier le prompt ».","lost");}
+}
+function clearAll(){
+ FIELDS.forEach(function(f){el(f.id).value="";});
+ try{localStorage.removeItem(KEY);}catch(e){}
+ update();
+ say("Champs vidés. Vous repartez d'une page blanche.","pending");
+}
+FIELDS.forEach(function(f){el(f.id).addEventListener("input",update);});
+document.getElementById("s8-copy").addEventListener("click",copyPrompt);
+document.getElementById("s8-export").addEventListener("click",exportTxt);
+document.getElementById("s8-clear").addEventListener("click",clearAll);
+load();update();
+})();
+</script>
+</body>
+</html>
