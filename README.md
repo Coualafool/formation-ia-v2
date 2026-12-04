@@ -1,6 +1,6 @@
 # L'IA en conscience — formation v2
 
-Site pédagogique autonome (12 pages HTML, zéro dépendance externe) repensé à partir de la formation « Se repérer dans l'IA : du recul et des outils pour vos missions » (Raphaël Stevens / Academia Transitions), audit critique complet en appui : 24 manques identifiés, 10 aspects de l'IA non couverts, 8 pistes d'amélioration pour un public débutant.
+Site pédagogique autonome (14 pages HTML, zéro dépendance externe) conçu pour les agents communaux, les CPAS, le social, l'éducation et l'action publique. Il est né de l'audit critique complet d'une formation d'une journée existante pour ce public : 24 manques identifiés, 10 aspects essentiels de l'IA non couverts, 8 pistes d'amélioration pour un public débutant — puis de la construction d'une version qui comble ces manques.
 
 Public : agents communaux et CPAS, social, éducation, action publique. Sans prérequis technique.
 
