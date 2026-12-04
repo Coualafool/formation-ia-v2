@@ -156,6 +156,10 @@ mark.tic{background:rgba(221,91,0,.28);color:#5a2d00;border-radius:3px;padding:0
 /* print */
 @media print{.topbar,.pager{display:none}body{background:#fff;color:#111}.card,.sim,details.acc{box-shadow:none}}
 
+/* === spec #11 empreinte interactive === */
+.s11-val{font-family:var(--mono);font-size:14px;min-width:150px;text-align:right;color:var(--fg)}
+.s11-fact{font-size:13.5px;color:var(--muted);margin:12px 0 0}
+
 </style>
 </head>
 <body>
@@ -226,6 +230,67 @@ mark.tic{background:rgba(221,91,0,.28);color:#5a2d00;border-radius:3px;padding:0
     <p class="sim-note" id="eMsg"></p>
     <p class="sim-note">L'empreinte réelle dépend du mix électrique du centre de données, de la longueur réelle des échanges et de la matériel — ces barres comparent des usages entre eux, pas des vérités absolues.</p>
   </div>
+  <h2>L'empreinte interactive : estimer sans mentir</h2>
+  <div class="prose"><p>Le simulateur ci-dessus compare des réflexes. Celui-ci estime <em>votre</em> usage : réglez la fréquence, la taille typique de vos requêtes et le type d'outil. Chaque résultat est une fourchette volontairement large, jamais un chiffre précis — la précision absolue, ici, serait un mensonge.</p></div>
+  <div class="sim" id="s11-sim">
+    <div class="sim-row"><label for="s11-freq">Requêtes par semaine (tous usages confondus)</label><input type="range" id="s11-freq" min="5" max="500" step="5" value="150" aria-label="Nombre de requêtes par semaine, tous usages confondus"><span class="sim-val" id="s11-freqv">150</span></div>
+    <div class="sim-row"><label for="s11-size">Taille typique d'une requête (texte collé + réponse attendue)</label><input type="range" id="s11-size" min="100" max="2000" step="100" value="500" aria-label="Taille typique d'une requête en tokens"><span class="sim-val" id="s11-sizev">—</span></div>
+    <div class="sim-row"><label for="s11-tool">Type d'outil le plus utilisé</label>
+      <select id="s11-tool" class="sim-sel" aria-label="Type d'outil le plus utilisé">
+        <option value="simple" selected>Chat texte courant</option>
+        <option value="premium">Chat haut de gamme, longs documents</option>
+        <option value="image">Génération d'images régulière</option>
+        <option value="local">Modèle ouvert exécuté en local</option>
+      </select>
+    </div>
+    <div class="sim-out">
+      <div class="sim-k"><div class="n" id="s11-mois">—</div><div class="l">énergie par mois (fourchette)</div></div>
+      <div class="sim-k"><div class="n" id="s11-an">—</div><div class="l">par an (fourchette)</div></div>
+      <div class="sim-k"><div class="n" id="s11-eau">—</div><div class="l">eau de refroidissement par mois (fourchette)</div></div>
+    </div>
+    <div class="sim-bar" aria-hidden="true"><i id="s11-bar"></i></div>
+    <div class="sim-pan info" id="s11-pan" aria-live="polite"><div class="p-t">Déplacez les curseurs pour voir l'estimation.</div></div>
+    <p class="s11-fact">Comment lire ces fourchettes : le bas suppose un centre de données optimisé alimenté par un mix électrique décarboné ; le haut suppose un mix charbon et des réponses longues. Entre les deux, un facteur proche de 10 — c'est la taille honnête de l'incertitude actuelle (sections 1 et 2 de ce module). Ces chiffres sont des ordres de grandeur, très variables : ils comparent des usages entre eux, ils ne décrivent aucune vérité exacte.</p>
+  </div>
+<script>
+(function(){
+function $(i){return document.getElementById(i)}
+var TOOLS={
+ simple:{nom:"le chat texte courant",f:1,eau:1},
+ premium:{nom:"les chats haut de gamme sur longs documents",f:2.5,eau:2.5},
+ image:{nom:"la génération d'images",f:12,eau:6},
+ local:{nom:"un modèle ouvert tournant sur votre propre machine",f:0.6,eau:0.3}};
+function fmtE(lo,hi){
+ if(hi<1000)return Math.round(lo)+" – "+Math.round(hi)+" Wh";
+ return (lo/1000).toFixed(1).replace(".",",")+" – "+(hi/1000).toFixed(hi/1000<10?1:0).replace(".",",")+" kWh";}
+function fmtEau(lo,hi){
+ if(hi<1000)return (Math.round(lo*10)/10).toString().replace(".",",")+" – "+(Math.round(hi*10)/10).toString().replace(".",",")+" litres";
+ return Math.round(lo/1000)+" – "+Math.round(hi/1000)+" litres";}
+function calc(){
+ var freq=+$("s11-freq").value,size=+$("s11-size").value,toolKey=$("s11-tool").value,tool=TOOLS[toolKey];
+ $("s11-freqv").textContent=freq.toLocaleString("fr-FR");
+ $("s11-sizev").textContent="≈ "+size.toLocaleString("fr-FR")+" tokens";
+ var perLo=0.1*(1+size/500),perHi=0.9*(1+size/250);
+ var moisLo=freq*4*perLo*tool.f,moisHi=freq*4*perHi*tool.f;
+ var eauLo=freq*4*(1+size/400)*0.2*tool.eau,eauHi=freq*4*(1+size/400)*1.0*tool.eau;
+ $("s11-mois").textContent=fmtE(moisLo,moisHi);
+ $("s11-an").textContent=fmtE(moisLo*12,moisHi*12);
+ $("s11-eau").textContent=fmtEau(eauLo,eauHi);
+ var bar=$("s11-bar");
+ bar.style.width=Math.min(100,moisHi/20000*100)+"%";
+ bar.className=moisHi>10000?"lost":"";
+ var t,m;
+ if(toolKey==="image"){t="Ce qui domine votre estimation, c'est l'image.";m="Une image générée coûte grossièrement dix fois plus qu'une requête texte (réflexe 7 : la réserver aux vrais besoins). Repassez en « chat texte courant » pour voir la barre fondre.";}
+ else if(toolKey==="local"){t="En local, l'empreinte est celle de votre propre machine.";m="Plus de centre de données, mais le courant sort de votre prise : la fourchette dépend de votre matériel et de votre fournisseur d'électricité. L'argument décisif du local reste la confidentialité (module 6), pas l'écologie.";}
+ else if(moisHi<4000){t="Un usage sobre, à l'échelle du numérique de bureau.";m="À ce niveau, la différence se joue sur les habitudes (les 7 réflexes ci-dessus) bien plus que sur le choix du modèle. Une requête bien cadrée du premier coup reste la moins chère des deux façons : en euros comme en wattheures.";}
+ else{t="Un usage intensif, qui mérite un vrai arbitrage.";m="Avant d'augmenter encore : les 7 réflexes sont-ils tous appliqués ? Et pour les tâches répétitives, un script local (module 6, section 6) remplacerait-il des centaines de requêtes cloud ?";}
+ $("s11-pan").className="sim-pan "+(moisHi>10000?"pending":"info");
+ $("s11-pan").innerHTML='<div class="p-t">'+t+"</div>"+m+" Ces chiffres restent des ordres de grandeur, variables par nature : voyez les sections 1 et 2 de ce module et ses sources (Agence internationale de l'énergie, entre autres), et appliquez le rituel du module 7 à toute étude citée autour de vous.";
+}
+["s11-freq","s11-size","s11-tool"].forEach(function(id){$(id).addEventListener("input",calc)});
+calc();
+})();
+</script>
   <h2>4. L'IA du bon côté</h2>
 <script>
 (function(){
