@@ -156,6 +156,15 @@ mark.tic{background:rgba(221,91,0,.28);color:#5a2d00;border-radius:3px;padding:0
 /* print */
 @media print{.topbar,.pager{display:none}body{background:#fff;color:#111}.card,.sim,details.acc{box-shadow:none}}
 
+/* === spec #6 arnaque au faux échevin === */
+button.s6sig{font:inherit;color:inherit;background:none;border:none;padding:1px 2px;cursor:pointer;border-bottom:1px dashed var(--pending);border-radius:3px;transition:background .15s}
+button.s6sig:hover{background:rgba(221,91,0,.12)}
+button.s6sig.found{background:rgba(221,91,0,.24);border-bottom:1px solid var(--pending);color:#5a2d00;font-weight:600}
+.s6-count{font-family:var(--mono);font-weight:700;color:var(--pending)}
+.s6-list{margin:8px 0 0;padding-left:20px;font-size:13.5px}
+.s6-list li{margin:8px 0}
+
+
 </style>
 </head>
 <body>
@@ -222,6 +231,7 @@ mark.tic{background:rgba(221,91,0,.28);color:#5a2d00;border-radius:3px;padding:0
 <li><strong>Délai systématique sur l'urgence</strong> : « urgent » = on ralentit, on vérifie ; un vrai ordre de paiement survit à deux heures de délai.</li>
 <li><strong>Vérification par un canal connu</strong> : raccrochez et rappelez le numéro officiel de la personne ou du secrétariat, jamais celui qui s'affiche.</li>
 </ul>
+<p>Pour exercer le réflexe avant de fermer ce module : la page « <a href="../ressources/scenarios.html">Que faites-vous ? » — scénarios de bureau</a> vous met dans la situation du faux e-mail d’échevin, choix après choix, avec la conséquence de chaque option et la règle qui la justifie.</p>
 
 <h2>5. Provenance : utile, mais pas suffisant</h2>
 <p>Des standards comme <a href="../ressources/glossaire.html#c2pa">C2PA</a> et des filigranes numériques cherchent à certifier l'origine d'une image ou d'un son, comme une « signature » du média. C'est utile et cela progresse, mais c'est une course de vitesse : les détecteurs sont en retard sur les générateurs, et un fichier peut être nettoyé de son filigrane. Conclusion honnête : la vérification humaine — appeler la personne, recouper les sources — reste le seul filtre fiable pour ce qui engage la commune.</p>
@@ -345,6 +355,84 @@ function run(key,showAlert){
 }
 btnNaif.addEventListener("click",function(){run(trapped?"piegee-naif":"saine-naif",trapped);});
 btnProtege.addEventListener("click",function(){run(trapped?"piegee-protege":"saine-protege",false);});
+})();
+</script>
+
+<h2>Exercice : l'arnaque au faux échevin</h2>
+<div class="prose"><p>Un e-mail arrive dans la boîte du service des finances. Il vient du « cabinet du bourgmestre », il est urgent, il est confidentiel — et il demande un virement. Tout est fictif, sauf la mécanique : elle est réelle et documentée. Cliquez sur <strong>les six signaux</strong> qui clochent ; chaque clic est expliqué au fur et à mesure.</p></div>
+<div class="sim" id="s6Sim">
+  <div class="inj-page">
+    <h3>URGENT — Validation de virement avant 17 h</h3>
+    <p class="inj-src">De : <button type="button" class="s6sig" id="s6De" aria-pressed="false" aria-label="Signal d'alerte : l'adresse de l'expéditeur">Cabinet du Bourgmestre &lt;no-reply@commune-exemple-ia.fr&gt;</button> — À : comptabilite@commune-exemple.local</p>
+    <p>Cher collaborateur,</p>
+    <p>Nous finalisons ce soir le dossier du marché d'entretien du parc avec le fournisseur Belgo-Net. <button type="button" class="s6sig" id="s6Urg" aria-pressed="false" aria-label="Signal d'alerte : l'ordre de virement imposé avec une limite d'heure">Merci de procéder au virement de 38.500 € avant 17 h — le fournisseur attend, il est impossible d'attendre demain.</button> Passé ce délai, la commune perd les conditions négociées.</p>
+    <p>Le versement doit partir sur le compte <button type="button" class="s6sig" id="s6Pay" aria-pressed="false" aria-label="Signal d'alerte : le numéro de compte communiqué dans l'e-mail">BE00 0000 0000 0000 au nom de « Belgo-Net Services SRL »</button>, que le fournisseur vient de nous communiquer.</p>
+    <p><button type="button" class="s6sig" id="s6Conf" aria-pressed="false" aria-label="Signal d'alerte : la consigne de confidentialité imposée au destinataire">Cet échange est strictement confidentiel : n'en parlez ni à votre hiérarchie ni au service informatique</button>, un audit est en cours et toute question les ralentirait. Pour valider définitivement le dossier, <button type="button" class="s6sig" id="s6Link" aria-pressed="false" aria-label="Signal d'alerte : le lien de validation externe">cliquez ici (secure-commune-audit.info)</button>.</p>
+    <p>Bien à vous,<br>Le cabinet du bourgmestre — Échevin J. Vermeersch</p>
+    <p class="inj-src">Répondre à cette adresse : <button type="button" class="s6sig" id="s6Rt" aria-pressed="false" aria-label="Signal d'alerte : l'adresse de réponse différente de l'expéditeur affiché">reponse@messagerie-rapide-pay.net</button></p>
+  </div>
+  <div class="sim-pan" id="s6Pan" aria-live="polite"><div class="p-t">Six indices sont enfouis dans cet e-mail.</div>Cliquez sur tout ce qui vous paraît suspect — signaux trouvés : <span class="s6-count" id="s6N">0/6</span>.</div>
+  <div class="sim-btns">
+    <button type="button" id="s6Reveal" aria-label="Révéler tous les signaux d'alerte et afficher la marche à suivre">Révéler</button>
+    <button type="button" id="s6Reset" aria-label="Recommencer l'exercice depuis le début">Recommencer</button>
+  </div>
+  <p class="sim-note">La conduite juste, dans l'ordre : <strong>ne pas payer</strong> ; <strong>vérifier par un autre canal</strong> — raccrochez, rappelez le numéro officiel du secrétariat, jamais celui affiché ; <strong>signalez</strong> — hiérarchie, service informatique, et prévenez les collègues susceptibles de recevoir le même message. Le détail au point 4 de ce module.</p>
+</div>
+<script>
+(function(){
+var S6=[
+{id:"s6De",n:"Expéditeur usurpé",x:"Le domaine « commune-exemple-ia.fr » n'est pas celui de la commune (le nôtre est commune-exemple.local) — et une commune belge ne reçoit pas son propre courrier en .fr. Imiter un nom officiel sur un autre domaine est la base du phishing : seul le domaine officiel fait foi."},
+{id:"s6Urg",n:"Urgence imposée",x:"La limite d'heure est le premier levier de l'arnaque : elle rend la vérification « impossible ». Un vrai ordre de paiement survit à deux heures de contrôle, une vraie facturation se discute. « Avant 17 h sinon tout bloque » = ralentir, pas accélérer."},
+{id:"s6Pay",n:"Paiement inhabituel",x:"Un virement versé sur un compte communiqué directement dans l'e-mail, sans facture ni commande connue du fichier fournisseurs : la demande de paiement inhabituelle type. On paie une facture validée, sur un compte déjà connu — jamais un IBAN reçu dans un message, fût-il au bon format."},
+{id:"s6Conf",n:"Secret imposé",x:"Demander de cacher l'ordre à la hiérarchie et au service informatique, c'est désigner exactement les deux contre-pouvoirs qui feraient échouer l'arnaque. Une procédure légitime ne demande jamais de contourner ses propres contrôles."},
+{id:"s6Link",n:"Lien suspect",x:"Un lien hors du site de la commune qui promet la « validation finale » : les sites imitant le nom communal servent à voler des accès ou à installer un logiciel malveillant. On ne valide rien via un lien reçu : on ouvre soi-même le canal habituel."},
+{id:"s6Rt",n:"Répondeur différent",x:"La réponse ne revient pas à l'expéditeur affiché : le « cabinet » affiche une adresse, la réponse part vers « messagerie-rapide-pay.net ». Ce décalage entre expéditeur affiché et adresse de réponse est l'un des marqueurs les plus fiables d'un e-mail usurpé."}
+];
+var s6pan=document.getElementById("s6Pan"),s6n=document.getElementById("s6N"),s6rev=document.getElementById("s6Reveal"),s6res=document.getElementById("s6Reset");
+var s6found=0;
+function s6refresh(){
+  var lis="";
+  S6.forEach(function(sig){
+    var b=document.getElementById(sig.id);
+    if(b.classList.contains("found"))lis+="<li><b>"+sig.n+"</b> — "+sig.x+"</li>";
+  });
+  var done=(s6found===S6.length);
+  s6n.textContent=s6found+"/"+S6.length;
+  s6pan.className="sim-pan"+(done?" won":"");
+  s6pan.innerHTML="<div class=\"p-t\">"+(done?"Les six signaux sont trouvés.":"Signaux trouvés : "+s6found+"/"+S6.length+".")+"</div>"+(done?s6conduite():"")+"<ul class=\"s6-list\">"+lis+"</ul>";
+}
+function s6conduite(){
+  return "<p><strong>La marche à suivre :</strong> 1) Ne pas payer, ne pas cliquer, ne pas répondre. 2) Vérifier par un autre canal connu — rappeler le numéro officiel du secrétariat, jamais celui affiché dans le message. 3) Signaler : hiérarchie, service informatique, et prévenir les collègues — une arnaque au faux dirigeant frappe rarement une seule boîte. Le « mot de passe de canal » et la double validation du point 4 rendent ce scénario non payant.</p>";
+}
+S6.forEach(function(sig){
+  var b=document.getElementById(sig.id);
+  b.addEventListener("click",function(){
+    if(b.classList.contains("found"))return;
+    b.classList.add("found");b.setAttribute("aria-pressed","true");b.disabled=true;
+    s6found++;
+    s6refresh();
+  });
+});
+s6rev.addEventListener("click",function(){
+  S6.forEach(function(sig){
+    var b=document.getElementById(sig.id);
+    if(!b.classList.contains("found")){b.classList.add("found");b.setAttribute("aria-pressed","true");b.disabled=true;s6found++;}
+  });
+  s6pan.className="sim-pan pending";
+  var all=S6.map(function(sig){return "<li><b>"+sig.n+"</b> — "+sig.x+"</li>";}).join("");
+  s6n.textContent="6/6";
+  s6pan.innerHTML="<div class=\"p-t\">Révélation — les six signaux de cette arnaque.</div><ul class=\"s6-list\">"+all+"</ul>"+s6conduite();
+});
+s6res.addEventListener("click",function(){
+  s6found=0;
+  S6.forEach(function(sig){
+    var b=document.getElementById(sig.id);
+    b.classList.remove("found");b.setAttribute("aria-pressed","false");b.disabled=false;
+  });
+  s6pan.className="sim-pan";
+  s6n.textContent="0/6";
+  s6pan.innerHTML="<div class=\"p-t\">Six indices sont enfouis dans cet e-mail.</div>Cliquez sur tout ce qui vous paraît suspect — signaux trouvés : 0/6.";
+});
 })();
 </script>
 
