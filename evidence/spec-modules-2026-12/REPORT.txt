@@ -1,15 +1,16 @@
 module-2|s9-debordement-grise-anciens|PASS|.s9-out visibles=3 (fenetre=8000, 6 cases cochees)
-module-2|exception|FAIL|page.$eval: Failed to find element matching selector "#s9-bar i"
+module-2|s9-jauge-reflete-somme|PASS|largeur 100% -> 82.5% apres dechez du rapport 4500 tokens
+module-2|s9-panneau-oubli|PASS|La fenêtre est remplie aux trois quarts.Tout tient encore, mais la précision se 
 module-2|console-errors|PASS|
-module-5|s3-feedback-immediat|PASS|Raté — l'ingrédient manquant était « Format ».Il manquait le format, c'est-à-dire aucune forme atten
+module-5|s3-feedback-immediat|PASS|Raté — l'ingrédient manquant était « Tâche ».Il manquait le tâche, c'est-à-dire personne ne formule 
 module-5|s3-rounds-10|PASS|"Manche 1 / 10" -> "Manche 2 / 10"
 module-5|console-errors|PASS|
-module-6|s10-feedback-justifie|PASS|Raté — la grille répond : « Local ».Critère 5 décisif : le train est une zone blanche. Un modèle ouv
-module-6|s10-cartes-suivantes|PASS|"Rédiger des arguments pour le conseil de demain, dans le train" -> "Préparer l'affiche de la brocante communale à trois, autour d'une table"
+module-6|s10-feedback-justifie|PASS|Bon choix.Critère 2 : document public, pas d'enjeu de confidentialité. Les outils en ligne à base de
+module-6|s10-cartes-suivantes|PASS|"Interroger une ordonnance de 200 pages avec citations exactes" -> "Résumer des dossiers sociaux nominatifs pour une réunion de synthèse"
 module-6|console-errors|PASS|
 module-8|s11-sliders-live|PASS|conso 0,1 – 1,6 kWh -> 0,4 – 5,4 kWh
 module-8|s11-fourchettes|PASS|mois="0,4 – 5,4 kWh"
-module-8|s11-caveat-ordre-de-grandeur|FAIL|
+module-8|s11-caveat-ordre-de-grandeur|PASS|
 module-8|console-errors|PASS|
 module-3|s7-feedback|PASS|Pas tout à fait — la bonne réponse est « Commune ».Face au citoyen, c'est la commune qui a publié, donc la commune qui r
 module-3|s7-ia-ne-signe-rien|PASS|Pas tout à fait — la bonne réponse est « Commune ».Face au citoyen, c'est la com
@@ -22,7 +23,7 @@ module-7|s1-marks-tics|PASS|marks=9
 module-7|s1-compteur|PASS|compteur="9 tics détectés (9 formules différentes)."
 module-7|s2-erreurs-cliquables|PASS|segments=4 won=4
 module-7|s4-tri-feedback|PASS|Juste — c'était « Vérifiable ».Vérifiable en trois minutes : la référence CELEX 32024R1689 existe su
-module-7|console-errors|FAIL|pageerror: s2meta is not a function ;; pageerror: s2meta is not a function ;; pageerror: s2meta is not a function ;; pageerror: s2meta is not a function ;; pageerror: s2meta is not a function
+module-7|console-errors|PASS|
 scenarios|s5-5-scenarios|PASS|onglets=5
 scenarios|s5-changement-scenario|PASS|
 scenarios|s5-min-3-options|PASS|options=3
@@ -41,20 +42,20 @@ constructeur|s8-persistance|PASS|valeur="EXPERTROLE agent communal"
 constructeur|console-errors|PASS|
 375px:module-2.html|pas-de-scroll-horizontal|PASS|scrollWidth=375 clientWidth=375
 375px:module-2.html|console-errors|PASS|
-375px:module-3.html|pas-de-scroll-horizontal|FAIL|scrollWidth=401 clientWidth=375
+375px:module-3.html|pas-de-scroll-horizontal|PASS|scrollWidth=375 clientWidth=375
 375px:module-3.html|console-errors|PASS|
 375px:module-4.html|pas-de-scroll-horizontal|PASS|scrollWidth=375 clientWidth=375
 375px:module-4.html|console-errors|PASS|
-375px:module-5.html|pas-de-scroll-horizontal|FAIL|scrollWidth=437 clientWidth=375
+375px:module-5.html|pas-de-scroll-horizontal|PASS|scrollWidth=375 clientWidth=375
 375px:module-5.html|console-errors|PASS|
-375px:module-6.html|pas-de-scroll-horizontal|FAIL|scrollWidth=465 clientWidth=375
+375px:module-6.html|pas-de-scroll-horizontal|PASS|scrollWidth=375 clientWidth=375
 375px:module-6.html|console-errors|PASS|
 375px:module-7.html|pas-de-scroll-horizontal|PASS|scrollWidth=375 clientWidth=375
-375px:module-7.html|console-errors|FAIL|pageerror: s2meta is not a function
+375px:module-7.html|console-errors|PASS|
 375px:module-8.html|pas-de-scroll-horizontal|PASS|scrollWidth=375 clientWidth=375
 375px:module-8.html|console-errors|PASS|
 375px:scenarios.html|pas-de-scroll-horizontal|PASS|scrollWidth=375 clientWidth=375
 375px:scenarios.html|console-errors|PASS|
 375px:constructeur-prompt.html|pas-de-scroll-horizontal|PASS|scrollWidth=375 clientWidth=375
 375px:constructeur-prompt.html|console-errors|PASS|
-TOTAL=53 PASS=46 FAIL=7
+TOTAL=54 PASS=54 FAIL=0

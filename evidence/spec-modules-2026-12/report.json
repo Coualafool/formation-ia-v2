@@ -7,9 +7,15 @@
   },
   {
     "page": "module-2",
-    "check": "exception",
-    "status": "FAIL",
-    "detail": "page.$eval: Failed to find element matching selector \"#s9-bar i\""
+    "check": "s9-jauge-reflete-somme",
+    "status": "PASS",
+    "detail": "largeur 100% -> 82.5% apres dechez du rapport 4500 tokens"
+  },
+  {
+    "page": "module-2",
+    "check": "s9-panneau-oubli",
+    "status": "PASS",
+    "detail": "La fenêtre est remplie aux trois quarts.Tout tient encore, mais la précision se "
   },
   {
     "page": "module-2",
@@ -21,7 +27,7 @@
     "page": "module-5",
     "check": "s3-feedback-immediat",
     "status": "PASS",
-    "detail": "Raté — l'ingrédient manquant était « Format ».Il manquait le format, c'est-à-dire aucune forme atten"
+    "detail": "Raté — l'ingrédient manquant était « Tâche ».Il manquait le tâche, c'est-à-dire personne ne formule "
   },
   {
     "page": "module-5",
@@ -39,13 +45,13 @@
     "page": "module-6",
     "check": "s10-feedback-justifie",
     "status": "PASS",
-    "detail": "Raté — la grille répond : « Local ».Critère 5 décisif : le train est une zone blanche. Un modèle ouv"
+    "detail": "Bon choix.Critère 2 : document public, pas d'enjeu de confidentialité. Les outils en ligne à base de"
   },
   {
     "page": "module-6",
     "check": "s10-cartes-suivantes",
     "status": "PASS",
-    "detail": "\"Rédiger des arguments pour le conseil de demain, dans le train\" -> \"Préparer l'affiche de la brocante communale à trois, autour d'une table\""
+    "detail": "\"Interroger une ordonnance de 200 pages avec citations exactes\" -> \"Résumer des dossiers sociaux nominatifs pour une réunion de synthèse\""
   },
   {
     "page": "module-6",
@@ -68,7 +74,7 @@
   {
     "page": "module-8",
     "check": "s11-caveat-ordre-de-grandeur",
-    "status": "FAIL",
+    "status": "PASS",
     "detail": ""
   },
   {
@@ -146,8 +152,8 @@
   {
     "page": "module-7",
     "check": "console-errors",
-    "status": "FAIL",
-    "detail": "pageerror: s2meta is not a function ;; pageerror: s2meta is not a function ;; pageerror: s2meta is not a function ;; pageerror: s2meta is not a function ;; pageerror: s2meta is not a function"
+    "status": "PASS",
+    "detail": ""
   },
   {
     "page": "scenarios",
@@ -224,8 +230,8 @@
   {
     "page": "375px:module-3.html",
     "check": "pas-de-scroll-horizontal",
-    "status": "FAIL",
-    "detail": "scrollWidth=401 clientWidth=375"
+    "status": "PASS",
+    "detail": "scrollWidth=375 clientWidth=375"
   },
   {
     "page": "375px:module-3.html",
@@ -248,8 +254,8 @@
   {
     "page": "375px:module-5.html",
     "check": "pas-de-scroll-horizontal",
-    "status": "FAIL",
-    "detail": "scrollWidth=437 clientWidth=375"
+    "status": "PASS",
+    "detail": "scrollWidth=375 clientWidth=375"
   },
   {
     "page": "375px:module-5.html",
@@ -260,8 +266,8 @@
   {
     "page": "375px:module-6.html",
     "check": "pas-de-scroll-horizontal",
-    "status": "FAIL",
-    "detail": "scrollWidth=465 clientWidth=375"
+    "status": "PASS",
+    "detail": "scrollWidth=375 clientWidth=375"
   },
   {
     "page": "375px:module-6.html",
@@ -278,8 +284,8 @@
   {
     "page": "375px:module-7.html",
     "check": "console-errors",
-    "status": "FAIL",
-    "detail": "pageerror: s2meta is not a function"
+    "status": "PASS",
+    "detail": ""
   },
   {
     "page": "375px:module-8.html",
