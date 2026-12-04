@@ -156,6 +156,11 @@ mark.tic{background:rgba(221,91,0,.28);color:#5a2d00;border-radius:3px;padding:0
 /* print */
 @media print{.topbar,.pager{display:none}body{background:#fff;color:#111}.card,.sim,details.acc{box-shadow:none}}
 
+/* === spec #7 qui est responsable === */
+.s7-prog{color:var(--muted);font-size:13px;margin:0 0 8px;font-family:var(--mono)}
+.s7-card{background:var(--warm);border:1px solid var(--border);border-radius:10px;padding:16px 18px;font-size:15px;line-height:1.55;margin-top:4px}
+
+
 </style>
 </head>
 <body>
@@ -366,6 +371,87 @@ function resetPan(){
 }
 function render(){renderSteps();renderQuestion();if(answers.length===3){renderVerdict();}}
 render();
+})();
+</script>
+
+<h2>Jeu : qui est responsable ?</h2>
+<div class="prose"><p>Sept histoires de bureau, une question à chaque fois : qui répond de l'erreur — l'agent, le service, la commune, une personne nommément, ou l'IA ? Cliquez le rôle ; le raisonnement vient immédiatement, et un même principe traverse les sept cas. Pour prolonger en pratique — les mêmes règles, appliquées pas à pas à des choix à faire — la page « <a href="../ressources/scenarios.html">Que faites-vous ? » — scénarios de bureau</a> est votre terrain d'entraînement.</p></div>
+<div class="sim" id="s7Sim">
+  <p class="s7-prog" id="s7Prog"></p>
+  <div class="s7-card" id="s7Card"></div>
+  <div class="sim-btns" id="s7Btns"></div>
+  <div class="sim-pan" id="s7Pan" aria-live="polite"><div class="p-t">Sept situations, un rôle à désigner à chaque fois.</div>Agent, Service, Commune, Personne — ou L'IA, pour voir ce que la réponse apprend. Un principe traverse tous les cas.</div>
+  <div class="sim-btns"><button type="button" id="s7Next" hidden aria-label="Afficher le scénario suivant">Scénario suivant</button></div>
+  <p class="sim-note">Dans le doute, posez la question du tribunal : « qui a l'obligation de vérifier, et qui a publié ? » — la réponse désigne toujours un humain.</p>
+</div>
+<script>
+(function(){
+var S7_ROLES=[
+ {id:"agent",t:"Agent",al:"Attribuer la responsabilité à l'agent"},
+ {id:"service",t:"Service",al:"Attribuer la responsabilité au service"},
+ {id:"commune",t:"Commune",al:"Attribuer la responsabilité à la commune"},
+ {id:"ia",t:"L'IA",al:"Attribuer la responsabilité à l'IA"},
+ {id:"personne",t:"Personne",al:"Attribuer la responsabilité à une personne nommément"}
+];
+var S7_CASES=[
+ {t:"Dans le bulletin communal — donc publié au nom de la commune après validation du circuit habituel — un article rédigé avec un outil annonce une date de dépôt des dossiers de prime fausse. Plusieurs citoyens ratent le délai.",c:"commune",x:"Face au citoyen, c'est la commune qui a publié, donc la commune qui répond — et qui répare : rouvrir le délai, communiquer l'erreur. La chaîne interne (l'agent qui a rédigé, le service qui a validé) organise les responsabilités en interne, mais ne s'oppose pas à la réponse communale. Et l'IA ? L'IA ne signe rien : elle n'a que produit du texte, la date fausse sort de votre relecture, pas de la sienne."},
+ {t:"Pour gagner du temps, un agent colle la liste nominative des demandeurs d'un service social dans un chatbot gratuit afin d'en faire un résumé.",c:"agent",x:"C'est l'agent qui a choisi l'outil et fait le geste : le manquement RGPD commence à son clavier, et il en répond personnellement — sans protéger la commune pour autant, exposée solidairement. Le réflexe qui le protège lui d'abord : outil approuvé ou solution locale, jamais de nominatif sans DPA. L'IA ne signe rien, mais elle ne dédouane personne : elle n'a fait que recevoir ce qu'on lui a donné."},
+ {t:"Un communiqué signé par la directrice du service, validé sans vérification des références, cite une base légale inventée par l'outil.",c:"service",x:"Le service a publié et signé : c'est lui qui répond de la référence inventée — la commune porte le tout, mais l'acte ici porte la marque du service qui l'a fait sien. Valider sans vérifier les références, ce n'est pas valider : le rituel de vérification existe précisément pour le signataire. L'IA ne signe rien — c'est la signature de la directrice qui engage."},
+ {t:"En dehors de toute procédure, le directeur financier demande oralement un virement sans double validation, « pour arranger tout le monde ».",c:"personne",x:"Un ordre personnel hors procédure reste un acte personnel : celui qui le donne en répond nommément — disciplinairement, et judiciairement en cas de préjudice ; celui qui l'exécute sans broncher aussi. La commune pourra être tenue civilement, mais le titre ne protège personne de l'acte. L'IA, ici, n'a même pas été consultée — et « l'outil a dit » ne serait de toute façon pas une excuse : l'IA ne signe rien, elle n'ordonne rien."},
+ {t:"Un outil trie désormais automatiquement les demandes de logement communal ; un dossier refusé par la machine sans aucune relecture humaine.",c:"commune",x:"La décision « rendue par l'outil » est rendue au nom de la commune : elle répond devant l'usager et devant le juge — et l'AI Act classe ce tri, qui commande l'accès à une prestation, parmi les usages à haut risque, avec contrôle humain effectif obligatoire. Tant qu'aucun agent ne rouvre et ne signe chaque décision, c'est la commune qui signe les refus de la machine. L'IA ne signe rien : la preuve, c'est elle qui devra tout reprendre."},
+ {t:"Le soir, depuis chez elle et avec son compte personnel, une agente fait relire une note interne confidentielle par un outil d'IA non approuvé.",c:"agent",x:"Le geste est personnel : compte personnel, outil non approuvé, document confidentiel. L'agente engage sa responsabilité professionnelle — devoir de réserve, confidentialité — même sans la moindre intention de nuire. La commune n'a rien autorisé, mais elle en subira les conséquences si la fuite a lieu : d'où la règle du module 4, les canaux approuvés uniquement, partout et surtout à distance. L'IA ne signe rien : c'est bien un clavier humain qui a ouvert la porte."},
+ {t:"Depuis des mois, tout un service rédige ses brouillons avec un outil acheté par un collègue aujourd'hui parti à la retraite : hors marché, hors DPA. Une fuite touche les conversations du service.",c:"service",x:"Ce n'est pas l'accident d'un individu : c'est une habitude de service — un outil hors contrat utilisé collectivement, sans validation juridique. Le service porte cette organisation ; la commune, exposée de fait, aura à répondre des conséquences. La DPA manquante, c'est le service qui a choisi, mois après mois, de vivre avec. L'IA ne signe rien — mais le fournisseur, lui, a vos conversations : un contrat existe précisément pour cela."}
+];
+var s7i=0,s7score=0,s7answered=false,s7done=false;
+var s7prog=document.getElementById("s7Prog"),s7card=document.getElementById("s7Card"),s7btns=document.getElementById("s7Btns"),s7pan=document.getElementById("s7Pan"),s7next=document.getElementById("s7Next");
+S7_ROLES.forEach(function(r){
+  var b=document.createElement("button");
+  b.type="button";b.textContent=r.t;b.setAttribute("data-r",r.id);
+  b.setAttribute("aria-label",r.al);
+  b.addEventListener("click",function(){s7answer(r.id);});
+  s7btns.appendChild(b);
+});
+function s7show(){
+  s7answered=false;
+  s7card.textContent=S7_CASES[s7i].t;
+  s7prog.textContent="Scénario "+(s7i+1)+" sur "+S7_CASES.length+" · score : "+s7score;
+  s7pan.className="sim-pan";
+  s7pan.innerHTML="<div class=\"p-t\">Scénario "+(s7i+1)+" sur "+S7_CASES.length+".</div>Qui répond de cette erreur ?";
+  s7next.hidden=true;
+  s7btns.querySelectorAll("button").forEach(function(b){b.disabled=false;});
+}
+function s7answer(r){
+  if(s7answered||s7done)return;
+  s7answered=true;
+  var c=S7_CASES[s7i];
+  s7btns.querySelectorAll("button").forEach(function(b){b.disabled=true;});
+  if(r==="ia"){
+    s7pan.className="sim-pan lost";
+    s7pan.innerHTML="<div class=\"p-t\">C'est la tentation — et c'est faux.</div>L'IA n'a pas la personnalité juridique : elle ne signe rien, n'engage rien, ne répond de rien. La responsabilité retombe toujours sur un humain — agent, service, commune ou personne. Réessayez avec le bon étage : qui avait l'obligation de vérifier ?";
+    s7answered=false;
+    s7btns.querySelectorAll("button").forEach(function(b){if(b.getAttribute("data-r")!=="ia")b.disabled=false;});
+    return;
+  }
+  var ok=(r===c.c);
+  if(ok){s7score++;s7pan.className="sim-pan won";}else{s7pan.className="sim-pan lost";}
+  s7pan.innerHTML="<div class=\"p-t\">"+(ok?"Juste.":"Pas tout à fait — la bonne réponse est « "+S7_ROLES.filter(function(x){return x.id===c.c;})[0].t+" ».")+"</div>"+c.x;
+  s7prog.textContent="Scénario "+(s7i+1)+" sur "+S7_CASES.length+" · score : "+s7score;
+  s7next.textContent=(s7i+1>=S7_CASES.length)?"Voir le score final":"Scénario suivant";
+  s7next.hidden=false;
+}
+s7next.addEventListener("click",function(){
+  if(s7i+1>=S7_CASES.length){
+    s7done=true;s7next.hidden=true;
+    s7prog.textContent="Partie terminée · score final : "+s7score+" sur "+S7_CASES.length;
+    s7card.textContent="Sept histoires, une seule constante.";
+    var cls=s7score>=6?"won":(s7score>=4?"pending":"lost");
+    s7pan.className="sim-pan "+cls;
+    s7pan.innerHTML="<div class=\"p-t\">Score final : "+s7score+" sur "+S7_CASES.length+".</div>La constante du jeu : l'IA ne signe jamais. Selon les cas, répondent l'agent qui a fait le geste, le service qui a publié, la personne qui a donné l'ordre hors procédure, ou la commune qui engage ses publications — parfois plusieurs étages à la fois. Retenez la question qui ouvre toutes les portes : « qui avait l'obligation de vérifier ? »"+(s7score>=6?" Excellent réflexe.":"");
+    return;
+  }
+  s7i++;s7show();
+});
+s7show();
 })();
 </script>
 
