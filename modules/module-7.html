@@ -496,10 +496,10 @@ var S2_CASES=[
  {s:". Bonne mise en ligne !"}
 ]}
 ];
-var s2box=document.getElementById("s2Text"),s2meta=document.getElementById("s2Meta"),s2pan=document.getElementById("s2Pan"),s2rev=document.getElementById("s2Reveal"),s2new=document.getElementById("s2New");
+var s2box=document.getElementById("s2Text"),s2metaEl=document.getElementById("s2Meta"),s2pan=document.getElementById("s2Pan"),s2rev=document.getElementById("s2Reveal"),s2new=document.getElementById("s2New");
 var s2i=-1,s2score=0,s2found=0,s2errs=0,s2revealed=false;
 function s2say(cls,t){s2pan.className="sim-pan "+cls;s2pan.innerHTML=t;}
-function s2meta(){s2meta.textContent="Cas "+(s2i+1)+" sur "+S2_CASES.length+" — « "+S2_CASES[s2i].t+" » · "+s2errs+" erreur"+(s2errs>1?"s":"")+" cachée"+(s2errs>1?"s":"")+" · score : "+(s2score>=0?"+":"")+s2score;}
+function s2meta(){s2metaEl.textContent="Cas "+(s2i+1)+" sur "+S2_CASES.length+" — « "+S2_CASES[s2i].t+" » · "+s2errs+" erreur"+(s2errs>1?"s":"")+" cachée"+(s2errs>1?"s":"")+" · score : "+(s2score>=0?"+":"")+s2score;}
 function s2load(){
   s2i=(s2i+1)%S2_CASES.length;s2score=0;s2found=0;s2revealed=false;
   var c=S2_CASES[s2i];s2errs=0;
