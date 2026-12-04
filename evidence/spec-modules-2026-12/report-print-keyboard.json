@@ -1,0 +1,86 @@
+[
+  {
+    "page": "print:module-2.html",
+    "check": "topbar-masquee-impression",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "page": "print:module-2.html",
+    "check": "contenu-interactif-visible-sans-interaction",
+    "status": "PASS",
+    "detail": "selecteur=#s9-pan, .s9-lab"
+  },
+  {
+    "page": "print:module-2.html",
+    "check": "console-errors",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "page": "print:module-7.html",
+    "check": "topbar-masquee-impression",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "page": "print:module-7.html",
+    "check": "contenu-interactif-visible-sans-interaction",
+    "status": "PASS",
+    "detail": "selecteur=#s1Sim, #s2Sim, #s4Sim"
+  },
+  {
+    "page": "print:module-7.html",
+    "check": "console-errors",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "page": "print:scenarios.html",
+    "check": "topbar-masquee-impression",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "page": "print:scenarios.html",
+    "check": "contenu-interactif-visible-sans-interaction",
+    "status": "PASS",
+    "detail": "selecteur=#s5Sim, .s5-contexte, .s5-q"
+  },
+  {
+    "page": "print:scenarios.html",
+    "check": "console-errors",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "page": "keyboard",
+    "check": "focus-visible-compas",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "page": "keyboard",
+    "check": "Enter-active-compas",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "page": "keyboard",
+    "check": "Espace-active-compas",
+    "status": "PASS",
+    "detail": "bouton consomme => Espace a declenche"
+  },
+  {
+    "page": "keyboard",
+    "check": "Enter-active-responsable",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "page": "keyboard",
+    "check": "console-errors",
+    "status": "PASS",
+    "detail": ""
+  }
+]

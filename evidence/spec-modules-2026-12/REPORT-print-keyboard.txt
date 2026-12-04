@@ -1,0 +1,15 @@
+print:module-2.html|topbar-masquee-impression|PASS|
+print:module-2.html|contenu-interactif-visible-sans-interaction|PASS|selecteur=#s9-pan, .s9-lab
+print:module-2.html|console-errors|PASS|
+print:module-7.html|topbar-masquee-impression|PASS|
+print:module-7.html|contenu-interactif-visible-sans-interaction|PASS|selecteur=#s1Sim, #s2Sim, #s4Sim
+print:module-7.html|console-errors|PASS|
+print:scenarios.html|topbar-masquee-impression|PASS|
+print:scenarios.html|contenu-interactif-visible-sans-interaction|PASS|selecteur=#s5Sim, .s5-contexte, .s5-q
+print:scenarios.html|console-errors|PASS|
+keyboard|focus-visible-compas|PASS|
+keyboard|Enter-active-compas|PASS|
+keyboard|Espace-active-compas|PASS|bouton consomme => Espace a declenche
+keyboard|Enter-active-responsable|PASS|
+keyboard|console-errors|PASS|
+TOTAL=14 PASS=14 FAIL=0
