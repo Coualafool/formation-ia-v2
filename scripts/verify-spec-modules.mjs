@@ -209,6 +209,8 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
       const pan = (await page.textContent('#s5Pan') || '').trim();
       rec(P, 's5-feedback-consequence', pan.length > 30, pan.slice(0, 120));
       await page.screenshot({ path: path.join(shotDir, 'scenarios-s5.png'), fullPage: true });
+      await page.evaluate(() => window.scrollTo(0, 0)); await sleep(200);
+      await page.screenshot({ path: path.join(shotDir, 'scenarios-viewport.png') });
       await page.setViewportSize({ width: 390, height: 844 }); await sleep(300);
       await page.screenshot({ path: path.join(shotDir, 'scenarios-mobile.png'), fullPage: true });
     } catch (e) { rec(P, 'exception', false, e.message); }
