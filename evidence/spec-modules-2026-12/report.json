@@ -1,0 +1,320 @@
+[
+  {
+    "page": "module-2",
+    "check": "s9-debordement-grise-anciens",
+    "status": "PASS",
+    "detail": ".s9-out visibles=3 (fenetre=8000, 6 cases cochees)"
+  },
+  {
+    "page": "module-2",
+    "check": "exception",
+    "status": "FAIL",
+    "detail": "page.$eval: Failed to find element matching selector \"#s9-bar i\""
+  },
+  {
+    "page": "module-2",
+    "check": "console-errors",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "page": "module-5",
+    "check": "s3-feedback-immediat",
+    "status": "PASS",
+    "detail": "Raté — l'ingrédient manquant était « Format ».Il manquait le format, c'est-à-dire aucune forme atten"
+  },
+  {
+    "page": "module-5",
+    "check": "s3-rounds-10",
+    "status": "PASS",
+    "detail": "\"Manche 1 / 10\" -> \"Manche 2 / 10\""
+  },
+  {
+    "page": "module-5",
+    "check": "console-errors",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "page": "module-6",
+    "check": "s10-feedback-justifie",
+    "status": "PASS",
+    "detail": "Raté — la grille répond : « Local ».Critère 5 décisif : le train est une zone blanche. Un modèle ouv"
+  },
+  {
+    "page": "module-6",
+    "check": "s10-cartes-suivantes",
+    "status": "PASS",
+    "detail": "\"Rédiger des arguments pour le conseil de demain, dans le train\" -> \"Préparer l'affiche de la brocante communale à trois, autour d'une table\""
+  },
+  {
+    "page": "module-6",
+    "check": "console-errors",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "page": "module-8",
+    "check": "s11-sliders-live",
+    "status": "PASS",
+    "detail": "conso 0,1 – 1,6 kWh -> 0,4 – 5,4 kWh"
+  },
+  {
+    "page": "module-8",
+    "check": "s11-fourchettes",
+    "status": "PASS",
+    "detail": "mois=\"0,4 – 5,4 kWh\""
+  },
+  {
+    "page": "module-8",
+    "check": "s11-caveat-ordre-de-grandeur",
+    "status": "FAIL",
+    "detail": ""
+  },
+  {
+    "page": "module-8",
+    "check": "console-errors",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "page": "module-3",
+    "check": "s7-feedback",
+    "status": "PASS",
+    "detail": "Pas tout à fait — la bonne réponse est « Commune ».Face au citoyen, c'est la commune qui a publié, donc la commune qui r"
+  },
+  {
+    "page": "module-3",
+    "check": "s7-ia-ne-signe-rien",
+    "status": "PASS",
+    "detail": "Pas tout à fait — la bonne réponse est « Commune ».Face au citoyen, c'est la com"
+  },
+  {
+    "page": "module-3",
+    "check": "console-errors",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "page": "module-4",
+    "check": "s6-signal-cliquable",
+    "status": "PASS",
+    "detail": "Signaux trouvés : 1/6.Urgence imposée — La limite d'heure est le premier levier de l'arnaque : elle "
+  },
+  {
+    "page": "module-4",
+    "check": "s6-au-moins-5-signaux",
+    "status": "PASS",
+    "detail": "signaux=6"
+  },
+  {
+    "page": "module-4",
+    "check": "s6-reveal-recap",
+    "status": "PASS",
+    "detail": "290 -> 2126 chars"
+  },
+  {
+    "page": "module-4",
+    "check": "console-errors",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "page": "module-7",
+    "check": "s1-marks-tics",
+    "status": "PASS",
+    "detail": "marks=9"
+  },
+  {
+    "page": "module-7",
+    "check": "s1-compteur",
+    "status": "PASS",
+    "detail": "compteur=\"9 tics détectés (9 formules différentes).\""
+  },
+  {
+    "page": "module-7",
+    "check": "s2-erreurs-cliquables",
+    "status": "PASS",
+    "detail": "segments=4 won=4"
+  },
+  {
+    "page": "module-7",
+    "check": "s4-tri-feedback",
+    "status": "PASS",
+    "detail": "Juste — c'était « Vérifiable ».Vérifiable en trois minutes : la référence CELEX 32024R1689 existe su"
+  },
+  {
+    "page": "module-7",
+    "check": "console-errors",
+    "status": "FAIL",
+    "detail": "pageerror: s2meta is not a function ;; pageerror: s2meta is not a function ;; pageerror: s2meta is not a function ;; pageerror: s2meta is not a function ;; pageerror: s2meta is not a function"
+  },
+  {
+    "page": "scenarios",
+    "check": "s5-5-scenarios",
+    "status": "PASS",
+    "detail": "onglets=5"
+  },
+  {
+    "page": "scenarios",
+    "check": "s5-changement-scenario",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "page": "scenarios",
+    "check": "s5-min-3-options",
+    "status": "PASS",
+    "detail": "options=3"
+  },
+  {
+    "page": "scenarios",
+    "check": "s5-feedback-consequence",
+    "status": "PASS",
+    "detail": "Ici, la règle dit non.Confidentialité et RGPD : une note RH non publique transmise à un tiers — le fournisseur du chatbo"
+  },
+  {
+    "page": "scenarios",
+    "check": "console-errors",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "page": "constructeur",
+    "check": "s8-apercu-live-5-champs",
+    "status": "PASS",
+    "detail": "Tu es EXPERTROLE agent communal.\n\nContexte: EXPERTCTX budget communal 2026.\n\nTâche: EXPERTTACHE resumer la note.\n\nContra"
+  },
+  {
+    "page": "constructeur",
+    "check": "s8-copier-confirmation",
+    "status": "PASS",
+    "detail": "msg=\"Prompt copié dans le presse-papiers. Collez-le dans l'outil de votre choix.\""
+  },
+  {
+    "page": "constructeur",
+    "check": "s8-export-txt",
+    "status": "PASS",
+    "detail": "fichier=prompt-constructeur.txt"
+  },
+  {
+    "page": "constructeur",
+    "check": "s8-persistance",
+    "status": "PASS",
+    "detail": "valeur=\"EXPERTROLE agent communal\""
+  },
+  {
+    "page": "constructeur",
+    "check": "console-errors",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "page": "375px:module-2.html",
+    "check": "pas-de-scroll-horizontal",
+    "status": "PASS",
+    "detail": "scrollWidth=375 clientWidth=375"
+  },
+  {
+    "page": "375px:module-2.html",
+    "check": "console-errors",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "page": "375px:module-3.html",
+    "check": "pas-de-scroll-horizontal",
+    "status": "FAIL",
+    "detail": "scrollWidth=401 clientWidth=375"
+  },
+  {
+    "page": "375px:module-3.html",
+    "check": "console-errors",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "page": "375px:module-4.html",
+    "check": "pas-de-scroll-horizontal",
+    "status": "PASS",
+    "detail": "scrollWidth=375 clientWidth=375"
+  },
+  {
+    "page": "375px:module-4.html",
+    "check": "console-errors",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "page": "375px:module-5.html",
+    "check": "pas-de-scroll-horizontal",
+    "status": "FAIL",
+    "detail": "scrollWidth=437 clientWidth=375"
+  },
+  {
+    "page": "375px:module-5.html",
+    "check": "console-errors",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "page": "375px:module-6.html",
+    "check": "pas-de-scroll-horizontal",
+    "status": "FAIL",
+    "detail": "scrollWidth=465 clientWidth=375"
+  },
+  {
+    "page": "375px:module-6.html",
+    "check": "console-errors",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "page": "375px:module-7.html",
+    "check": "pas-de-scroll-horizontal",
+    "status": "PASS",
+    "detail": "scrollWidth=375 clientWidth=375"
+  },
+  {
+    "page": "375px:module-7.html",
+    "check": "console-errors",
+    "status": "FAIL",
+    "detail": "pageerror: s2meta is not a function"
+  },
+  {
+    "page": "375px:module-8.html",
+    "check": "pas-de-scroll-horizontal",
+    "status": "PASS",
+    "detail": "scrollWidth=375 clientWidth=375"
+  },
+  {
+    "page": "375px:module-8.html",
+    "check": "console-errors",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "page": "375px:scenarios.html",
+    "check": "pas-de-scroll-horizontal",
+    "status": "PASS",
+    "detail": "scrollWidth=375 clientWidth=375"
+  },
+  {
+    "page": "375px:scenarios.html",
+    "check": "console-errors",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "page": "375px:constructeur-prompt.html",
+    "check": "pas-de-scroll-horizontal",
+    "status": "PASS",
+    "detail": "scrollWidth=375 clientWidth=375"
+  },
+  {
+    "page": "375px:constructeur-prompt.html",
+    "check": "console-errors",
+    "status": "PASS",
+    "detail": ""
+  }
+]

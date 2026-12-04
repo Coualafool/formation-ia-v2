@@ -1,0 +1,11 @@
+Tu es EXPERTROLE agent communal.
+
+Contexte: EXPERTCTX budget communal 2026.
+
+Tâche: EXPERTTACHE resumer la note.
+
+Contraintes: EXPERTCONS ton neutre, 150 mots.
+
+Format attendu: EXPERTFMT trois paragraphes.
+
+Termine par la liste des points que tu n'as pas pu vérifier.
