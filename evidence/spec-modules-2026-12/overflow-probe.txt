@@ -1,0 +1,53 @@
+### modules/module-3.html
+TABLE# right=401 w=385 :: NiveauC'est quoiPour une commune, concrètement
+InterditPratiques jugée
+TBODY# right=401 w=385 :: NiveauC'est quoiPour une commune, concrètement
+InterditPratiques jugée
+TR# right=401 w=385 :: NiveauC'est quoiPour une commune, concrètement
+TH# right=401 w=136 :: Pour une commune, concrètement
+TR# right=401 w=385 :: InterditPratiques jugées inacceptables (scoring social, manipulation n
+TD# right=401 w=136 :: Un « score du citoyen » fondé sur son profil : interdit.
+TR# right=401 w=385 :: Haut risqueIA décisive pour l'accès à un service essentiel, l'emploi, 
+TD# right=401 w=136 :: Un outil de scoring ou de tri automatique des demandes d'aide sociale 
+TR# right=401 w=385 :: TransparenceObligation d'informer les personnes : on doit savoir qu'el
+TD# right=401 w=136 :: Un chatbot sur le site communal doit se déclarer comme IA ; un contenu
+TR# right=401 w=385 :: MinimalLe gros des usages : aucune obligation spécifique au-delà du bo
+TD# right=401 w=136 :: Rédiger un brouillon d'e-mail, résumer un rapport, préparer une réunio
+### modules/module-5.html
+TABLE# right=437 w=421 :: IngrédientQuestion à laquelle il répondExemple court
+    RôleQui parle
+TBODY# right=437 w=421 :: IngrédientQuestion à laquelle il répondExemple court
+    RôleQui parle
+TR# right=437 w=421 :: IngrédientQuestion à laquelle il répondExemple court
+TH# right=437 w=195 :: Exemple court
+TR# right=437 w=421 :: RôleQui parle, avec quel métier ?« Tu es assistant social en CPAS. »
+TD# right=437 w=195 :: « Tu es assistant social en CPAS. »
+TR# right=437 w=421 :: ContexteQuelle est la situation réelle ?« Petite commune de 8 000 habi
+TD# right=437 w=195 :: « Petite commune de 8 000 habitants, public précarisé. »
+TR# right=437 w=421 :: TâcheQue doit faire l'outil, concrètement ?« Évalue l'impact social du
+TD# right=437 w=195 :: « Évalue l'impact social du déménagement du service accueil. »
+TR# right=437 w=421 :: ContraintesQuelles limites respecter ?« Budget limité, pas de véhicule
+TD# right=437 w=195 :: « Budget limité, pas de véhicule de service, ton neutre. »
+TR# right=437 w=421 :: FormatSous quelle forme répondre ?« Un tableau avantages/inconvénients
+TD# right=437 w=195 :: « Un tableau avantages/inconvénients + 3 recommandations. »
+### modules/module-6.html
+TABLE# right=465 w=449 :: OutilOrigineAtout principalPrécaution en une ligne
+    ChatGPTÉtats-Un
+TBODY# right=465 w=449 :: OutilOrigineAtout principalPrécaution en une ligne
+    ChatGPTÉtats-Un
+TR# right=465 w=449 :: OutilOrigineAtout principalPrécaution en une ligne
+TH# right=465 w=121 :: Précaution en une ligne
+TR# right=465 w=449 :: ChatGPTÉtats-Unis (OpenAI)Le plus répandu, large boîte à outilsVérifie
+TD# right=465 w=121 :: Vérifiez quel contrat votre commune signe : grand public ou entreprise
+TR# right=465 w=449 :: CopilotÉtats-Unis (Microsoft)Intégré à Word, Excel, OutlookConfort tro
+TD# right=465 w=121 :: Confort trompeur : on colle des données sans réfléchir puisqu'« c'est 
+TR# right=465 w=449 :: Gemini / NotebookLMÉtats-Unis (Google)NotebookLM travaille sur vos doc
+TD# right=465 w=121 :: Ne confondez pas « cite » et « exact » : le rituel de vérification res
+TR# right=465 w=449 :: ClaudeÉtats-Unis (Anthropic)Longs documents, rédaction soignéeMême règ
+TD# right=465 w=121 :: Même règle : contrat, hébergement, entraînement sur vos données.
+TR# right=465 w=449 :: Le ChatFrance (Mistral)Français naturel, hébergement européen mis en a
+TD# right=465 w=121 :: Lisez les réglages : les options varient entre compte gratuit et compt
+TR# right=465 w=449 :: GrokÉtats-Unis (xAI)Connecté à un réseau social en temps réelContenu g
+TD# right=465 w=121 :: Contenu générationnel + réseau social : double raison de recouper.
+TR# right=465 w=449 :: DeepSeekChineTrès bon rapport qualité/prix, poids ouvertsHébergement e
+TD# right=465 w=121 :: Hébergement et juridiction à examiner sérieusement avant tout usage pr
