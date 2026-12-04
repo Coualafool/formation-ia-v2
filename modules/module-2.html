@@ -156,6 +156,16 @@ mark.tic{background:rgba(221,91,0,.28);color:#5a2d00;border-radius:3px;padding:0
 /* print */
 @media print{.topbar,.pager{display:none}body{background:#fff;color:#111}.card,.sim,details.acc{box-shadow:none}}
 
+/* === spec #9 budget de contexte === */
+.s9-item{display:flex;align-items:center;gap:10px;padding:9px 12px;border:1px solid var(--border);border-radius:10px;margin:6px 0;background:var(--card);flex-wrap:wrap}
+.s9-item.s9-out{background:var(--warm);opacity:.55}
+.s9-item.s9-out .s9-name{text-decoration:line-through}
+.s9-lab{display:flex;align-items:center;gap:10px;flex:1 1 260px;cursor:pointer;font-size:14px;color:var(--fg)}
+.s9-sub{display:block;font-size:12px;color:var(--muted);font-weight:400;line-height:1.35}
+.s9-tok{font-family:var(--mono);font-size:12.5px;color:var(--muted);white-space:nowrap}
+.s9-item .badge{visibility:hidden}
+.s9-item.s9-out .badge{visibility:visible}
+
 </style>
 </head>
 <body>
@@ -247,6 +257,83 @@ function calc(){
             : "La conversation tient confortablement. Profitez-en tant que ça dure !");
 }
 [t,n,w].forEach(function(e){e.addEventListener("input",calc)});
+calc();
+})();
+</script>
+<h2>Le budget de contexte : que reste-t-il quand la fenêtre est pleine ?</h2>
+<div class="prose"><p>Ici vous pratiquez l'autre face de la fenêtre de contexte : le choix. Cochez ce que vous souhaitez donner au modèle, ajoutez ou retirez des éléments, et regardez la jauge. Quand tout ne rentre plus, le modèle oublie dans l'ordre chronologique — c'est toujours le plus ancien qui passe à la trappe.</p></div>
+<div class="sim" id="s9-sim">
+  <div class="sim-row"><label for="s9-win">Fenêtre du modèle</label>
+    <select id="s9-win" class="sim-sel" aria-label="Taille de la fenêtre de contexte du modèle">
+      <option value="8000" selected>Petit modèle — 8 000 tokens (≈ 10 pages)</option>
+      <option value="32000">Modèle courant — 32 000 tokens (≈ 40 pages)</option>
+    </select>
+  </div>
+  <p class="sim-note">Les éléments sont listés du plus ancien (envoyé ce matin à 9 h) au plus récent (à l'instant). En cas de dépassement, le modèle « oublie » dans cet ordre.</p>
+  <div class="s9-item">
+    <label class="s9-lab" for="s9-i1"><input type="checkbox" id="s9-i1" checked data-tokens="1200" data-nom="vos consignes du début" aria-label="Inclure les consignes et l'objectif donnés au début de la conversation"><span class="s9-name">Consignes et objectif donnés au début de la conversation<span class="s9-sub">envoyés à 9 h — la définition de votre tâche</span></span></span>
+    <span class="s9-tok">1 200 tokens</span><span class="badge draft">hors contexte</span>
+  </div>
+  <div class="s9-item">
+    <label class="s9-lab" for="s9-i2"><input type="checkbox" id="s9-i2" checked data-tokens="900" data-nom="la fiche de procédure du service" aria-label="Inclure la fiche de procédure du service"><span class="s9-name">Fiche de procédure du service<span class="s9-sub">ajoutée à 9 h 20</span></span></span>
+    <span class="s9-tok">900 tokens</span><span class="badge draft">hors contexte</span>
+  </div>
+  <div class="s9-item">
+    <label class="s9-lab" for="s9-i3"><input type="checkbox" id="s9-i3" checked data-tokens="2400" data-nom="l'historique des courriels avec l'usager" aria-label="Inclure l'historique des courriels avec l'usager"><span class="s9-name">Historique des courriels avec l'usager (six mois)<span class="s9-sub">ajouté à 9 h 45</span></span></span>
+    <span class="s9-tok">2 400 tokens</span><span class="badge draft">hors contexte</span>
+  </div>
+  <div class="s9-item">
+    <label class="s9-lab" for="s9-i4"><input type="checkbox" id="s9-i4" checked data-tokens="4500" data-nom="le rapport d'activités complet" aria-label="Inclure le rapport d'activités complet de l'année passée"><span class="s9-name">Rapport d'activités complet de l'année passée<span class="s9-sub">collé à 10 h 10 — le gros morceau</span></span></span>
+    <span class="s9-tok">4 500 tokens</span><span class="badge draft">hors contexte</span>
+  </div>
+  <div class="s9-item">
+    <label class="s9-lab" for="s9-i5"><input type="checkbox" id="s9-i5" checked data-tokens="1500" data-nom="les exemples de courriers types" aria-label="Inclure trois exemples de courriers types"><span class="s9-name">Trois exemples de courriers types à imiter<span class="s9-sub">ajoutés à 10 h 40</span></span></span>
+    <span class="s9-tok">1 500 tokens</span><span class="badge draft">hors contexte</span>
+  </div>
+  <div class="s9-item">
+    <label class="s9-lab" for="s9-i6"><input type="checkbox" id="s9-i6" checked data-tokens="600" data-nom="les notes de la réunion du jour" aria-label="Inclure les notes de la réunion de ce jour"><span class="s9-name">Notes de la réunion de ce jour<span class="s9-sub">ajoutées à l'instant</span></span></span>
+    <span class="s9-tok">600 tokens</span><span class="badge draft">hors contexte</span>
+  </div>
+  <div class="sim-bar" aria-hidden="true"><i id="s9-bar"></i></div>
+  <div class="sim-out">
+    <div class="sim-k"><div class="n" id="s9-used">—</div><div class="l">tokens cochés</div></div>
+    <div class="sim-k"><div class="n" id="s9-lost">—</div><div class="l">tokens passés hors de la fenêtre</div></div>
+    <div class="sim-k"><div class="n" id="s9-nout">—</div><div class="l">éléments oubliés</div></div>
+  </div>
+  <div class="sim-pan lost" id="s9-pan" aria-live="polite"><div class="p-t">Calcul en cours…</div></div>
+  <p class="sim-note">Repère : une page A4 pleine ≈ 800 tokens. Le modèle ne « regrette » rien : ce qui est hors fenêtre n'existe plus pour lui — il peut même contredire un élément oublié sans le savoir.</p>
+</div>
+<script>
+(function(){
+var items=[].slice.call(document.querySelectorAll("#s9-sim input[type=checkbox]"));
+var winSel=document.getElementById("s9-win");
+var bar=document.getElementById("s9-bar"),pan=document.getElementById("s9-pan");
+function fr(x){return x.toLocaleString("fr-FR")}
+function calc(){
+ var win=parseInt(winSel.value,10),sum=0;
+ items.forEach(function(el){if(el.checked)sum+=parseInt(el.getAttribute("data-tokens"),10);});
+ var over=Math.max(0,sum-win),forgotten=0,lostTokens=0,seen=0,names=[];
+ items.forEach(function(el){
+   var tk=parseInt(el.getAttribute("data-tokens"),10);
+   var out=el.checked&&seen<over;
+   if(out){forgotten++;lostTokens+=tk;seen+=tk;names.push(el.getAttribute("data-nom"));}
+   var row=el.closest(".s9-item");
+   if(out){row.classList.add("s9-out");}else{row.classList.remove("s9-out");}
+ });
+ bar.style.width=Math.min(100,sum/win*100)+"%";
+ bar.className=over>0?"lost":"";
+ document.getElementById("s9-used").textContent=fr(sum);
+ document.getElementById("s9-lost").textContent=fr(over);
+ document.getElementById("s9-nout").textContent=forgotten;
+ var t,m;
+ if(sum===0){t="Fenêtre vide.";m="Cochez des éléments. Sans eux, l'outil répond depuis sa seule mémoire générale : des généralités polies, sans votre terrain, votre règlement ni votre usager.";pan.className="sim-pan pending";}
+ else if(over>0){t="Débordement : "+fr(lostTokens)+" tokens passent hors contexte.";m="Le modèle ne « voit » plus "+names.join(", ")+". Le piège : il ne le dit pas. Il répondra à côté, voire contredira ces éléments sans le savoir. Réflexes : hiérarchisez (ne gardez dans la fenêtre que ce qui sert la question du moment), faites résumer le reste avant de l'ajouter, ou ouvrez une nouvelle conversation par sujet.";pan.className="sim-pan lost";}
+ else if(sum/win>0.75){t="La fenêtre est remplie aux trois quarts.";m="Tout tient encore, mais la précision se dégrade avant même la saturation : les éléments du début pèsent moins que les derniers arrivés. Faites résumer les vieux échanges maintenant, avant qu'ils ne comptent double.";pan.className="sim-pan pending";}
+ else{t="Tout tient dans la fenêtre.";m="Le modèle dispose de l'intégralité des éléments cochés : c'est l'état dans lequel il travaille le mieux. Attention aux prochaines additions — la fenêtre ne s'agrandit pas toute seule.";pan.className="sim-pan won";}
+ pan.innerHTML='<div class="p-t">'+t+"</div>"+m;
+}
+items.forEach(function(el){el.addEventListener("input",calc)});
+winSel.addEventListener("input",calc);
 calc();
 })();
 </script>
