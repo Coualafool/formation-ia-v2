@@ -14,10 +14,14 @@
 
 ## 1. Design system — Notion warm-light
 
-- Bloc `<style>` **identique au bit près** sur les 13 pages standards
-  (exception assumée : `ressources/affiche-a3.html`, feuille d'impression A3 dédiée).
-- Copier le bloc existant, **ne jamais réinventer le style**. Ajouter uniquement
-  les classes spécifiques au module, en bas du bloc, avec un commentaire `/* module N */`.
+- Bloc `<style>` **identique au bit près** sur les pages standard (exception
+  assumée : `ressources/affiche-a3.html`, feuille d'impression A3 dédiée).
+  Depuis la livraison des modules interactifs du spec de décembre 2026
+  (`docs/spec-modules-interactifs.md`), un bloc peut être **étendu** : le bloc
+  de base doit rester intégralement en tête (à l'identique), suivi
+  uniquement de classes additives marquées `/* === spec #N <nom> === */` en
+  fin de bloc. **Ne pas réinventer le style** : copier le bloc existant,
+  n'ajouter que les classes spécifiques au module, après le dernier marqueur.
 - Zéro dépendance au runtime **autre** que le lien Google Fonts déjà présent dans
   le `<head>` du gabarit (dégradation gracieuse en system-ui hors ligne). Pas de CDN
   JS, pas de framework, pas d'`<img src="http…">`. Fichier autonome, ouvrable en
@@ -26,14 +30,17 @@
 Garde-fou d'identité du style (à faire passer à chaque livraison) :
 
 ```python
-# les 13 pages standard doivent partager le MÊME bloc <style>
-import re, hashlib, pathlib
-styles = {str(p): hashlib.sha256("\n".join(re.findall(r"<style>(.*?)</style>",
-        p.read_text(encoding="utf-8"), re.S)).encode()).hexdigest()[:12]
-        for p in pathlib.Path(".").rglob("*.html") if "affiche" not in str(p)}
-assert len(set(styles.values())) == 1, [k for k, v in styles.items()
-        if v != list(styles.values())[0]]
-print("style unique ✓")
+# base commune identique partout ; seules des additions /* === spec #N === */
+# peuvent suivre la base en fin de bloc <style>
+import re, hashlib, pathlib, subprocess
+base = re.search(r"<style>(.*?)</style>",
+    subprocess.run(["git","show","1ea6ee3:modules/module-5.html"],
+                   capture_output=True, text=True).stdout, re.S).group(1)
+bad = [str(p) for p in pathlib.Path(".").rglob("*.html")
+       if "affiche" not in str(p)
+       and not next(iter(re.findall(r"<style>(.*?)</style>",
+               p.read_text(encoding="utf-8"), re.S)), "").startswith(base)]
+print("style base ✓" if not bad else "BASE ALTEREE: " + ", ".join(bad))
 ```
 
 ## 2. Squelette — copier tel quel depuis `modules/module-5.html`
@@ -84,7 +91,10 @@ index → parcours → module-1 → … → module-8 → boite-outils → glossa
 - Les deux pages « mise en avant » `prompts-qui-echouent.html` et `affiche-a3.html`
   sont **hors chaîne** volontairement (pas de pager) ; elles sont atteintes par la nav.
 - Nouvelles pages du spec (#5 `scenarios.html`, #8 `constructeur-prompt.html`) :
-  **hors chaîne** par défaut, liées depuis les modules concernés et la boîte à outils.
+  **hors chaîne**, liées depuis les modules concernés, `index.html`,
+  `parcours.html` et la boîte à outils. Topbar 14 entrées **sans `class="here"`**
+  (aucune entrée ne correspond), pas de pager — même convention que
+  `prompts-qui-echouent.html` hors chaîne (dont l'entrée existe dans la nav).
 
 ## 5. Composants — réutiliser, ne pas réinventer
 
@@ -124,12 +134,14 @@ print("thème ✓")
 - [ ] **Aucun `console.error`** ;
 - [ ] Capture d'écran plein page pour contrôle humain.
 
-État du parc (déc. 2026) : poste Windows `D:\formation-ia-v2` — **ni Node ni
-Playwright installés** (Edge est présent). Poste Linux — builds Chromium Playwright
-dans `~/.cache/ms-playwright`. **À trancher avant la première livraison du spec** :
-installer le harnais Playwright là où l'implémentation tourne, ou déléguer la
-vérification au poste qui l'a. Ne pas citer « le harnais local » comme existant
-tant qu'il n'est pas installé.
+État du parc (déc. 2026) : poste Linux — builds Chromium Playwright dans
+`~/.cache/ms-playwright`. Poste Windows/TARS — harnais installé par le job
+d'installation du 4 déc. 2026 : Node v26.12.1, `npm install playwright@latest`
+et `npx playwright install chromium` dans `C:\temp\pw`, smoke `file://`
+**PASS** (le smoke `https://example.com` échoue en `ERR_NAME_NOT_RESOLVED` :
+la vérification de ce site se fait donc en `file://`, sans réseau). La
+vérification navigateur des livraisons est déléguée à TARS (politique du poste :
+tests navigateur uniquement sur Windows, via `hermes peer dm tars`).
 
 ### C. Imprimable & accessible
 
