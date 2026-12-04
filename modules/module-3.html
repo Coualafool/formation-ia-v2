@@ -197,23 +197,23 @@ mark.tic{background:rgba(221,91,0,.28);color:#5a2d00;border-radius:3px;padding:0
 
 <h2>1. L'AI Act européen (règlement UE 2024/1689)</h2>
 <p>L'<a href="../ressources/glossaire.html#ai-act">AI Act</a> classe les systèmes d'IA par niveaux de risque. Plus le risque pour les personnes est élevé, plus les obligations sont lourdes.</p>
-<table>
+<div style="overflow-x:auto"><table>
 <tr><th>Niveau</th><th>C'est quoi</th><th>Pour une commune, concrètement</th></tr>
 <tr><td><span class="badge lost">Interdit</span></td><td>Pratiques jugées inacceptables (scoring social, manipulation nuisible…).</td><td>Un « score du citoyen » fondé sur son profil : interdit.</td></tr>
 <tr><td><span class="badge lost">Haut risque</span></td><td>IA décisive pour l'accès à un service essentiel, l'emploi, etc. Obligations lourdes : documentation, contrôle humain, sécurité.</td><td>Un outil de scoring ou de tri automatique des demandes d'aide sociale serait haut risque — à ne jamais déployer sans passer par la hiérarchie, le DPO et le service juridique.</td></tr>
 <tr><td><span class="badge pending">Transparence</span></td><td>Obligation d'informer les personnes : on doit savoir qu'elles parlent à une IA ou que du contenu est généré.</td><td>Un chatbot sur le site communal doit se déclarer comme IA ; un contenu généré susceptible d'être pris pour vrai (photo d'événement inexistant, voix synthétique) doit être signalé comme généré.</td></tr>
 <tr><td><span class="badge won">Minimal</span></td><td>Le gros des usages : aucune obligation spécifique au-delà du bon sens.</td><td>Rédiger un brouillon d'e-mail, résumer un rapport, préparer une réunion : usage administratif courant = minimal.</td></tr>
-</table>
+</table></div>
 <p>Depuis août 2025, des obligations s'appliquent déjà aux fournisseurs de modèles généraux (transparence sur l'entraînement, respect du droit d'auteur — voir l'<a href="../ressources/glossaire.html#opt-out">opt-out</a> des auteurs). Le calendrier complet s'étale jusqu'en 2027 : traitez ces éléments comme des repères généraux à confirmer, pas comme un avis juridique.</p>
 
 <h2>2. Le RGPD appliqué à l'IA</h2>
 <p>Règle simple : les <strong>données nominatives des citoyens n'entrent jamais dans un chatbot grand public</strong> (version gratuite ou personnelle d'un service en ligne). Pourquoi ?</p>
-<table>
+<div style="overflow-x:auto"><table>
 <tr><th>Risque</th><th>Explication en une ligne</th></tr>
 <tr><td>Transfert hors UE</td><td>Vos données peuvent partir sur des serveurs situés hors de l'Union européenne, souvent sous d'autres juridictions et avec moins de garanties.</td></tr>
 <tr><td>Réutilisation pour l'entraînement</td><td>Sans réglage contraire, ce que vous tapez peut servir à entraîner le modèle — un nom de citoyen s'y retrouve alors durablement.</td></tr>
 <tr><td>Absence de <a href="../ressources/glossaire.html#dpa">DPA</a></td><td>Sans convention de traitement des données entre votre commune et le fournisseur, il n'y a pas de base légale pour ce traitement : vous êtes en tort.</td></tr>
-</table>
+</table></div>
 <p>Un contrat <em>entreprise ou administration</em> change la situation : une <a href="../ressources/glossaire.html#dpa">DPA</a> encadre le traitement, les données ne servent pas à l'entraînement, et l'hébergement peut être garanti en UE. Troisième option : traiter les données en local, sur une machine de la commune — elles ne quittent jamais le matériel (voir le <a href="module-6.html">module 6</a> et le glossaire <a href="../ressources/glossaire.html#rgpd">RGPD</a>).</p>
 
 <h2>3. Votre responsabilité : l'IA ne signe rien</h2>
@@ -227,13 +227,13 @@ mark.tic{background:rgba(221,91,0,.28);color:#5a2d00;border-radius:3px;padding:0
 <p>Quand votre commune achète un outil d'IA (ou quand vous évaluez une offre), quatre clauses comptent : hébergement des données en UE ; une <a href="../ressources/glossaire.html#dpa">DPA</a> signée ; l'interdiction de réutiliser vos données pour entraîner des modèles ; la traçabilité (journal des usages, version du modèle, capacité d'auditer). Ces critères se discutent aussi avec le service informatique et le DPO avant tout essai concluant.</p>
 
 <h2>5. Mini-arbre de décision</h2>
-<table>
+<div style="overflow-x:auto"><table>
 <tr><th>Type de tâche</th><th>Outil autorisé</th></tr>
 <tr><td>Rédiger ou résumer sans donnée personnelle (annonce, compte rendu interne, brouillon de courrier type)</td><td>Outil approuvé par le service ; à défaut, outil grand public sans rien de nominatif.</td></tr>
 <tr><td>Tâche contenant des données citoyennes nominatives</td><td>Uniquement outil couvert par une DPA avec votre commune, ou solution locale (module 6).</td></tr>
 <tr><td>Tâche à enjeu juridique ou financier (texte réglementaire, marché, délibération)</td><td>Brouillon par IA autorisé, validation obligatoire par le service compétent — la publication reste humaine.</td></tr>
 <tr><td>Tout ce qui décide à la place d'un humain (tri, scoring, notation)</td><td>Ne pas faire sans décision de la hiérarchie : risque AI Act élevé.</td></tr>
-</table>
+</table></div>
 
 <h2>Testez votre cas : quel niveau de risque ?</h2>
 <div class="prose"><p>Cliquez sur une situation : l'AI Act la classe quelque part sur l'échelle des risques, avec des obligations correspondantes. Repère pédagogique — pas un avis juridique.</p></div>
