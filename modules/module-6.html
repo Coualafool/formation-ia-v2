@@ -156,6 +156,18 @@ mark.tic{background:rgba(221,91,0,.28);color:#5a2d00;border-radius:3px;padding:0
 /* print */
 @media print{.topbar,.pager{display:none}body{background:#fff;color:#111}.card,.sim,details.acc{box-shadow:none}}
 
+/* === spec #10 choix en ligne ou local === */
+.s10-count{font-family:var(--mono);font-size:13px;color:var(--muted)}
+.s10-titre{font-weight:700;font-size:15.5px;margin-bottom:6px}
+.s10-texte{font-size:14.5px;margin:0 0 8px}
+.s10-chips{display:flex;gap:6px;flex-wrap:wrap;padding:0;margin:0;list-style:none}
+.s10-chips li{font-size:11.5px;font-weight:600;letter-spacing:.03em;color:var(--muted);background:var(--card);border:1px solid var(--border);border-radius:999px;padding:3px 10px}
+.s10-ok{border-color:var(--won)!important;color:#0f7a2a!important;background:rgba(26,174,57,.12)!important}
+.s10-bad{border-color:var(--lost)!important;color:#b3261e!important;background:rgba(212,76,71,.12)!important}
+.s10-reveal{border-style:dashed!important;border-color:var(--won)!important;color:#0f7a2a!important}
+.s10game button:disabled{cursor:default;opacity:.85}
+.s10game button:disabled:hover{border-color:var(--border);color:var(--fg)}
+
 </style>
 </head>
 <body>
@@ -246,6 +258,88 @@ mark.tic{background:rgba(221,91,0,.28);color:#5a2d00;border-radius:3px;padding:0
     <p class="sim-note" id="cMsg"></p>
     <p class="sim-note">Repères : abonnement « équipe » d'un grand chatbot ≈ 25–30 € par personne et par mois ; un petit PC correct + modèle ouvert = 0 € à la requête, mais qualité et confort moindres. Et une requête de moins est toujours la moins chère — la fiche à trous (module 5) paie ici.</p>
   </div>
+  <h2>Le jeu des outils : en ligne ou en local ?</h2>
+  <div class="prose"><p>Ici vous appliquez la grille des 5 critères à huit tâches de semaine réelle. Pour chacune, tranchez : un outil en ligne, ou un outil exécuté en local. Chaque feedback renvoie aux critères de la section 2 — il n'y a pas de mauvais outil, il y a des tâches mal appariées.</p></div>
+  <div class="sim s10game" id="s10-sim">
+    <div class="sim-row"><span class="s10-count" id="s10-count">Cas 1 / 8</span><span class="sim-val" id="s10-score">Score : 0 / 8</span></div>
+    <div class="sim-card2">
+      <div class="s10-titre" id="s10-titre">Chargement des cas…</div>
+      <p class="s10-texte" id="s10-texte"></p>
+      <ul class="s10-chips" id="s10-chips" aria-label="Contraintes du cas"></ul>
+    </div>
+    <div class="sim-btns" role="group" aria-label="Choisissez l'outillage recommandé pour cette tâche">
+      <button id="s10b-ligne" aria-pressed="false" aria-label="Choisir un outil en ligne pour cette tâche">En ligne</button>
+      <button id="s10b-local" aria-pressed="false" aria-label="Choisir un outil exécuté en local pour cette tâche">Local</button>
+    </div>
+    <div class="sim-pan info" id="s10-pan" aria-live="polite"><div class="p-t">Lisez le cas et ses contraintes, puis tranchez.</div>Bonne réponse en vert ; erreur en rouge, avec la bonne réponse surlignée en pointillé et la règle expliquée.</div>
+    <div class="sim-btns">
+      <button id="s10-next" disabled aria-label="Passer au cas suivant">Cas suivant</button>
+      <button id="s10-replay" aria-label="Rejouer avec un nouveau mélange de cas">Rejouer (nouveau mélange)</button>
+    </div>
+    <p class="sim-note">Rappel de la grille (section 2) : 1. qualité en français · 2. localisation des données · 3. le contrat (DPA, entraînement) · 4. le coût réel · 5. fonctionne hors connexion. Un cas « sensible » bascule toujours en local ; un cas « collaboration » ou « matériel modeste » bascule en ligne.</p>
+  </div>
+<script>
+(function(){
+var LABEL={ligne:"En ligne",local:"Local"};
+var CASES=[
+{t:"Synthétiser un rapport public sur l'accueil de la petite enfance",d:"Le rapport est publié sur le site de la région. Trois collègues doivent l'enrichir en simultané depuis chez elles ce soir, avant la commission de demain.",c:["Document public","Collaboration simultanée","Abonnement équipe déjà payé"],m:"ligne",w:"Critère 2 (localisation) : données publiques, aucun risque. Le besoin de collaboration en temps réel et l'abonnement équipe déjà en place (critère 4) font pencher du côté en ligne. Un modèle local ne sait pas partager une conversation entre trois postes."},
+{t:"Résumer des dossiers sociaux nominatifs pour une réunion de synthèse",d:"Noms, numéros de registre national, compositions de ménage, montants d'aide. Vous voudriez coller deux-trois passages dans un chatbot pour gagner du temps.",c:["Données sensibles","Personnes identifiables","RGPD"],m:"local",w:"Critères 2 et 3 : des données sociales nominatives ne doivent pas partir vers un serveur tiers sans contrat signé (DPA) — et même avec, la prudence l'emporte. Section 3 : un modèle ouvert exécuté en local avec Ollama est la seule option garantie « zéro donnée ne quitte la machine »."},
+{t:"Renommer et redimensionner 800 scans de permis dans un dossier local",d:"Tâche répétitive, purement technique, sur votre poste. La connexion du sous-sol archif passe et repasse.",c:["Tâche répétitive","Dossiers locaux","Connectivité capricieuse"],m:"local",w:"Critère 5 : hors connexion, rien ne fonctionne en ligne. Section 6 : l'IA rédige un script Python qui tourne sur votre machine — les fichiers ne quittent jamais le bureau, et le traitement des 800 scans ne coûte ni token ni abonnement."},
+{t:"Préparer l'affiche de la brocante communale à trois, autour d'une table",d:"Trouver le titre, le texte, la mise en page, en échangeant les propositions en direct. Le contenu ne contient aucune donnée personnelle.",c:["Contenu non sensible","Travail en équipe","Pas de matériel performant"],m:"ligne",w:"Critère 2 : contenu publicitaire anodin, la localisation ne pose pas de problème. Le confort collaboratif du cloud (partage, historique, suggestions) fait la décision — et le critère 4 joue aussi : pas besoin d'un PC puissant quand le calcul se fait côté serveur."},
+{t:"Rédiger des arguments pour le conseil de demain, dans le train",d:"Ligne sans réseau pendant quarante minutes. Le contenu est politique mais interne, pas couvert par le secret.",c:["Zone sans connexion","Contenu interne","Deadline courte"],m:"local",w:"Critère 5 décisif : le train est une zone blanche. Un modèle ouvert sur le laptop répond sans réseau, quand bien même le contenu n'est pas sensible. Leçon : la connectivité est un critère de choix d'outil à part entière, pas un détail."},
+{t:"Interroger une ordonnance de 200 pages avec citations exactes",d:"Document officiel publié au moniteur. Vous voulez des réponses qui pointent le passage source, pour une note au collège.",c:["Document public","Besoin de citations","Document long"],m:"ligne",w:"Critère 2 : document public, pas d'enjeu de confidentialité. Les outils en ligne à base de RAG (section 5) sont précisément conçus pour retrouver et citer des passages. Et le rituel s'applique : « cite » ne veut pas dire « exact » — vérifiez chaque citation à la source."},
+{t:"Rédiger une note confidentielle de RH concernant un agent",d:"Situation individuelle d'un membre du personnel, destinée à la direction seule. Fuites = préjudice réel pour l'agent comme pour la commune.",c:["Confidentiel","Donnée personnelle","Destinataire unique"],m:"local",w:"Critères 2 et 3 : une donnée personnelle relative à une personne identifiable, de surcroît sensible sur le plan professionnel, ne se colle pas dans un service en ligne sans cadre contractuel validé par la commune. En pratique : local (ou outil approuvé avec DPA signé), et relecture humaine avant tout usage."},
+{t:"Générer trois illustrations pour les réseaux sociaux du service",d:"Images décoratives pour l'agenda culturel. Le poste de la médiathèque est ancien, sans carte graphique digne de ce nom, et le budget communal ne suit pas pour du matériel neuf.",c:["Contenu non sensible","Matériel modeste","Sans budget"],m:"ligne",w:"Critère 4 (coût réel) : la génération d'images locale exige une machine puissante que la commune n'a pas. Le contenu n'étant pas sensible (critère 2), l'outil en ligne reste proportionné — avec les réflexes du module 8 : trois images, pas trente essais."}
+];
+var order=[],idx=0,score=0,answered=false,done=false;
+var countEl=document.getElementById("s10-count"),scoreEl=document.getElementById("s10-score");
+var titreEl=document.getElementById("s10-titre"),texteEl=document.getElementById("s10-texte"),chipsEl=document.getElementById("s10-chips");
+var pan=document.getElementById("s10-pan"),nextBtn=document.getElementById("s10-next"),replayBtn=document.getElementById("s10-replay");
+function btn(k){return document.getElementById("s10b-"+k)}
+function shuffle(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t;}return a;}
+function setScore(){scoreEl.textContent="Score : "+score+" / "+CASES.length;}
+function start(){order=shuffle(CASES.slice());idx=0;score=0;done=false;setScore();showCase();}
+function showCase(){
+ answered=false;
+ var c=order[idx];
+ titreEl.textContent=c.t;
+ texteEl.textContent=c.d;
+ chipsEl.innerHTML="";
+ c.c.forEach(function(s){var li=document.createElement("li");li.textContent=s;chipsEl.appendChild(li);});
+ countEl.textContent="Cas "+(idx+1)+" / "+CASES.length;
+ ["ligne","local"].forEach(function(k){var b=btn(k);b.disabled=false;b.className="";b.setAttribute("aria-pressed","false");});
+ pan.className="sim-pan info";
+ pan.innerHTML='<div class="p-t">Cas '+(idx+1)+" : lisez la tâche et ses contraintes, puis tranchez.</div>Bonne réponse en vert ; erreur en rouge, avec la bonne réponse surlignée en pointillé et la règle expliquée.";
+ nextBtn.disabled=false;nextBtn.textContent=(idx===CASES.length-1)?"Voir le score":"Cas suivant";
+}
+function answer(k){
+ if(answered||done)return;
+ answered=true;
+ var c=order[idx],good=(k===c.m);
+ if(good){score++;setScore();btn(k).className="s10-ok";}
+ else{btn(k).className="s10-bad";btn(c.m).className="s10-reveal";}
+ ["ligne","local"].forEach(function(kk){btn(kk).disabled=true;});
+ btn(k).setAttribute("aria-pressed","true");
+ pan.className=good?"sim-pan won":"sim-pan lost";
+ pan.innerHTML='<div class="p-t">'+(good?"Bon choix.":"Raté — la grille répond : « "+LABEL[c.m]+" ».")+"</div>"+c.w;
+}
+function next(){
+ if(done||!answered)return;
+ if(idx<CASES.length-1){idx++;showCase();}
+ else{
+  done=true;
+  pan.className=score>=7?"sim-pan won":(score>=5?"sim-pan pending":"sim-pan lost");
+  pan.innerHTML='<div class="p-t">Score final : '+score+" / "+CASES.length+".</div>"+(score>=7?"Excellent : vous appariez l'outil à la tâche, et non l'inverse. C'est exactement le réflexe à garder quand un nouvel outil « IA » arrivera sur le bureau l'an prochain.":score>=5?"Solide. Reprenez les cas ratés à la lumière de la grille des 5 critères : la réponse s'y trouvait déjà.":"Rejouez en gardant la grille sous les yeux (section 2). Une règle simple pour démarrer : données nominatives ou confidentielles = local ; collaboration ou matériel modeste = en ligne.");
+  ["ligne","local"].forEach(function(kk){btn(kk).disabled=true;});
+  nextBtn.disabled=true;
+ }
+}
+["ligne","local"].forEach(function(k){btn(k).addEventListener("click",function(){answer(k);});});
+nextBtn.addEventListener("click",next);
+replayBtn.addEventListener("click",start);
+start();
+})();
+</script>
   <h2>Quiz</h2>
 <script>
 (function(){
