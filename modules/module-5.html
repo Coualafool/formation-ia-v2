@@ -156,6 +156,23 @@ mark.tic{background:rgba(221,91,0,.28);color:#5a2d00;border-radius:3px;padding:0
 /* print */
 @media print{.topbar,.pager{display:none}body{background:#fff;color:#111}.card,.sim,details.acc{box-shadow:none}}
 
+/* === spec #3 compas à prompt === */
+.comp-head{display:flex;align-items:baseline;gap:8px;margin:12px 0 4px}
+.comp-score{font-family:var(--mono);font-size:20px;font-weight:700;color:var(--accent)}
+.comp-cap{color:var(--muted);font-size:12.5px}
+.comp-row{display:flex;align-items:center;gap:10px;margin:6px 0}
+.comp-name{width:110px;font-size:12px;font-weight:600;letter-spacing:.05em;color:var(--muted)}
+.comp-flag{width:18px;font-weight:700;color:var(--won)}
+.comp-flag.no{color:var(--muted2);font-weight:400}
+.comp-gauge{flex:1;min-width:120px}
+.comp-gauge .sim-bar{margin:0}
+.s3-count{font-family:var(--mono);font-size:13px;color:var(--muted)}
+.s3-ok{border-color:var(--won)!important;color:#0f7a2a!important;background:rgba(26,174,57,.12)!important}
+.s3-bad{border-color:var(--lost)!important;color:#b3261e!important;background:rgba(212,76,71,.12)!important}
+.s3-reveal{border-style:dashed!important;border-color:var(--won)!important;color:#0f7a2a!important}
+.s3game button:disabled{cursor:default;opacity:.85}
+.s3game button:disabled:hover{border-color:var(--border);color:var(--fg)}
+
 </style>
 </head>
 <body>
@@ -219,6 +236,8 @@ mark.tic{background:rgba(221,91,0,.28);color:#5a2d00;border-radius:3px;padding:0
   </table>
   <p>Exemple complet appliqué à une tâche communale :</p>
   <div class="ex-good"><b>Requête complète — évaluation d'impact social</b>Tu es analyste en politique sociale locale (rôle). Notre CPAS envisage de transférer la permanence sociale du centre vers un local excentré, desservi par un seul bus à l'heure (contexte). Évalue l'impact social prévisible de ce transfert sur les usagers précarisés (tâche). Base-toi uniquement sur des facteurs généraux de mobilité et d'accès aux services, sans inventer de chiffres locaux, et signale ce qu'il faudrait vérifier sur le terrain (contraintes). Restitue sous forme de tableau à trois colonnes — risque / usagers touchés / mesure d'atténuation — suivi de quatre lignes de synthèse (format).</div>
+
+  <p>Et pour assembler ces cinq ingrédients sur <em>une tâche qui est la vôtre</em>, champ par champ, utilisez le <a href="../ressources/constructeur-prompt.html">constructeur de prompt</a> : cinq étapes guidées, un aperçu en direct, et un prompt complet à copier ou à exporter en fichier.</p>
 
   <h2>3. Votre fiche à trous</h2>
   <div class="exo">
@@ -305,6 +324,96 @@ msg.className="sim-pan"+(n===5?" won":n===4?" info":n>=2?" pending":"");
 msg.innerHTML='<div class="p-t">'+m+"</div>";
 }
 ta.addEventListener("input",update);update();
+})();
+</script>
+
+  <h2>Le jeu du compas : quel ingrédient manque ?</h2>
+  <div class="prose"><p>Ici vous entraînez l'œil : dix requêtes issues de vraies situations communales, chacune amputée d'un seul ingrédient. À vous de trouver lequel, avant de cliquer sur « Manche suivante ». Le score final tombe sur dix.</p></div>
+  <div class="sim s3game" id="s3-sim">
+    <div class="sim-row"><span class="s3-count" id="s3-count">Manche 1 / 10</span><span class="sim-val" id="s3-score">Score : 0 / 10</span></div>
+    <pre class="prompt" id="s3-prompt">Chargement des manches…</pre>
+    <div class="sim-btns" id="s3-btns" role="group" aria-label="Cliquez sur l'ingrédient qui manque dans ce prompt">
+      <button id="s3b-role" aria-pressed="false" aria-label="Ingrédient manquant : Rôle">Rôle</button>
+      <button id="s3b-contexte" aria-pressed="false" aria-label="Ingrédient manquant : Contexte">Contexte</button>
+      <button id="s3b-tache" aria-pressed="false" aria-label="Ingrédient manquant : Tâche">Tâche</button>
+      <button id="s3b-contraintes" aria-pressed="false" aria-label="Ingrédient manquant : Contraintes">Contraintes</button>
+      <button id="s3b-format" aria-pressed="false" aria-label="Ingrédient manquant : Format">Format</button>
+    </div>
+    <div class="sim-pan info" id="s3-pan" aria-live="polite"><div class="p-t">Lisez le prompt ci-dessus : quatre ingrédients sont présents, un seul manque. Lequel ?</div>Un clic par manche : bonne réponse en vert, erreur en rouge avec la bonne réponse surlignée en pointillé.</div>
+    <div class="sim-btns">
+      <button id="s3-next" disabled aria-label="Passer à la manche suivante">Manche suivante</button>
+      <button id="s3-replay" aria-label="Rejouer avec un nouveau mélange de manches">Rejouer (nouveau mélange)</button>
+    </div>
+    <p class="sim-note">Astuce de pro : passez les quatre autres en revue avant de cliquer. « Qui parle ? Que sait l'outil ? Que doit-il faire ? Jusqu'où ? Sous quelle forme ? » — la question restée sans réponse désigne l'ingrédient manquant.</p>
+  </div>
+<script>
+(function(){
+var NAMES={role:"Rôle",contexte:"Contexte",tache:"Tâche",contraintes:"Contraintes",format:"Format"};
+var WHY={
+role:"aucune phrase ne dit à l'outil qui il est ni avec quel métier raisonner. Il répond « de nulle part », avec la moyenne de tous les styles possibles.",
+contexte:"l'outil ignore votre situation réelle — commune, dossier, public. Il comble les trous avec des généralités, parfois des chiffres inventés.",
+tache:"personne ne formule l'action attendue avec un verbe précis. L'outil choisit lui-même quoi faire, et son choix n'est pas le vôtre.",
+contraintes:"aucune limite posée — longueur, ton, ce qu'il ne faut pas inventer. L'outil se décharge de toute décision et prend la sienne : souvent dix lignes là où il en fallait trois.",
+format:"aucune forme attendue. Vous recevrez de la prose là où il vous fallait un tableau, et tout sera à restructurer à la main."};
+var BANK=[
+{m:"role",t:"Voici le nouveau règlement de collecte des déchets de la commune, collé ci-dessous. Résume pour les habitants les trois changements qui les concernent le plus, en langage simple, sans jargon administratif, sous forme de liste à puces.\n[règlement collé ici]"},
+{m:"role",t:"Depuis la fusion des services, le secrétariat reçoit chaque semaine des réclamations de citoyens qui n'ont pas reçu leurs courriers. À partir de mes notes collées ci-dessous, dégage les causes récurrentes et propose trois actions correctives maximum, restez factuel. Tableau à trois colonnes attendu.\n[notes collées ici]"},
+{m:"role",t:"Nous préparons le conseil communal de lundi. Voici l'ordre du jour et mes notes en vrac, collés ci-dessous. Transformez tout cela en un projet de compte rendu neutre et factuel, maximum une page. Format : trois sections — décisions actées, questions reportées, actions avec responsable.\n[ordre du jour et notes collés ici]"},
+{m:"contexte",t:"Tu es agent de communication communale. Réécris ce courrier de relance : ferme sur le fond, courtois dans la forme, douze lignes maximum. Format : objet, corps du texte, formule de politesse.\n[courrier collé ici]"},
+{m:"contexte",t:"Tu es chef de service. Rédigez un e-mail interne pour prévenir votre équipe du déplacement du guichet Population au premier étage dès lundi. Ton courtois, dix lignes maximum. Format : un objet et une liste à puces."},
+{m:"contexte",t:"Tu es analyste de données. Traitez le jeu de chiffres ci-dessous. Contraintes : aucun chiffre inventé, formulation prudente. Format : trois paragraphes de deux phrases maximum.\n[chiffres collés ici]"},
+{m:"tache",t:"Tu es archiviste communal. Nos vieux registres occupent trois caves humides et le service technique veut récupérer les locaux ; le budget est limité à 5 000 euros. Format attendu : trois options, chacune avec un coût estimé et un risque."},
+{m:"tache",t:"En tant qu'agent d'accueil, vous recevez chaque matin une dizaine de questions sur les horaires des écoles communales. Sans inventer la moindre information, uniquement à partir du document que je vous transmets, en langage accessible aux enfants. Support : une affiche simple, six lignes maximum.\n[document collé ici]"},
+{m:"contraintes",t:"Vous êtes responsable du protocole communal. La déchetterie change d'horaires au 1er janvier : elle ouvre le samedi matin et ferme le dimanche. Rédigez l'annonce pour la page d'accueil du site communal. Format : un titre et deux paragraphes."},
+{m:"contraintes",t:"Tu es conseiller juridique communal. Voici la demande de permis d'environnement déposée par une entreprise, collée ci-dessous. Dresse la liste des pièces manquantes au dossier. Format : un tableau à trois colonnes — pièce attendue, caractère obligatoire, service où la réclamer.\n[demande collée ici]"},
+{m:"format",t:"Tu es agent d'urbanisme. Voici l'extrait du règlement urbanistique communal, collé ci-dessous. Repère les articles qui pourraient faire obstacle à l'installation d'une antenne relais sur un terrain communal, cite chaque article concerné et signale toute ambiguïté, sans inventer de jurisprudence.\n[extrait collé ici]"},
+{m:"format",t:"Tu es formateur d'agents communaux. Expliquez à des collègues qui débutent la différence entre une « taxe » communale et une « redevance », en phrases simples, sans jargon juridique, avec un exemple communal pour chacune des deux notions."}
+];
+var order=[],idx=0,score=0,answered=false,done=false;
+var promptEl=document.getElementById("s3-prompt"),countEl=document.getElementById("s3-count"),scoreEl=document.getElementById("s3-score");
+var pan=document.getElementById("s3-pan"),nextBtn=document.getElementById("s3-next"),replayBtn=document.getElementById("s3-replay");
+var KEYS=["role","contexte","tache","contraintes","format"];
+function btn(k){return document.getElementById("s3b-"+k)}
+function shuffle(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t;}return a;}
+function setScore(){scoreEl.textContent="Score : "+score+" / 10";}
+function start(){order=shuffle(BANK.slice()).slice(0,10);idx=0;score=0;done=false;setScore();showRound();}
+function showRound(){
+ answered=false;
+ promptEl.textContent=order[idx].t;
+ countEl.textContent="Manche "+(idx+1)+" / 10";
+ KEYS.forEach(function(k){var b=btn(k);b.disabled=false;b.className="";b.setAttribute("aria-pressed","false");});
+ pan.className="sim-pan info";
+ pan.innerHTML='<div class="p-t">Manche '+(idx+1)+" : quatre ingrédients sont présents, un seul manque. Lequel ?</div>Un clic par manche : bonne réponse en vert, erreur en rouge avec la bonne réponse surlignée en pointillé.";
+ nextBtn.disabled=false;nextBtn.textContent=(idx===9)?"Voir le score":"Manche suivante";
+ countEl.textContent="Manche "+(idx+1)+" / 10";
+}
+function answer(k){
+ if(answered||done)return;
+ answered=true;
+ var c=order[idx],good=(k===c.m);
+ if(good){score++;setScore();btn(k).className="s3-ok";}
+ else{btn(k).className="s3-bad";btn(c.m).className="s3-reveal";}
+ KEYS.forEach(function(kk){btn(kk).disabled=true;});
+ btn(k).setAttribute("aria-pressed","true");
+ pan.className=good?"sim-pan won":"sim-pan lost";
+ pan.innerHTML='<div class="p-t">'+(good?"Juste.":"Raté — l'ingrédient manquant était « "+NAMES[c.m]+" ».")+"</div>Il manquait le "+NAMES[c.m].toLowerCase()+", c'est-à-dire "+WHY[c.m];
+}
+function next(){
+ if(done)return;
+ if(!answered)return;
+ if(idx<9){idx++;showRound();}
+ else{
+  done=true;
+  pan.className=score>=8?"sim-pan won":(score>=5?"sim-pan pending":"sim-pan lost");
+  pan.innerHTML='<div class="p-t">Score final : '+score+" / 10.</div>"+(score>=8?"Votre œil est sûr : vous repérez une requête bancale avant même de l'envoyer. Gardez ce réflexe pour vos propres prompts — le compas de détection, juste au-dessus, vous sert de contrôle final.":score>=5?"Bien. Les erreurs du jeu sont exactement celles qui coûtent cher un mardi pressé : relisez la section « Les 5 ingrédients » et rejouez une manche pour consolider.":"Rejouez après avoir relu le tableau des 5 ingrédients : chaque manche ratée vous montre une des quatre erreurs classiques du module sous un autre jour.");
+  KEYS.forEach(function(kk){btn(kk).disabled=true;});
+  nextBtn.disabled=true;
+ }
+}
+KEYS.forEach(function(k){btn(k).addEventListener("click",function(){answer(k);});});
+nextBtn.addEventListener("click",next);
+replayBtn.addEventListener("click",start);
+start();
 })();
 </script>
 
