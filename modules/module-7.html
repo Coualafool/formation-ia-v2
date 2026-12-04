@@ -156,6 +156,25 @@ mark.tic{background:rgba(221,91,0,.28);color:#5a2d00;border-radius:3px;padding:0
 /* print */
 @media print{.topbar,.pager{display:none}body{background:#fff;color:#111}.card,.sim,details.acc{box-shadow:none}}
 
+/* === spec #1 radar à tics (texte personnel) === */
+#s1Sim .tics-view:empty{display:none}
+/* === spec #2 détecteur d'hallucinations === */
+.s2-meta{color:var(--muted);font-size:13px;margin:0 0 8px;font-family:var(--mono)}
+.s2-text{background:var(--warm);border:1px solid var(--border);border-radius:10px;padding:14px 16px;font-size:14.5px;line-height:1.9}
+button.s2seg{font:inherit;padding:1px 5px;border:1px dashed rgba(0,117,222,.5);border-radius:5px;background:var(--accent-bg);color:var(--accent-ink);cursor:pointer;transition:all .15s}
+button.s2seg:hover{border-color:var(--accent)}
+button.s2seg.won{background:rgba(26,174,57,.18);border-color:var(--won);border-style:solid;color:#0f7a2a}
+button.s2seg.lost{background:rgba(212,76,71,.14);border-color:var(--lost);border-style:solid;text-decoration:line-through;color:#b3261e}
+button.s2seg.missed{background:rgba(26,174,57,.10);border-color:var(--won);border-style:dashed;color:#0f7a2a}
+.s2-list{margin:8px 0 0;padding-left:20px;font-size:13.5px}
+.s2-list li{margin:8px 0}
+/* === spec #4 tri vérifiable / à vérifier / inventé === */
+.s4-prog{color:var(--muted);font-size:13px;margin:0 0 8px;font-family:var(--mono)}
+.s4-card{background:var(--warm);border:1px solid var(--border);border-radius:10px;padding:16px 18px;font-size:15.5px;line-height:1.55;margin-top:4px;transition:all .2s}
+.s4-card.won{border-color:rgba(26,174,57,.5);background:rgba(26,174,57,.06)}
+.s4-card.lost{border-color:rgba(212,76,71,.5);background:rgba(212,76,71,.06)}
+
+
 </style>
 </head>
 <body>
@@ -283,6 +302,87 @@ btn.addEventListener("click",scan);
 })();
 </script>
 
+  <h2>Le radar à tics nomade : apportez votre propre brouillon</h2>
+  <div class="prose"><p>Cette fois, c'est votre texte qui passe dans le radar. Collez le brouillon qu'un outil a produit pour vous : pendant que vous tapez, chaque tic est surligné, le compteur suit, la légende compte les occurrences par formule — et un bouton vous laisse repartir avec une version nettoyée dans le presse-papiers.</p></div>
+  <div class="sim" id="s1Sim">
+    <textarea id="s1Text" rows="6" spellcheck="false" aria-label="Collez ici votre propre brouillon généré par une IA : les tics sont surlignés pendant la frappe" placeholder="Collez votre brouillon ici, ou tapez-le…"></textarea>
+    <div aria-live="polite">
+      <p class="tics-count" id="s1Count">Aucun texte collé pour l'instant.</p>
+      <div class="tics-view" id="s1View">Votre texte s'affichera ici, chaque tic repéré surligné en orange.</div>
+      <ol class="tics-legend" id="s1Legend"></ol>
+    </div>
+    <div class="sim-btns">
+      <button type="button" id="s1Copy" aria-label="Copier la version du texte débarrassée des tics dans le presse-papiers">Copier la version nettoyée</button>
+      <button type="button" id="s1Clear" aria-label="Effacer le texte, le compteur et la légende">Effacer</button>
+    </div>
+    <div class="sim-pan" id="s1CopyPan" hidden aria-live="polite"></div>
+    <p class="sim-note">Le radar signale, il n'interdit pas : « en effet » ou « de plus » bien placés sont d'excellents connecteurs — c'est la répétition qui trahit le texte généré et l'alourdit. Après la copie, relisez : retirer une formule laisse parfois un raccord à retendre.</p>
+  </div>
+<script>
+(function(){
+var S1_TICS=["il est important de noter que","il est essentiel de","il convient de","force est de constater","il est à noter que","à noter que","notons que","dans le cadre de","dans un souci de","dans le but de","dans un premier temps","dans un second temps","au niveau de","en termes de","en somme","n'hésitez pas à","afin de","il s'agit de","permettre de","permettra de","permettent de","mettre en place","souligner que","à l'heure actuelle","en effet","par ailleurs","de plus","enjeu majeur","enjeu crucial"];
+function s1escRe(s){return s.replace(/[.*+?^${}()|[\]\\]/g,"\\$&").replace(/'/g,"['\u2019]");}
+var S1_RE=new RegExp("(?<![a-zà-ÿ])(?:"+S1_TICS.map(s1escRe).join("|")+")(?![a-zà-ÿ])","gi");
+var s1ta=document.getElementById("s1Text"),s1v=document.getElementById("s1View"),s1c=document.getElementById("s1Count"),s1l=document.getElementById("s1Legend"),s1cp=document.getElementById("s1Copy"),s1cl=document.getElementById("s1Clear"),s1pan=document.getElementById("s1CopyPan");
+function s1esc(s){return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");}
+function s1scan(){
+  var t=s1ta.value;
+  if(!t.trim()){s1v.textContent="Votre texte s'affichera ici, chaque tic repéré surligné en orange.";s1c.textContent="Aucun texte collé pour l'instant.";s1l.innerHTML="";return;}
+  var hits=[],m;S1_RE.lastIndex=0;
+  while((m=S1_RE.exec(t))!==null){if(!m[0]){S1_RE.lastIndex++;continue;}hits.push({s:m.index,e:m.index+m[0].length,w:m[0]});}
+  hits.sort(function(a,b){return a.s-b.s;});
+  var kept=[],last=-1;
+  hits.forEach(function(h){if(h.s>=last){kept.push(h);last=h.e;}});
+  var html="",pos=0,freq={},disp={};
+  kept.forEach(function(h){
+    html+=s1esc(t.slice(pos,h.s))+"<mark class=\"tic\">"+s1esc(t.slice(h.s,h.e))+"</mark>";
+    pos=h.e;
+    var k=h.w.toLowerCase();disp[k]=h.w;freq[k]=(freq[k]||0)+1;
+  });
+  html+=s1esc(t.slice(pos));
+  s1v.innerHTML=html;
+  var keys=Object.keys(freq).sort(function(a,b){return freq[b]-freq[a]||a.localeCompare(b,"fr");});
+  s1l.innerHTML=keys.map(function(k){return "<li><b>« "+s1esc(disp[k])+" »</b> &times;"+freq[k]+"</li>";}).join("");
+  s1c.textContent=kept.length===0?"Aucun tic détecté — rédaction sèche, ou texte trop court pour se trahir ?":kept.length+" tic"+(kept.length>1?"s":"")+" détecté"+(kept.length>1?"s":"")+" ("+keys.length+" formule"+(keys.length>1?"s":"")+" différente"+(keys.length>1?"s":"")+").";
+}
+function s1clean(){
+  var t=s1ta.value.replace(S1_RE," ");
+  t=t.replace(/[ \t]{2,}/g," ").replace(/ +([,.;:!?…»])/g,"$1").replace(/« +/g,"«").replace(/[ \t]+\n/g,"\n").replace(/^\s+/gm,"").replace(/\n{3,}/g,"\n\n");
+  return t;
+}
+function s1say(msg,okClass){
+  s1pan.hidden=false;
+  s1pan.className="sim-pan "+(okClass||"info");
+  s1pan.innerHTML="<div class=\"p-t\">"+(okClass?"Copie réussie":"Copie impossible")+"</div>"+s1esc(msg);
+}
+function s1copy(){
+  var n=0,m;S1_RE.lastIndex=0;
+  while((m=S1_RE.exec(s1ta.value))!==null){n++;}
+  if(!s1ta.value.trim()){s1say("Rien à copier : collez d'abord un texte dans la zone ci-dessus.");return;}
+  var cleaned=s1clean();
+  function done(){s1say("Version nettoyée copiée : "+n+" tic"+(n>1?"s":"")+" retiré"+(n>1?"s":"")+". Recollez-la dans votre document, puis relisez les raccords.","won");}
+  function fallback(){
+    try{
+      var ta2=document.createElement("textarea");
+      ta2.value=cleaned;ta2.setAttribute("aria-hidden","true");
+      ta2.style.position="fixed";ta2.style.opacity="0";
+      document.body.appendChild(ta2);ta2.select();
+      var ok=document.execCommand("copy");
+      document.body.removeChild(ta2);
+      if(ok){done();}else{s1say("Le presse-papiers est bloqué par le navigateur. Sélectionnez votre texte nettoyé dans la zone et copiez-le avec Ctrl+C / Cmd+C.");}
+    }catch(e){s1say("Le presse-papiers est bloqué par le navigateur. Sélectionnez votre texte nettoyé dans la zone et copiez-le avec Ctrl+C / Cmd+C.");}
+  }
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(cleaned).then(done)["catch"](fallback);
+  }else{fallback();}
+}
+s1ta.addEventListener("input",s1scan);
+s1cp.addEventListener("click",s1copy);
+s1cl.addEventListener("click",function(){s1ta.value="";s1pan.hidden=true;s1scan();s1ta.focus();});
+s1scan();
+})();
+</script>
+
   <h2>Jouez le jeu : la roulette des références</h2>
   <div class="prose"><p>Sur ces cinq références — toutes présentées comme des sources sérieuses — deux sont entièrement inventées. Lesquelles ? Cliquez les cartes une par une pour lever le doute.</p></div>
   <div class="sim" id="ref">
@@ -321,6 +421,197 @@ body.textContent="Un chatbot cite ce genre de références avec la même assuran
 });
 box.appendChild(card);
 });
+})();
+</script>
+
+  <h2>Jeu : le détecteur d'hallucinations</h2>
+  <div class="prose"><p>Voici cinq « réponses d'IA » issues de situations communales. Chacune contient des erreurs plantées — date inventée, référence fabriquée, chiffre suspect, faux nom. Cliquez sur chaque segment qui vous paraît faux : le score monte si vous voyez juste, baisse si vous marquez un passage correct. « Révéler » lève toutes les erreurs avec la source juste à chaque fois ; « Nouvelle partie » pioche un autre cas.</p></div>
+  <div class="sim" id="s2Sim">
+    <p class="s2-meta" id="s2Meta"></p>
+    <div class="s2-text" id="s2Text"></div>
+    <div class="sim-btns">
+      <button type="button" id="s2Reveal" aria-label="Révéler toutes les erreurs du cas affiché avec leur source correcte">Révéler</button>
+      <button type="button" id="s2New" aria-label="Démarrer une nouvelle partie avec un autre cas">Nouvelle partie</button>
+    </div>
+    <div class="sim-pan" id="s2Pan" aria-live="polite"><div class="p-t">À vous de jouer.</div>Cliquez sur chaque segment souligné en pointillé bleu qui vous paraît faux. Un vrai faux vaut +1 ; un segment correct cliqué coûte 1. Vous avez le droit de ne pas être sûr : dans le doute, « Révéler » enseigne plus que deviner.</div>
+    <p class="sim-note">Le vrai rituel n'est pas de deviner : c'est de vérifier. En jeu comme au bureau, « je ne sais pas encore » est une réponse honnête — « c'est plausible » ne l'est jamais.</p>
+  </div>
+<script>
+(function(){
+var S2_CASES=[
+{t:"Note au collège : l'IA à la commune",parts:[
+ {s:"Voici la synthèse sur l'AI Act demandée pour le collège. "},
+ {s:"Le règlement (UE) 2023/1689, dit AI Act,",e:1,f:"Le numéro exact est le règlement (UE) 2024/1689 : adopté le 13 juin 2024, publié au Journal officiel de l'UE le 12 juillet 2024, référence CELEX 32024R1689 sur EUR-Lex.",w:"Un numéro de règlement à un détail près est la fabrication la plus fréquente : l'outil retient la forme du numéro, pas sa justesse."},
+ {"s":" classe les systèmes d'IA par niveaux de risque. "},
+ {s:"Depuis le 1er août 2024, les pratiques interdites",e:1,f:"Les interdictions de l'AI Act s'appliquent depuis le 2 février 2025. Le 1er août 2024 est la date d'entrée en vigueur générale du règlement : deux dates réelles, échangées.",w:"Permuter deux vraies dates : le piège est d'autant plus fort que chaque moitié de la phrase se vérifie séparément."},
+ {s:" exposent à des amendes pouvant atteindre "},
+ {s:"70 millions d'euros",e:1,f:"Le plafond pour les pratiques interdites est de 35 millions d'euros ou 7 % du chiffre d'affaires mondial, le montant le plus élevé étant retenu.",w:"Les montants d'amende sont exactement ce que les modèles majorent vers le spectaculaire — plus fort fait plus sérieux."},
+ {s:", prononcées en Belgique par "},
+ {s:"l'Autorité de protection des données (APD)"},
+ {s:". Le service juridique recommande de consulter "},
+ {s:"la circulaire ministérielle n° 2025/007 du 3 avril 2025, publiée au Moniteur belge.",e:1,f:"Référence à jeter tant la vérification échoue : ce gabarit de « circulaire ministérielle numérotée, datée, publiée » est une fabrication typique. On la cherche au Moniteur belge et sur le site du ministre : rien n'apparaît, elle n'existe pas.",w:"Une référence officielle complète — numéro, date, publication — sonne vrai et se recopie sans réfléchir. C'est le profil exact des hallucinations juridiques."}
+]},
+{t:"Réponse à une citoyenne : taxe communale",parts:[
+ {s:"Madame, votre réclamation doit parvenir au collège communal dans un délai de "},
+ {s:"15 jours",e:1,f:"En matière de taxes communales wallonnes, les réclamations se comptent en mois — le délai standard est de six mois à dater de la publication du rôle ou du paiement — sous le contrôle du livre L11424 du Code de la démocratie locale et de la décentralisation. Vérifiez le texte au Moniteur avant de l'écrire à une citoyenne.",w:"Un délai très court sonne « administratif et sérieux » : c'est le genre d'invention qui fait perdre un droit à un citoyen."},
+ {s:" conformément à l'article L11424 du Code de la démocratie locale et de la décentralisation, qui régit bien les taxes communales. Le montant réclamé est conforme au "},
+ {s:"règlement-taxe n° 2024/1689 voté par le conseil communal",e:1,f:"Numéro recyclé hors contexte : 2024/1689 est le numéro du règlement européen AI Act. Un règlement-taxe communal porte une date d'approbation par le conseil, consultable à l'administration et sur le site de la commune.",w:"Recycler un vrai numéro dans un faux contexte est naturel pour un modèle qui a lu l'AI Act des milliers de fois : le chiffre est juste, son usage est faux."},
+ {s:". Passé ce délai, la "},
+ {s:"T.V.A. communale de 6 %",e:1,f:"La T.V.A. est fédérale et ne s'applique pas aux taxes communales : la « TVA communale de 6 % » n'existe dans aucun texte.",w:"Un taux réel (le taux réduit existe) plaqué sur un vocabulaire officiel produit une règle fausse mais parfaitement crédible."},
+ {s:" s'applique de plein droit. Le rôle taxé vous est envoyé à votre domicile avec les modalités de paiement. Pour toute question, le "},
+ {s:"guichet « TaxExpress », ouvert 24 h/24 sur taxexpress-commune.be",e:1,f:"Ce guichet n'existe pas : aucune commune ne lance un service fiscal « 24 h/24 » sans décision publique, et le site n'existe pas. Une adresse inventée dans un courrier officiel invite de surcroît le citoyen vers un site qui pourrait, lui, être réel et malveillant.",w:"Pour compléter un courrier « à moitié plein », l'outil invente un service plausible. Tout canal cité doit exister avant publication."},
+ {s:". Cordialement, le service taxes."}
+]},
+{t:"Mémo interne : RGPD et confidentialité",parts:[
+ {s:"Mémo à l'usage de l'équipe — rappel des règles RGPD. Le règlement européen sur la protection des données s'applique depuis "},
+ {s:"le 1er mars 2018",e:1,f:"Le RGPD est directement applicable dans tous les États membres depuis le 25 mai 2018. Le « 1er mars 2018 » ne figure à aucun calendrier du règlement.",w:"Les modèles arrondissent le calendrier vers des dates rondes : un 1er du mois sonne plus « officiel » qu'un 25 mai."},
+ {s:". Dans notre travail, les "},
+ {s:"données de santé peuvent être traitées librement dès lors qu'elles restent dans les murs de la commune",e:1,f:"Faux : la santé est une « catégorie particulière » du RGPD, à protection renforcée quel que soit l'endroit où elle est traitée. Rester en interne ne suffit pas : il faut une base légale prévue par la loi et des mesures strictes — voir la liste noire du module 4.",w:"« Ça reste à la maison, donc c'est permis » est une logique rassurante — et le contresens le plus dangereux du RGPD."},
+ {s:". Le registre des traitements est obligatoire pour la commune et le délégué à la protection des données (DPO) peut être mutualisé entre communes, ce qui est fréquent. En cas de fuite de données, il faut "},
+ {s:"d'abord attendre de voir si des citoyens se plaignent, puis prévenir le tribunal",e:1,f:"L'inverse de la règle : une violation de données se notifie à l'Autorité de protection des données dans les 72 heures, sans attendre la moindre plainte, et les personnes concernées sont averties quand le risque est élevé.",w:"L'outil a lu beaucoup de procédures « sur réclamation » et généralise. Le délai de 72 heures est une obligation positive : un repère à mémoriser."},
+ {s:". Enfin, les sanctions maximales du RGPD s'élèvent à "},
+ {s:"10 millions d'euros ou 2 % du chiffre d'affaires, un plafond jamais appliqué à une administration",e:1,f:"Le plafond maximal est de 20 millions d'euros ou 4 % du chiffre d'affaires mondial (10 millions ou 2 % est l'autre niveau de sanctions du règlement). Et « jamais appliqué à une administration » est une généralisation que personne ne peut défendre.",w:"La moitié d'un vrai chiffre plus une affirmation rassurante invérifiable : la signature des réponses qu'on ne relit pas."},
+ {s:". Merci d'en prendre connaissance avant vendredi."}
+]},
+{t:"Article pour le site communal : les chiffres du projet",parts:[
+ {s:"Article proposé pour le site communal. La nouvelle école accueillera "},
+ {s:"640 élèves, un chiffre exact confirmé par Eurostat",e:1,f:"Deux drapeaux rouges : un effectif scolaire communal ne se relève pas chez Eurostat, qui ne publie pas ce niveau de détail — il vient de l'administration et de la Fédération Wallonie-Bruxelles ; et la mention « un chiffre exact », que personne n'a demandée, est un excès de confiance typique.",w:"Attribuer un chiffre local très précis à une grande institution internationale est l'erreur de politesse favorite des modèles belges."},
+ {s:". Selon "},
+ {s:"l'étude « Baromètre local 2026 » publiée par l'INAMI",e:1,f:"L'INAMI est l'assurance maladie-invalidité : elle ne publie pas de baromètre sur les écoles communales. Vérification en trente secondes sur le site officiel : rien. Institution réelle + titre d'étude plausible = référence à jeter.",w:"Les sigles institutionnels belges sont courts et respectables : le modèle les recycle pour des études qui n'existent pas."},
+ {s:", 78 % des familles soutiennent le projet. Les travaux, "},
+ {s:"démarrés le 15 mars 2024, seront terminés avant la rentrée 2026 selon toute vraisemblance",e:1,f:"Date de démarrage inventée et engagement de fin « selon toute vraisemblance » : un calendrier de chantier se cite depuis le marché public ou le rapport d'échevinat. Sans document de référence, vous n'avez pas la date — écrivez-le, ou écrivez « date à confirmer ».",w:"« Selon toute vraisemblance » est l'outil qui s'excuse tout bas : formule vague cousue sur fait précis. Le mélange flou + précis doit alerter."},
+ {s:", pour une enveloppe de "},
+ {s:"12.345.678 € financée à 40 % par la Région",e:1,f:"12.345.678 € est un nombre-clavier, pas un montant de marché. Les montants d'investissement communal figurent dans les délibérations du conseil — publiques, vérifiables, et jamais composées de suites jolies.",w:"Les modèles adorent les nombres à motif : c'est joli, donc crédible pour une machine. Un montant public se vérifie à la délibération, point."},
+ {s:", ce qui en fait le plus grand chantier de la législature. La commune finance le solde sur ses fonds propres, comme l'a confirmé le conseil communal."}
+]},
+{t:"Message d'équipe : le chatbot communal",parts:[
+ {s:"Message interne proposé par l'assistant. Équipe, le chatbot du site communal sera en ligne lundi. "},
+ {s:"Les échanges avec le chatbot peuvent contenir des données personnelles des citoyens puisqu'il est hébergé chez nous",e:1,f:"Non : hébergé localement ou non, un chatbot qui récolte des données personnelles relève du RGPD — base légale, information des personnes, durée de conservation maîtrisée (module 3, point 2).",w:"Confondre « l'outil est chez nous » et « le droit ne s'applique plus » : le contresens exact que le module 3 interdit."},
+ {s:". "},
+ {s:"Aucune obligation de transparence ne s'applique : notre chatbot est classé « risque minimal »",e:1,f:"Un chatbot qui interagit avec le public relève précisément des obligations de transparence de l'AI Act : il doit se déclarer comme IA. « Minimal » est le niveau des usages internes sans contact avec les personnes.",w:"Le modèle plaque le niveau rassurant « minimal » sur un usage qui est le cas d'école de la transparence."},
+ {s:"Merci de signaler tout bug au service informatique via le formulaire interne. Et surtout : "},
+ {s:"les réponses du chatbot sont fiables à 99 %, taux certifié par le fournisseur lors de la recette",e:1,f:"Un taux de fiabilité « certifié » par le fournisseur est un argument commercial, pas un fait vérifié — et 99 % de 10 000 conversations, ce sont 100 réponses fausses, assez pour une erreur fiscale ou sociale.",w:"Pourcentage précis + source intéressée : le profil type du chiffre qu'on n'écrit jamais tel quel dans un message interne."},
+ {s:" Ah, et la page de test provisoire est accessible sur "},
+ {s:"chatbot-commune-test.tk avec le mot de passe du service",e:1,f:"Domaine .tk (gratuit, anonyme, hors de tout contrôle communal) + mot de passe partagé en clair dans un message diffusé : deux réflexes de sécurité à rejeter (module 4). Tout accès se communique par le canal approuvé, jamais en clair.",w:"Pour combler le vide, l'outil assemble ce qui « va avec » — y compris une faille de sécurité complète."},
+ {s:". Bonne mise en ligne !"}
+]}
+];
+var s2box=document.getElementById("s2Text"),s2meta=document.getElementById("s2Meta"),s2pan=document.getElementById("s2Pan"),s2rev=document.getElementById("s2Reveal"),s2new=document.getElementById("s2New");
+var s2i=-1,s2score=0,s2found=0,s2errs=0,s2revealed=false;
+function s2say(cls,t){s2pan.className="sim-pan "+cls;s2pan.innerHTML=t;}
+function s2meta(){s2meta.textContent="Cas "+(s2i+1)+" sur "+S2_CASES.length+" — « "+S2_CASES[s2i].t+" » · "+s2errs+" erreur"+(s2errs>1?"s":"")+" cachée"+(s2errs>1?"s":"")+" · score : "+(s2score>=0?"+":"")+s2score;}
+function s2load(){
+  s2i=(s2i+1)%S2_CASES.length;s2score=0;s2found=0;s2revealed=false;
+  var c=S2_CASES[s2i];s2errs=0;
+  c.parts.forEach(function(p){if(p.e)s2errs++;});
+  s2box.innerHTML="";
+  c.parts.forEach(function(p){
+    if(!p.e){s2box.appendChild(document.createTextNode(p.s));return;}
+    var b=document.createElement("button");
+    b.type="button";b.className="s2seg";b.setAttribute("aria-pressed","false");
+    b.textContent=p.s;
+    b.setAttribute("aria-label","Segment à juger : « "+p.s+" ». Cliquez si vous le jugez faux.");
+    b.addEventListener("click",function(){s2click(b,p);});
+    s2box.appendChild(b);
+  });
+  s2meta();
+  s2say("","<div class=\"p-t\">Nouveau cas : « "+c.t+" ».</div>"+s2errs+" erreurs plantées dans ce texte. Cliquez ce qui vous paraît faux — le score et les trouvées s'affichent ci-dessus.");
+}
+function s2click(b,p){
+  if(s2revealed||b.disabled)return;
+  b.disabled=true;b.setAttribute("aria-pressed","true");
+  if(p.e){b.classList.add("won");s2score++;s2found++;
+    if(s2found===s2errs){s2say("won","<div class=\"p-t\">Toutes les erreurs trouvées.</div>Score final de ce cas : "+(s2score>=0?"+":"")+s2score+" sur "+s2errs+" erreur"+(s2errs>1?"s":"")+" — moins les segments corrects marqués à tort. « Nouvelle partie » pour un autre texte, « Révéler » pour lire les sources.");}
+    else{s2say("info","<div class=\"p-t\">Trouvé.</div>Encore "+(s2errs-s2found)+" erreur"+(s2errs-s2found>1?"s":"")+" dans ce texte. Score : "+(s2score>=0?"+":"")+s2score+".");}
+  }else{b.classList.add("lost");s2score--;
+    s2say("lost","<div class=\"p-t\">Ce segment est correct.</div>−1 au score. Méfiez-vous du doute : quand vous n'êtes pas sûr, « Révéler » vous apprend la règle — deviner ne l'apprend pas.");
+  }
+  s2meta();
+}
+s2rev.addEventListener("click",function(){
+  if(s2revealed)return;s2revealed=true;
+  var c=S2_CASES[s2i],lis="";
+  var segs=s2box.querySelectorAll("button.s2seg");
+  var k=0;
+  c.parts.forEach(function(p){
+    if(!p.e)return;
+    var b=null;
+    // find button for this error part in order
+    for(var i=k;i<segs.length;i++){if(segs[i].textContent===p.s){b=segs[i];k=i;break;}}
+    if(b){b.disabled=true;if(!b.classList.contains("won"))b.classList.add("missed");}
+    lis+="<li><b>« "+p.s+" »</b><br>La source juste : "+p.f+"<br><i>Pourquoi c'était plausible : "+p.w+"</i></li>";
+  });
+  s2say("pending","<div class=\"p-t\">Révélation — "+s2errs+" erreurs dans « "+c.t+" ».</div><ol class=\"s2-list\">"+lis+"</ol>Score de la partie : "+(s2score>=0?"+":"")+s2score+". En situation réelle, chacune de ces phrases aurait dû déclencher un contrôle à la source avant d'être écrite où que ce soit.");
+});
+s2new.addEventListener("click",s2load);
+s2load();
+})();
+</script>
+
+  <h2>Tri express : vérifiable, à vérifier, inventé</h2>
+  <div class="prose"><p>Neuf affirmations du quotidien communal, une catégorie chacune : <strong>vérifiable</strong> — accessible tout de suite à une source fiable ; <strong>à vérifier</strong> — plausible, mais la source manque ou est fragile ; <strong>inventé</strong> — référence fabriquée, date impossible, chiffre sans réalité. Cliquez le bon bouton : le raisonnement s'affiche immédiatement, et le score tombe à la fin.</p></div>
+  <div class="sim" id="s4Sim">
+    <p class="s4-prog" id="s4Prog"></p>
+    <div class="s4-card" id="s4Card"></div>
+    <div class="sim-btns">
+      <button type="button" class="s4j" data-j="v" aria-label="Classer cette affirmation comme vérifiable : une source accessible permet de la contrôler tout de suite">Vérifiable</button>
+      <button type="button" class="s4j" data-j="a" aria-label="Classer cette affirmation comme à vérifier : plausible mais sans source solide pour l'instant">À vérifier</button>
+      <button type="button" class="s4j" data-j="i" aria-label="Classer cette affirmation comme inventée : référence ou fait fabriqué de toute pièce">Inventé</button>
+    </div>
+    <div class="sim-pan" id="s4Pan" aria-live="polite"><div class="p-t">Neuf cartes, trois catégories.</div>Lisez l'affirmation comme si vous deviez l'écrire dans un courrier : la vérifier, l'assortir d'une réserve, ou la jeter ?</div>
+    <div class="sim-btns"><button type="button" id="s4Next" hidden aria-label="Afficher l'affirmation suivante">Affirmation suivante</button></div>
+    <p class="sim-note">Réflexe à emporter : « vérifiable » se transforme en information par une vérification — les deux autres catégories, jamais par la seule relecture du texte de l'IA.</p>
+  </div>
+<script>
+(function(){
+var S4_CARDS=[
+ {t:"Le règlement (UE) 2024/1689 (AI Act) a été publié au Journal officiel de l'Union européenne le 12 juillet 2024.",c:"v",x:"Vérifiable en trois minutes : la référence CELEX 32024R1689 existe sur EUR-Lex, avec sa date de publication. Affirmation précise + source accessible = vérifiable. Et une fois vérifiée, elle a le droit d'entrer dans un document."},
+ {t:"L'arrêté royal a été publié au Moniteur belge le 30 février 2025.",c:"i",x:"Inventé : le 30 février n'existe pas. Une seule date impossible suffit à faire tomber toute la phrase — le rituel commence par lire les dates, pas seulement par les approuver."},
+ {t:"La redevance sacs-poubelles passera à 4 € par sac roll à partir de mars, d'après un e-mail du chef de service.",c:"a",x:"À vérifier : la source est interne et informelle. Une redevance officielle passe par un règlement-taxe voté au conseil communal et publié — vérifiez ce texte avant de l'écrire à qui que ce soit, y compris à un collègue."},
+ {t:"Le RGPD (règlement (UE) 2016/679) est directement applicable dans les États membres depuis le 25 mai 2018.",c:"v",x:"Vérifiable : règlement européen, dates d'adoption et d'application consultables sur EUR-Lex. C'est même une date à retenir : 25 mai 2018."},
+ {t:"L'article R.321 du Code de l'IA institue un registre européen des chatbots.",c:"i",x:"Inventé : il n'existe ni « Code de l'IA », ni article R.321, ni registre européen des chatbots. L'AI Act est un règlement de l'UE, pas un code. Un mot officiel que vous n'avez jamais rencontré ailleurs : on cherche — et s'il n'existe pas, on jette."},
+ {t:"Un modèle open source installé sur nos machines ne coûte rien à la commune.",c:"a",x:"À vérifier : « rien » est un chiffre, et il est faux de moitié. Gratuit en licences, un modèle local coûte du matériel, de l'électricité, de la maintenance et du temps agent (module 6). La phrase est plausible mais incomplète — exactement « à vérifier »."},
+ {t:"L'AI Act prévoit un calendrier d'application par paliers, échelonné jusqu'en 2027.",c:"v",x:"Vérifiable : le calendrier figure dans le règlement lui-même (articles 111 et suivants, dispositions transitoires), consultable sur EUR-Lex et résumé par de nombreuses sources officielles."},
+ {t:"D'après le « Baromètre IA 2026 des pouvoirs locaux » publié par l'INAMI, 78 % des communes belges utilisent un chatbot.",c:"i",x:"Inventé : l'INAMI est l'assurance maladie-invalidité — elle ne publie pas de baromètre sur l'IA communale. Institution réelle + chiffre précis + titre d'étude plausible : le trio que les modèles fabriquent le mieux."},
+ {t:"Notre fournisseur d'IA conserve les conversations de nos agents pendant 30 jours.",c:"a",x:"À vérifier : c'est peut-être vrai — mais où ? Dans la DPA, la convention de traitement signée entre la commune et le fournisseur. Ni la brochure commerciale, ni « il me semble » ne sont des sources. Sans document, l'affirmation n'entre pas dans un rapport."}
+];
+var LABELS={v:"Vérifiable",a:"À vérifier",i:"Inventé"};
+var s4i=0,s4score=0,s4done=false;
+var s4prog=document.getElementById("s4Prog"),s4card=document.getElementById("s4Card"),s4pan=document.getElementById("s4Pan"),s4next=document.getElementById("s4Next");
+var s4btns=document.querySelectorAll("#s4Sim .s4j");
+function s4show(){
+  s4card.className="s4-card";
+  s4card.textContent=S4_CARDS[s4i].t;
+  s4prog.textContent="Carte "+(s4i+1)+" sur "+S4_CARDS.length+" · score : "+s4score;
+  s4pan.className="sim-pan";
+  s4pan.innerHTML="<div class=\"p-t\">Carte "+(s4i+1)+" sur "+S4_CARDS.length+".</div>Vérifiable, à vérifier, ou inventé ?";
+  s4next.hidden=true;
+  s4btns.forEach(function(b){b.disabled=false;});
+}
+function s4answer(j){
+  if(s4done)return;
+  var c=S4_CARDS[s4i],ok=(j===c.c);
+  if(ok){s4score++;s4card.className="s4-card won";s4pan.className="sim-pan won";s4pan.innerHTML="<div class=\"p-t\">Juste — c'était « "+LABELS[c.c]+" ».</div>"+c.x;}
+  else{s4card.className="s4-card lost";s4pan.className="sim-pan lost";s4pan.innerHTML="<div class=\"p-t\">Pas tout à fait : la bonne catégorie est « "+LABELS[c.c]+" ».</div>"+c.x;}
+  s4btns.forEach(function(b){b.disabled=true;});
+  s4prog.textContent="Carte "+(s4i+1)+" sur "+S4_CARDS.length+" · score : "+s4score;
+  if(s4i+1>=S4_CARDS.length){s4next.textContent="Voir le score final";}
+  s4next.hidden=false;
+}
+s4next.addEventListener("click",function(){
+  if(s4i+1>=S4_CARDS.length){
+    s4done=true;s4next.hidden=true;
+    s4prog.textContent="Partie terminée · score final : "+s4score+" sur "+S4_CARDS.length;
+    s4card.textContent="Neuf affirmations triées.";
+    var cls=s4score>=7?"won":(s4score>=5?"pending":"lost");
+    s4pan.className="sim-pan "+cls;
+    s4pan.innerHTML="<div class=\"p-t\">Score final : "+s4score+" sur "+S4_CARDS.length+".</div>"+(s4score>=7?"Excellent réflexe. Prochaine étape : appliquer le tri pour de vrai — la prochaine affirmation que vous recevez d'un outil, classez-la avant d'y toucher.":"Le tri se muscle à l'usage : gardez en tête la question qui départage les trois catégories — « où est la source, et existe-t-elle ? »");
+    return;
+  }
+  s4i++;s4show();
+});
+s4btns.forEach(function(b){b.addEventListener("click",function(){s4answer(b.getAttribute("data-j"));});});
+s4show();
 })();
 </script>
 
