@@ -1,113 +1,159 @@
-# CHROME commun — à copier EXACTEMENT sur chaque page
+# CHROME commun — gabarit canonique pour toute nouvelle page
 
-Site : « L'IA en conscience — formation v2 pour agents de terrain ». Langue : français (vouvoiement, pluriel « vous »). Style : Peixoto dark (ci-dessous, à recopier tel quel). AUCUNE dépendance externe : pas de CDN, pas de police externe, pas d'<img src="http…">, pas de <script src>. Fichier autonome.
+> **Règle n° 1 : ce document est descriptif, les fichiers sont la source de vérité.**
+> Le gabarit canonique est `modules/module-5.html`. Si ce texte et un fichier divergent,
+> c'est le fichier qui a raison — et ce document doit être corrigé dans le même commit.
+>
+> ⚠️ **Historique :** ce document décrivait l'ancien thème « Peixoto dark »
+> (tokens `--bg:#0f1115`, navigation plate à 12 entrées). Ce thème est **abandonné
+> depuis le commit `bfd33ed`** (refonte Notion warm-light). Toute copie issue du passé
+> git de ce fichier, ou de toute autre source évoquant `#0f1115` / `#4da3ff` /
+> `module-1.html` en racine, est périmée et **ne doit jamais être recopiée**.
 
-## Squelette HTML obligatoire
+---
 
-```html
-<!DOCTYPE html>
-<html lang="fr">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{TITRE} — L'IA en conscience (formation v2)</title>
-<style>
-:root{--bg:#0f1115;--card:#171a21;--card2:#1d212b;--border:#2a2f3a;--fg:#e6e9ef;--muted:#9aa3b2;--accent:#4da3ff;--won:#2ecc71;--lost:#e74c3c;--pending:#f1c40f;--draft:#7f8c8d;--mono:ui-monospace,SFMono-Regular,Menlo,monospace}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.65 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
-.wrap{max-width:900px;margin:0 auto;padding:0 20px 80px}
-.topbar{position:sticky;top:0;z-index:9;background:rgba(15,17,21,.96);border-bottom:1px solid var(--border)}
-.topbar nav{max-width:1200px;margin:0 auto;display:flex;gap:2px;flex-wrap:wrap;padding:10px 14px;font-size:13.5px}
-.topbar a{color:var(--muted);text-decoration:none;padding:6px 10px;border-radius:8px}
-.topbar a:hover{color:var(--fg);background:var(--card2)}
-.topbar a.here{color:var(--accent);background:rgba(77,163,255,.12);font-weight:700}
-h1{font-size:24px;line-height:1.25;margin:22px 0 6px}
-.sub{color:var(--muted);font-size:15px;margin:0 0 24px}
-h2{font-size:19px;margin:32px 0 10px}
-.prose{max-width:72ch}
-.tag{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--accent);border:1px solid rgba(77,163,255,.35);border-radius:999px;padding:2px 10px;margin-bottom:6px}
-h4{margin:0 0 8px;font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
-table{width:100%;border-collapse:collapse;font-size:14px;margin:12px 0}
-th{color:var(--muted);font-weight:600;text-align:left;border-bottom:1px solid var(--border);padding:8px 10px}
-td{border-bottom:1px solid var(--border);padding:8px 10px;vertical-align:top}
-.badge{font-size:10.5px;font-weight:700;color:var(--accent);background:rgba(77,163,255,.14);padding:1px 7px;border-radius:10px;white-space:nowrap}
-.badge.won{color:var(--won);background:rgba(46,204,113,.15)}
-.badge.lost{color:var(--lost);background:rgba(231,76,60,.16)}
-.badge.pending{color:var(--pending);background:rgba(241,196,15,.14)}
-.badge.draft{color:var(--draft);background:rgba(127,140,141,.16)}
-details.acc{background:var(--card);border:1px solid var(--border);border-radius:12px;overflow:hidden;transition:border-color .15s;margin-bottom:10px}
-details.acc summary{list-style:none;cursor:pointer;padding:14px 18px;transition:background .15s ease}
-details.acc summary::-webkit-details-marker{display:none}
-details.acc summary:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
-details.acc:hover{border-color:var(--accent)}
-details.acc[open]{border-color:var(--accent)}
-details.acc[open] summary{border-bottom:1px solid var(--border);background:var(--card2)}
-.acc-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-.acc-title{font-weight:700;font-size:15.5px}
-.acc-chev{margin-left:auto;color:var(--muted);font-size:12px;font-weight:600;border:1px solid var(--border);border-radius:999px;padding:3px 10px;white-space:nowrap}
-details.acc[open] .acc-chev{color:var(--accent);border-color:var(--accent)}
-.acc-body{padding:6px 18px 16px}
-.acc-body h5{margin:14px 0 6px;font-size:12px;letter-spacing:.07em;text-transform:uppercase;color:var(--accent)}
-.exo{background:var(--card2);border:1px solid var(--border);border-left:3px solid var(--accent);border-radius:10px;padding:14px 16px;margin:16px 0}
-.exo .exo-t{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--accent);margin-bottom:8px}
-.fill{font-family:var(--mono);background:rgba(77,163,255,.10);border:1px dashed rgba(77,163,255,.5);border-radius:6px;padding:0 5px;font-size:14px}
-.ex-bad,.ex-good{border-radius:10px;padding:12px 15px;margin:10px 0;font-size:14.5px;border:1px solid var(--border)}
-.ex-bad{border-left:3px solid var(--lost);background:rgba(231,76,60,.05)}
-.ex-good{border-left:3px solid var(--won);background:rgba(46,204,113,.05)}
-.ex-bad b,.ex-good b{display:block;font-size:11px;letter-spacing:.07em;text-transform:uppercase;margin-bottom:6px}
-.ex-bad b{color:var(--lost)}.ex-good b{color:var(--won)}
-.rituel{border:1px solid var(--won);border-radius:12px;padding:14px 18px;margin:16px 0;background:rgba(46,204,113,.06)}
-.rituel .r-t{font-weight:800;color:var(--won);margin-bottom:6px}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin:14px 0}
-.card{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:14px 16px}
-.card a{color:var(--fg);text-decoration:none}
-.card a:hover{color:var(--accent)}
-.pager{display:flex;justify-content:space-between;gap:12px;margin-top:40px;padding-top:16px;border-top:1px solid var(--border);font-size:14px}
-.pager a{color:var(--accent);text-decoration:none}
-.foot{margin-top:30px;color:var(--muted);font-size:12px}
-a{color:var(--accent)}
-@media (max-width:560px){h1{font-size:20px}}
-@media print{.topbar,.pager{display:none}body{background:#fff;color:#111}}
-</style>
-</head>
-<body>
-<div class="topbar"><nav>
-<a href="index.html">Accueil</a>
-<a href="parcours.html">Parcours</a>
-<a href="module-1.html">1</a>
-<a href="module-2.html">2</a>
-<a href="module-3.html">3</a>
-<a href="module-4.html">4</a>
-<a href="module-5.html">5</a>
-<a href="module-6.html">6</a>
-<a href="module-7.html">7</a>
-<a href="module-8.html">8</a>
-<a href="boite-outils.html">Boîte à outils</a>
-<a href="glossaire.html">Glossaire</a>
-</nav></div>
-<div class="wrap">
-  <!-- CONTENU ICI : <div class="tag">MODULE n · dur</div> <h1>…</h1> <p class="sub">…</p> puis sections -->
-</div>
-<div class="wrap"><div class="pager">
-<a href="{PAGE_PREV}">← {TITRE_PREV}</a>
-<a href="{PAGE_NEXT}">{TITRE_NEXT} →</a>
-</div>
-<div class="foot">L'IA en conscience — formation v2 · contenu rédigé décembre 2026 · vérifier les données réglementaires à chaque usage</div></div>
-<script>
-(function(){document.querySelectorAll('details.acc').forEach(function(d){d.addEventListener('toggle',function(){if(!d.open)return;var g=d.closest('section');if(!g)return;g.querySelectorAll('details.acc[open]').forEach(function(o){if(o!==d)o.open=false;});});});})();
-</script>
-</body>
-</html>
+## 1. Design system — Notion warm-light
+
+- Bloc `<style>` **identique au bit près** sur les 13 pages standards
+  (exception assumée : `ressources/affiche-a3.html`, feuille d'impression A3 dédiée).
+- Copier le bloc existant, **ne jamais réinventer le style**. Ajouter uniquement
+  les classes spécifiques au module, en bas du bloc, avec un commentaire `/* module N */`.
+- Zéro dépendance au runtime **autre** que le lien Google Fonts déjà présent dans
+  le `<head>` du gabarit (dégradation gracieuse en system-ui hors ligne). Pas de CDN
+  JS, pas de framework, pas d'`<img src="http…">`. Fichier autonome, ouvrable en
+  `file://`, imprimable, distribuable.
+
+Garde-fou d'identité du style (à faire passer à chaque livraison) :
+
+```python
+# les 13 pages standard doivent partager le MÊME bloc <style>
+import re, hashlib, pathlib
+styles = {str(p): hashlib.sha256("\n".join(re.findall(r"<style>(.*?)</style>",
+        p.read_text(encoding="utf-8"), re.S)).encode()).hexdigest()[:12]
+        for p in pathlib.Path(".").rglob("*.html") if "affiche" not in str(p)}
+assert len(set(styles.values())) == 1, [k for k, v in styles.items()
+        if v != list(styles.values())[0]]
+print("style unique ✓")
 ```
 
-Sur chaque page : remplacer `class=""` par `class="here"` sur le lien de nav courant, et `{PAGE_PREV}`/`{PAGE_NEXT}` par les pages voisines (ordre : index → parcours → module-1 … module-8 → boite-outils → glossaire → index).
+## 2. Squelette — copier tel quel depuis `modules/module-5.html`
 
-## Règles de contenu (toutes pages)
+1. Tout le `<head>` (charset, viewport, preconnect + lien Inter, `<title>`, `<style>` complet).
+2. Le bloc topbar `<div class="topbar">…</nav></div>` (déplacer `class="here"` sur l'entrée courante).
+3. Le conteneur `<div class="wrap">` pour le contenu, puis le bloc pager + `.foot`,
+   puis le `<script>` de fermeture mutuelle des accordéons (le copier tel quel, inchangé).
 
-- Public : agents communaux/CPAS/non-marchand, débutants complets. Phrases courtes. Tout sigle expliqué ou lié au glossaire (`<a href="glossaire.html#ancre">`).
-- Chaque module commence par « **À la fin de ce module, vous saurez…** » (3 puces max) et se termine par un quiz de 3 questions en accordéons `details.acc` (question en summary, réponse en body).
-- Fiches pratiques : encadré `.exo` avec l'exercice ; squelettes de prompts avec `[VARIABLES]` en `<span class="fill">`.
-- Exemples avant/après : paires `.ex-bad` / `.ex-good`.
-- Le rituel de vérification (exiger les sources → vérifier une référence → ne jamais recopier une date réglementaire sans contrôle) doit apparaître encadré `.rituel` dans au moins 3 modules.
-- Durées indicatives honnêtes. Pas d'emoji. Pas de remplissage : chaque paragraphe doit enseigner quelque chose.
-- Longueur cible par module : 600–1100 mots de contenu (hors chrome).
+À remplacer : `{TITRE}` (format `« Titre — L'IA en conscience (formation v2) »`),
+la ligne `<div class="tag">`, le `<h1>` + `<p class="sub">`, le contenu des sections,
+les liens prev/next du pager.
+
+Ouverture de page type :
+
+```html
+<div class="tag">Module n · environ XX min <span class="badge won">…</span></div>
+<h1>Titre de la page</h1>
+<p class="sub">Une phrase de cadrage honnête.</p>
+```
+
+## 3. Navigation canonique — 14 entrées, identiques sur chaque page
+
+Ordre : Accueil · Parcours · 1–8 · Boîte à outils · Échecs · Affiche A3 · Glossaire.
+Mêmes libellés, même ordre, href relatifs à la profondeur du fichier, **exactement un**
+`class="here"` = la page courante.
+
+| Entrée | depuis la racine | depuis `modules/` | depuis `ressources/` |
+|---|---|---|---|
+| Accueil | `index.html` | `../index.html` | `../index.html` |
+| Parcours | `parcours.html` | `../parcours.html` | `../parcours.html` |
+| 1…8 | `modules/module-N.html` | `module-N.html` | `../modules/module-N.html` |
+| Boîte à outils | `ressources/boite-outils.html` | `../ressources/boite-outils.html` | `boite-outils.html` |
+| Échecs | `ressources/prompts-qui-echouent.html` | `../ressources/prompts-qui-echouent.html` | `prompts-qui-echouent.html` |
+| Affiche A3 | `ressources/affiche-a3.html` | `../ressources/affiche-a3.html` | `affiche-a3.html` |
+| Glossaire | `ressources/glossaire.html` | `../ressources/glossaire.html` | `glossaire.html` |
+
+Régression historique connue (déc. 2026) : des entrées dupliquées en fin de nav.
+Après **tout** ajout de page : vérifier 14 liens, libellés identiques, un seul `.here`.
+
+## 4. Pager — chaîne canonique
+
+```
+index → parcours → module-1 → … → module-8 → boite-outils → glossaire → index
+```
+
+- Libellés : `← Voisin` / `Voisin →` avec le titre du voisin (voir les pages existantes).
+- Les deux pages « mise en avant » `prompts-qui-echouent.html` et `affiche-a3.html`
+  sont **hors chaîne** volontairement (pas de pager) ; elles sont atteintes par la nav.
+- Nouvelles pages du spec (#5 `scenarios.html`, #8 `constructeur-prompt.html`) :
+  **hors chaîne** par défaut, liées depuis les modules concernés et la boîte à outils.
+
+## 5. Composants — réutiliser, ne pas réinventer
+
+La table complète des classes est au **§0.2 de `docs/spec-modules-interactifs.md`**
+(`.sim*`, `details.acc`, `.exo`, `.fill`, `.badge`, `.rituel`, `pre.prompt`, `.tag`,
+`.ex-bad/.ex-good`). JavaScript : vanilla, pattern `input` des simulateurs existants
+(module-2), `aria-label` sur chaque contrôle, résultats en `aria-live="polite"`,
+presse-papiers avec fallback `execCommand`, `localStorage` sous `try/catch`.
+
+## 6. Vérification — obligatoire à chaque livraison page
+
+### A. Statique, sans dépendance (Python 3, poste Windows et Linux)
+
+```python
+# liens internes : tout href relatif doit exister à la profondeur du fichier
+import re, pathlib
+bad = []
+for p in pathlib.Path(".").rglob("*.html"):
+    for h in re.findall(r'href="([^"#?]+)', p.read_text(encoding="utf-8")):
+        if h.startswith(("http", "mailto:", "tel:", "data:")): continue
+        if not (p.parent / h).exists(): bad.append(f"{p}: {h}")
+print("liens OK ✓" if not bad else "\n".join(bad))
+
+# aucun résidu dark : ces motifs sont interdits
+import sys
+for pat in ["0f1115", "171a21", "4da3ff", "2a2f3a", "9aa3b2"]:
+    hits = [str(p) for p in pathlib.Path(".").rglob("*.html")
+            if pat in p.read_text(encoding="utf-8").lower()]
+    if hits: print("RÉSIDU DARK", pat, hits); sys.exit(1)
+print("thème ✓")
+```
+
+### B. Rendu réel (navigateur)
+
+- [ ] Rendu **light** sur Chrome/Edge, aucun résidu dark ;
+- [ ] Interactions fonctionnelles (clic / saisie / score) ;
+- [ ] **Aucun `console.error`** ;
+- [ ] Capture d'écran plein page pour contrôle humain.
+
+État du parc (déc. 2026) : poste Windows `D:\formation-ia-v2` — **ni Node ni
+Playwright installés** (Edge est présent). Poste Linux — builds Chromium Playwright
+dans `~/.cache/ms-playwright`. **À trancher avant la première livraison du spec** :
+installer le harnais Playwright là où l'implémentation tourne, ou déléguer la
+vérification au poste qui l'a. Ne pas citer « le harnais local » comme existant
+tant qu'il n'est pas installé.
+
+### C. Imprimable & accessible
+
+- [ ] État statique lisible imprimé (feedback visible sans interaction) ; `@media print` masque `.topbar`/`.pager`.
+- [ ] Focus clavier visible sur tout élément interactif ; `aria-label` présents ; `lang="fr"` ; un seul `<h1>`.
+
+### D. Déploiement
+
+La preuve, c'est la comparaison octet à octet après push GitHub Pages (~1 min) :
+
+```
+sha256sum fichier_local  ==  sha256sum de curl https://coualafool.github.io/formation-ia-v2/CHEMIN
+```
+
+## 7. Règles de contenu (inchangées depuis l'origine)
+
+- Public : agents communaux/CPAS/non-marchand, débutants complets. Phrases courtes,
+  vouvoiement. Tout sigle expliqué ou lié au glossaire (`glossaire.html#ancre`).
+- Chaque module commence par « **À la fin de ce module, vous saurez…** » (3 puces max)
+  et se termine par un quiz de 3 questions en accordéons `details.acc`.
+- Fiches pratiques en `.exo` ; squelettes de prompts avec `[VARIABLES]` en `.fill` ;
+  paires `.ex-bad` / `.ex-good` avant/après.
+- Le rituel de vérification (exiger les sources → vérifier une référence → ne jamais
+  recopier une date réglementaire sans contrôle) en `.rituel` dans au moins 3 modules.
+- Durées indicatives honnêtes. Pas d'emoji. Pas de remplissage : chaque paragraphe
+  doit enseigner quelque chose.
+- Longueur cible : 600–1100 mots de contenu par module (hors chrome).
