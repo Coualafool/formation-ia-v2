@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+<title>Que faites-vous ? — scénarios de bureau — L'IA en conscience (formation v2)</title>
+<style>
+:root{
+  --bg:#ffffff;            /* page */
+  --warm:#f6f5f4;          /* warm white surface */
+  --card:#ffffff;          /* card surface */
+  --card2:#f6f5f4;         /* alt surface */
+  --border:rgba(0,0,0,.1); /* whisper border */
+  --fg:rgba(0,0,0,.95);    /* near-black text */
+  --muted:#615d59;         /* warm gray 500 */
+  --muted2:#a39e98;        /* warm gray 300 */
+  --accent:#0075de;        /* Notion blue */
+  --accent-ink:#097fe8;    /* focus blue */
+  --accent-bg:#f2f9ff;     /* badge blue bg */
+  --won:#1aae39;           /* green */
+  --lost:#d44c47;          /* red */
+  --pending:#dd5b00;       /* orange */
+  --draft:#a39e98;         /* gray */
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  --shadow:rgba(0,0,0,.04) 0px 4px 18px, rgba(0,0,0,.027) 0px 2.025px 7.85px, rgba(0,0,0,.02) 0px .8px 2.93px, rgba(0,0,0,.01) 0px .175px 1.04px;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 'Inter',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+.wrap{max-width:900px;margin:0 auto;padding:0 24px 96px}
+/* topbar */
+.topbar{position:sticky;top:0;z-index:9;background:rgba(255,255,255,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--border)}
+.topbar nav{max-width:1200px;margin:0 auto;display:flex;gap:2px;flex-wrap:wrap;padding:10px 16px;font-size:13.5px}
+.topbar a{color:var(--muted);text-decoration:none;padding:6px 11px;border-radius:6px;font-weight:500;transition:color .15s,background .15s}
+.topbar a:hover{color:var(--fg);background:var(--warm)}
+.topbar a.here{color:var(--accent-ink);background:var(--accent-bg);font-weight:600}
+/* headings */
+h1{font-size:30px;line-height:1.2;margin:28px 0 8px;font-weight:700;letter-spacing:-.02em}
+.sub{color:var(--muted);font-size:16px;margin:0 0 28px;line-height:1.55}
+h2{font-size:21px;margin:40px 0 12px;font-weight:700;letter-spacing:-.01em;line-height:1.3}
+h2::before{content:"";display:block;width:28px;height:3px;background:var(--accent);border-radius:2px;margin-bottom:10px}
+h3{font-size:18px;margin:28px 0 10px;font-weight:600}
+h4{margin:0 0 8px;font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);font-weight:600}
+.prose{max-width:72ch}
+p{line-height:1.65}
+/* tag pill */
+.tag{display:inline-block;font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--accent-ink);background:var(--accent-bg);border:1px solid rgba(0,117,222,.18);border-radius:999px;padding:3px 12px;margin-bottom:10px}
+/* tables */
+table{width:100%;border-collapse:collapse;font-size:14.5px;margin:16px 0;background:var(--card)}
+th{color:var(--muted);font-weight:600;text-align:left;border-bottom:1px solid var(--border);padding:10px 12px;font-size:12.5px;text-transform:uppercase;letter-spacing:.04em}
+td{border-bottom:1px solid var(--border);padding:11px 12px;vertical-align:top;line-height:1.55}
+tr:last-child td{border-bottom:none}
+/* badges */
+.badge{font-size:11px;font-weight:600;color:var(--accent-ink);background:var(--accent-bg);padding:2px 9px;border-radius:999px;white-space:nowrap;letter-spacing:.02em}
+.badge.won{color:#0f7a2a;background:rgba(26,174,57,.12)}
+.badge.lost{color:#b3261e;background:rgba(212,76,71,.12)}
+.badge.pending{color:#9a4a00;background:rgba(221,91,0,.12)}
+.badge.draft{color:var(--muted2);background:rgba(163,158,152,.16)}
+/* accordion */
+details.acc{background:var(--card);border:1px solid var(--border);border-radius:12px;overflow:hidden;transition:border-color .15s,box-shadow .15s;margin-bottom:10px}
+details.acc summary{list-style:none;cursor:pointer;padding:15px 18px;transition:background .15s ease}
+details.acc summary::-webkit-details-marker{display:none}
+details.acc summary:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+details.acc:hover{border-color:rgba(0,117,222,.4);box-shadow:var(--shadow)}
+details.acc[open]{border-color:rgba(0,117,222,.5);box-shadow:var(--shadow)}
+details.acc[open] summary{border-bottom:1px solid var(--border);background:var(--warm)}
+.acc-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.acc-title{font-weight:600;font-size:15.5px}
+.acc-chev{margin-left:auto;color:var(--muted);font-size:12px;font-weight:600;border:1px solid var(--border);border-radius:999px;padding:3px 11px;white-space:nowrap}
+details.acc[open] .acc-chev{color:var(--accent-ink);border-color:rgba(0,117,222,.4);background:var(--accent-bg)}
+.acc-body{padding:8px 18px 18px}
+.acc-body h5{margin:16px 0 6px;font-size:12px;letter-spacing:.07em;text-transform:uppercase;color:var(--accent-ink);font-weight:600}
+/* exo callout */
+.exo{background:var(--warm);border:1px solid var(--border);border-left:3px solid var(--accent);border-radius:10px;padding:16px 18px;margin:18px 0}
+.exo .exo-t{font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--accent-ink);margin-bottom:8px}
+.fill{font-family:var(--mono);background:var(--accent-bg);border:1px dashed rgba(0,117,222,.5);border-radius:6px;padding:0 6px;font-size:14px;color:var(--accent-ink)}
+/* good/bad */
+.ex-bad,.ex-good{border-radius:10px;padding:13px 16px;margin:12px 0;font-size:14.5px;border:1px solid var(--border)}
+.ex-bad{border-left:3px solid var(--lost);background:rgba(212,76,71,.05)}
+.ex-good{border-left:3px solid var(--won);background:rgba(26,174,57,.05)}
+.ex-bad b,.ex-good b{display:block;font-size:11px;letter-spacing:.07em;text-transform:uppercase;margin-bottom:6px}
+.ex-bad b{color:var(--lost)}.ex-good b{color:var(--won)}
+/* rituel */
+.rituel{border:1px solid rgba(26,174,57,.4);border-radius:12px;padding:16px 18px;margin:18px 0;background:rgba(26,174,57,.06)}
+.rituel .r-t{font-weight:700;color:#0f7a2a;margin-bottom:6px}
+/* grid + cards */
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin:18px 0}
+.card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:16px 18px;transition:box-shadow .15s,transform .15s,border-color .15s}
+.card:hover{box-shadow:var(--shadow);border-color:rgba(0,117,222,.35);transform:translateY(-1px)}
+.card a{color:var(--fg);text-decoration:none}
+.card a:hover{color:var(--accent)}
+/* pager + foot */
+.pager{display:flex;justify-content:space-between;gap:12px;margin-top:48px;padding-top:18px;border-top:1px solid var(--border);font-size:14px}
+.pager a{color:var(--accent);text-decoration:none;font-weight:500}
+.pager a:hover{text-decoration:underline}
+.foot{margin-top:32px;color:var(--muted2);font-size:12.5px}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline}
+/* prompt code */
+pre.prompt{background:var(--warm);border:1px solid var(--border);border-radius:10px;padding:14px 16px;font:13.5px/1.6 var(--mono);overflow-x:auto;white-space:pre-wrap;color:var(--fg)}
+/* simulators */
+.sim{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:18px 20px;margin:20px 0;box-shadow:var(--shadow)}
+.sim .sim-note{color:var(--muted);font-size:12.5px;margin:10px 0 0}
+.sim-row{display:flex;align-items:center;gap:12px;margin:10px 0;flex-wrap:wrap}
+.sim-row label{font-size:13.5px;color:var(--muted);min-width:210px}
+.sim-row input[type=range]{flex:1;min-width:140px;accent-color:var(--accent)}
+.sim-val{font-family:var(--mono);font-size:14px;min-width:100px;text-align:right;color:var(--fg)}
+.sim-out{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:14px}
+.sim-k{background:var(--warm);border:1px solid var(--border);border-radius:10px;padding:10px 12px}
+.sim-k .n{font-family:var(--mono);font-size:20px;font-weight:700}
+.sim-k .l{color:var(--muted);font-size:12px}
+.sim-bar{height:10px;background:var(--warm);border:1px solid var(--border);border-radius:6px;overflow:hidden;margin:6px 0}
+.sim-bar i{display:block;height:100%;background:var(--accent);transition:width .25s}
+.sim-bar i.lost{background:var(--lost)}
+.sim-bar i.won{background:var(--won)}
+.sim textarea{width:100%;background:var(--warm);color:var(--fg);border:1px solid var(--border);border-radius:10px;padding:10px 12px;font:14px/1.6 system-ui;resize:vertical}
+.sim-btns{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+.sim-btns button{background:var(--card);border:1px solid var(--border);color:var(--fg);border-radius:999px;padding:7px 14px;font-size:13px;cursor:pointer;transition:all .15s}
+.sim-btns button:hover{border-color:var(--accent);color:var(--accent)}
+.sim-btns button.on{border-color:var(--accent);color:var(--accent);background:var(--accent-bg)}
+.sim-pan{border-radius:10px;padding:12px 15px;margin-top:10px;font-size:14px;border:1px solid var(--border);background:var(--warm)}
+.sim-pan.lost{border-color:rgba(212,76,71,.5);background:rgba(212,76,71,.06)}
+.sim-pan.pending{border-color:rgba(221,91,0,.5);background:rgba(221,91,0,.05)}
+.sim-pan.won{border-color:rgba(26,174,57,.5);background:rgba(26,174,57,.06)}
+.sim-pan.info{border-color:rgba(0,117,222,.5);background:var(--accent-bg)}
+.sim-pan .p-t{font-weight:700;margin-bottom:4px}
+select.sim-sel{background:var(--card);color:var(--fg);border:1px solid var(--border);border-radius:8px;padding:6px 10px;font-size:13.5px}
+.sim input[type=checkbox]{accent-color:var(--accent);width:16px;height:16px}
+.sim-card2{background:var(--warm);border:1px solid var(--border);border-radius:10px;padding:12px 14px;margin-top:8px}
+/* injection page sim */
+.inj-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start}
+@media (max-width:700px){.inj-grid{grid-template-columns:1fr}}
+.inj-page{background:#fff;color:#15181d;border:1px solid var(--border);border-radius:8px;padding:14px 16px;font-size:14px;line-height:1.6}
+.inj-page h3{margin:0 0 8px;font-size:15.5px;color:#101318}
+.inj-page p{margin:0 0 10px}
+.inj-hidden{color:#fbfbfb;background:#fff}
+.inj-hidden.revealed{color:#9c9c9c;text-decoration:underline dotted}
+.inj-src{font-family:var(--mono);font-size:11.5px;color:#8a8f98;margin:0 !important}
+.inj-alert{border:1px solid var(--lost);background:rgba(212,76,71,.14);color:var(--lost);border-radius:10px;padding:10px 14px;font-weight:700;margin-top:10px}
+/* radar a tics */
+.tics-count{font-weight:700;font-size:14px;margin:10px 0 4px}
+.tics-view{background:var(--warm);border:1px solid var(--border);border-radius:10px;padding:12px 15px;font-size:14.5px;margin-top:4px}
+mark.tic{background:rgba(221,91,0,.28);color:#5a2d00;border-radius:3px;padding:0 2px}
+.tic-n{color:var(--pending);font-weight:700;font-size:11px}
+.tics-legend{margin:10px 0 0;padding-left:22px;font-size:13.5px;color:var(--muted)}
+.tics-legend li{margin:4px 0}
+.tics-legend b{color:var(--fg)}
+/* horaire */
+.horaire td:first-child{font-family:var(--mono);white-space:nowrap;color:var(--muted)}
+/* responsive */
+@media (max-width:560px){h1{font-size:24px}.wrap{padding:0 16px 64px}}
+/* print */
+@media print{.topbar,.pager{display:none}body{background:#fff;color:#111}.card,.sim,details.acc{box-shadow:none}}
+
+
+/* === spec #5 scenarios de bureau === */
+.s5-tabs{display:flex;gap:8px;flex-wrap:wrap}
+button.s5tab .badge{margin-left:6px}
+.s5-crumb{display:flex;gap:6px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin:10px 0 0}
+.s5-crumb span{background:var(--warm);border:1px solid var(--border);border-radius:999px;padding:2px 10px;max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.s5-contexte{background:var(--warm);border:1px solid var(--border);border-left:3px solid var(--accent);border-radius:10px;padding:14px 16px;font-size:14.5px;margin:12px 0}
+.s5-q{font-weight:600;margin:14px 0 4px;font-size:15px}
+button.s5-opt{display:block;width:100%;text-align:left;background:var(--card);border:1px solid var(--border);border-radius:10px;padding:11px 14px;font:inherit;font-size:14.5px;color:var(--fg);cursor:pointer;margin:8px 0;transition:border-color .15s,box-shadow .15s}
+button.s5-opt:hover{border-color:var(--accent);box-shadow:var(--shadow)}
+button.s5-opt.chosen-ok{border-color:var(--won)}
+button.s5-opt.chosen-bad{border-color:var(--lost)}
+.s5-nav{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.s5-list{margin:8px 0 0;padding-left:20px;font-size:13.5px;color:var(--muted)}
+.s5-list li{margin:4px 0}
+</style>
+</head>
+<body>
+<div class="topbar"><nav>
+<a href="../index.html">Accueil</a>
+<a href="../parcours.html">Parcours</a>
+<a href="../modules/module-1.html">1</a>
+<a href="../modules/module-2.html">2</a>
+<a href="../modules/module-3.html">3</a>
+<a href="../modules/module-4.html">4</a>
+<a href="../modules/module-5.html">5</a>
+<a href="../modules/module-6.html">6</a>
+<a href="../modules/module-7.html">7</a>
+<a href="../modules/module-8.html">8</a>
+<a href="boite-outils.html">Boîte à outils</a>
+<a href="prompts-qui-echouent.html">Échecs</a>
+<a href="affiche-a3.html">Affiche A3</a>
+<a href="glossaire.html">Glossaire</a>
+</nav></div>
+<div class="wrap">
+<div class="prose">
+<div class="tag">Ressource · la pratique des modules 3 et 4</div>
+<h1>Que faites-vous ? Cinq scénarios de bureau</h1>
+<p class="sub">L'AI Act, le RGPD et les règles de sécurité restent des sigles tant qu'ils ne rencontrent pas un mardi après-midi. Ici, chaque choix est un geste de bureau ; chaque retour cite la règle en cause, en langage clair.</p>
+
+<div class="exo">
+<div class="exo-t">Comment jouer</div>
+<ul>
+<li>Choisissez un scénario, lisez la situation, cliquez sur l'action que vous feriez vraiment.</li>
+<li>Le retour explique la conséquence et la règle concernée. « Réessayez » : les autres options restent ouvertes.</li>
+<li>Explorez sans crainte : <strong>toutes les branches sont intéressantes</strong> — les mauvaises issues ont été écrites pour apprendre, pas pour punir. Le bouton « Revenir » remonte d'un cran ; « Recommencer » repart du début.</li>
+<li>Une pastille « Réussi » marque les scénarios où vous avez atteint la bonne issue. Le droit à l'erreur est total ; la seule faute, c'est de publier sans vérifier.</li>
+</ul>
+</div>
+
+<h2>Les cinq scénarios</h2>
+<div class="sim" id="s5Sim">
+  <div class="sim-btns s5-tabs" id="s5Tabs"></div>
+  <div class="s5-crumb" id="s5Crumb" aria-label="Chemin parcouru dans le scénario"></div>
+  <div class="s5-contexte" id="s5Ctx"></div>
+  <p class="s5-q" id="s5Q"></p>
+  <div id="s5Opts"></div>
+  <div class="sim-pan" id="s5Pan" aria-live="polite"><div class="p-t">Choisissez un scénario ci-dessus.</div>Cinq situations de bureau, deux à trois niveaux de décision, toutes les branches explorables.</div>
+  <div class="s5-nav">
+    <button type="button" id="s5Back" aria-label="Revenir au choix précédent dans le scénario" disabled>Revenir</button>
+    <button type="button" id="s5Restart" aria-label="Recommencer le scénario courant depuis le début">Recommencer</button>
+  </div>
+  <p class="sim-note">Rappel honnête : ces scénarios simplifient le droit pour enseigner le réflexe. En situation réelle, le référent RGPD, la hiérarchie et le service informatique tranchent — votre rôle est de reconnaître qu'il y a un risque et de ne pas agir seul dans le noir.</p>
+</div>
+
+<h2>Le fil rouge</h2>
+<div class="rituel"><div class="r-t">Les cinq scénarios se résument à trois réflexes</div>
+<ol>
+<li><strong>Données : minimiser et canaliser.</strong>Rien de nominatif dans un outil sans DPA ; rien de confidentiel hors des canaux de la commune — RGPD et confidentialité avant tout gain de temps (module 3).</li>
+<li><strong>Urgence : ralentir.</strong>« Immédiat et secret » est une technique, pas une procédure : on vérifie par un autre canal, on ne paie pas, on signale (module 4).</li>
+<li><strong>Publication : défendre ou supprimer.</strong>Une date, un chiffre, une référence : vérifiés à la source ou hors du document — et jamais une décision prise « toute seule » par une machine (AI Act, module 3 ; rituel, module 7).</li>
+</ol></div>
+
+<p>Pour revoir le cadre : <a href="../modules/module-3.html">module 3 — AI Act, RGPD, responsabilité</a> et <a href="../modules/module-4.html">module 4 — sécurité et arnaques</a>. Pour les termes utilisés ici : <a href="glossaire.html">le glossaire</a>.</p>
+</div>
+</div>
+<div class="wrap"><div class="foot">L'IA en conscience — formation v2 · contenu rédigé décembre 2026 · vérifier les données réglementaires à chaque usage</div></div>
+<script>
+var S5_SC=[
+{t:"Le citoyen joint sa carte d'identité",
+ ctx:"Mme D., demandeuse d'emploi, vous envoie un e-mail pour sa demande de logement : deux pages d'explication, la copie de sa carte d'identité et la composition complète du ménage. Elle attend une réponse claire avant vendredi.",
+ start:"root",
+ nodes:{
+  root:{q:"Premier geste ?",opts:[
+   {t:"Coller la demande dans l'assistant IA gratuit que vous utilisez d'habitude, pour rédiger une réponse rapide",k:"bad",f:"RGPD, tout simplement : les données nominatives d'un citoyen — nom, recto verso de carte d'identité, composition de ménage — n'entrent jamais dans un outil grand public sans DPA, la convention de traitement entre la commune et le fournisseur. Le texte part sur des serveurs souvent hors UE et peut resservir à entraîner le modèle (module 3, point 2). Cherchez une autre porte d'entrée."},
+   {t:"Rédiger la réponse avec un outil approuvé par le service, sans recopier l'identité ni la composition du ménage",k:"ok",next:"brouillon",f:"Bon réflexe : outil approuvé et minimisation des données — l'outil n'a besoin que de la situation, pas de l'identité. Voyons maintenant le brouillon qu'il produit."},
+   {t:"Transférer tout l'e-mail au service logement « pour info »",k:"bad",f:"RGPD : minimisation. Copier carte d'identité et composition de ménage hors besoin documenté, c'est de la dispersion de données personnelles. Le service logement a besoin de la demande — pas du dossier complet recopié sans cadre. Réessayez."}
+  ]},
+  brouillon:{q:"L'outil propose : « Chère Madame D. (numéro national 870512..., ménage de 4 personnes), votre dossier passe en commission le 12. Le logement du parc vous est réservé de manière définitive. » Que faites-vous avant d'envoyer ?",opts:[
+   {t:"Envoyer : le ton est bon",k:"bad",f:"Deux pièges d'un coup. Le numéro national n'a rien à faire dans un e-mail (minimisation RGPD) — et « de manière définitive » engage la commune sur une décision que la commission n'a pas encore prise. On n'envoie jamais un brouillon d'IA sans contrôle (rituel du module 7). Réessayez."},
+   {t:"Retirer tout identifiant, vérifier la date et la formulation, puis envoyer après relecture",k:"win",f:"Juste : minimisation des données + rituel de vérification. La réponse est sobre, exacte, et n'engage que ce qui est réellement acté. Le citoyen est informé, la commune est protégée, vous aussi."},
+   {t:"Demander à l'outil de citer la base légale du logement communal et recopier sa citation",k:"bad",f:"Le rituel consiste à vérifier une source à son origine — pas à réclamer une référence à un outil qui peut l'inventer avec assurance (module 7 : le détecteur d'hallucinations vient de vous le démontrer). Si une base légale est nécessaire, cherchez-la au Code du logement ou auprès du référent juridique, puis écrivez-la vous-même."}
+  ]}
+ }},
+{t:"Le document confidentiel",
+ ctx:"Jeudi, le conseil communal vote une restructuration du personnel. La note du secrétaire communal circule en interne, marquée « confidentiel ». Une collègue débordée passe vous voir : « Peux-tu me la résumer en cinq lignes ? »",
+ start:"root",
+ nodes:{
+  root:{q:"Que répondez-vous ?",opts:[
+   {t:"Coller la note dans un chatbot en ligne : cinq minutes et c'est réglé",k:"bad",f:"Confidentialité et RGPD : une note RH non publique transmise à un tiers — le fournisseur du chatbot — viole la confidentialité, et c'est noir sur blanc dans la liste noire du module 4. Avant le vote, cette note est aussi une délibération fragile : sa fuite aurait un coût politique. Réessayez."},
+   {t:"La résumer vous-même, en cinq lignes, à partir du texte",k:"ok",next:"canal",f:"Bien : le résumé se fait à la main, sans machine pour un document classé avant décision. Mais l'histoire ne s'arrête pas au résumé — la collègue a une suite."},
+   {t:"Refuser poliment : « attend le vote, c'est confidentiel »",k:"warn",f:"Défendable, mais incomplet : la collègue a un vrai besoin de travail, et un besoin non traité cherche une mauvaise solution — souvent un chatbot à 22 h. Faire le résumé vous-même sur le bon canal règle le fond et la forme. Retournez voir la branche juste."}
+  ]},
+  canal:{q:"Votre résumé est factuel et prudent. La collègue enchaîne : « Envoie-le-moi sur WhatsApp, je le lirai dans le train. »",opts:[
+   {t:"Le transmettre : cinq lignes anodines, quel risque ?",k:"bad",f:"La restructuration n'est pas votée : même cinq lignes, diffusées hors des canaux de la commune, c'est une fuite avant délibération — disciplinaire, et politique si elle perce avant jeudi. Un document confidentiel reste dans les canaux de la commune. Réessayez."},
+   {t:"Proposer de le renvoyer depuis la messagerie de la commune — et après le vote seulement",k:"win",f:"Juste sur les deux plans : le canal compte autant que le contenu, et le calendrier aussi. Après le vote, l'information redevient communicable — mais pas une heure avant."},
+   {t:"Anonymiser en « M. X » et « le service Y », puis confier la relecture du résumé à un outil en ligne pour gagner dix minutes",k:"bad",f:"L'anonymisation de façade ne résiste pas : « le service de trois personnes dont le dossier est au conseil jeudi » se réidentifie en une seconde dans une petite commune. Et la note reste confidentielle avant le vote, anonymisée ou non — elle ne passe pas dans un outil. Réessayez."}
+  ]}
+ }},
+{t:"Le mail du faux échevin",
+ ctx:"Un message arrive dans votre boîte : « Bourgmestre — je suis bloqué en réunion jusqu'à demain. Fais partir tout de suite le virement de 15.000 € au fournisseur du marché de voirie, le numéro de compte est dans la facture jointe. Ne contacte personne, c'est confidentiel. » Le numéro qui s'affiche ressemble à celui du cabinet.",
+ start:"root",
+ nodes:{
+  root:{q:"Votre premier geste ?",opts:[
+   {t:"Exécuter : l'autorité communale a ordonné",k:"bad",f:"Non : urgence imposée + secret imposé = la signature exacte de l'arnaque au faux dirigeant (module 4, point 4). La voix, le nom, le numéro affiché peuvent tous être faux — le virement, lui, sera vrai. Un vrai ordre de paiement survit à deux heures de vérification. Réessayez."},
+   {t:"Ne rien payer, et rappeler le secrétariat au numéro officiel du cabinet — celui de l'annuaire communal, jamais celui du message",k:"ok",next:"verif",f:"Le bon réflexe : on vérifie par un canal qu'on connaît, pas par le canal suspect. La vérification est en cours — voyons la suite."},
+   {t:"Répondre : « d'accord, mais il me faut la validation du DAF »",k:"bad",f:"Entrer dans l'échange, c'est déjà perdre : l'escroc a la réponse prête (« le DAF est au courant, je viens de lui parler ») — et chaque réponse confirme que votre boîte est surveillée. La vérification précède toute discussion. Réessayez."}
+  ]},
+  verif:{q:"Le secrétariat confirme, interdit : le bourgmestre n'a fait aucune demande et est en congé. Le mail est une usurpation. Et maintenant ?",opts:[
+   {t:"Rien : le piège est éventé, c'est fini",k:"bad",f:"Pas fini : l'arnaque frappe rarement une seule boîte, et le prochain destinataire n'aura peut-être pas votre réflexe. Sans signalement, personne ne bloque l'expéditeur ni ne prévient les collègues. Il reste un étage obligatoire."},
+   {t:"Signaler le message au service informatique et à la hiérarchie, et prévenir les collègues susceptibles de le recevoir",k:"win",f:"La conduite complète, exactement dans l'ordre : ne pas payer, vérifier par un autre canal, signaler. Le service informatique bloque l'expéditeur, la hiérarchie est au courant, les collègues sont prévenus avant leur propre mardi pressé."},
+   {t:"Répondre à l'auteur pour le faire parler et le piéger",k:"bad",f:"On ne joue pas avec : répondre confirme que l'adresse est surveillée par un humain — l'escroc affinera son attaque, peut-être contre un collègue moins méfiant. Transmettez le message tel quel au service informatique et tenez-vous-en là."}
+  ]}
+ }},
+{t:"La note à publier",
+ ctx:"Pour le bulletin communal, un outil a rédigé l'article sur le changement de collecte : « la collecte change de jour le 15 mars ; une étude montre que 78 % des ménages trient déjà ; le règlement communal n° 2026/3 le prévoit ». Le texte est fluide, la mise en page est prête.",
+ start:"root",
+ nodes:{
+  root:{q:"Qu'en faites-vous ?",opts:[
+   {t:"Publier : le texte est fluide et prêt",k:"bad",f:"Vous n'avez rien vérifié d'une phrase qui contient une date, un chiffre sans source et un numéro de règlement — les trois spécialités de l'invention automatique (module 7). Publier dans le bulletin, c'est engager la commune devant des milliers de lecteurs. Réessayez."},
+   {t:"Appliquer le rituel avant toute publication",k:"ok",next:"rituel",f:"La bonne décision de principe. Reste à l'exécuter — paragraphe par paragraphe, comme ci-dessous."},
+   {t:"Tout enlever : publier sans chiffres ni dates, au calme",k:"warn",f:"Parer au plus simple n'est pas votre rôle : les informations vraies ont leur place au bulletin. Le métier n'est pas de supprimer l'information, c'est de la vérifier. Retournez à la branche du rituel."}
+  ]},
+  rituel:{q:"Le rituel vous envoie à la source. Quel tri appliquez-vous au texte ?",opts:[
+   {t:"Date corrigée au règlement communal officiel, chiffre sans source supprimé : on ne garde que ce qui est défendable",k:"win",f:"Juste — la règle d'or du module 3 : ce que vous ne pouvez pas défendre vous-même, vous ne le publiez pas. La date, vérifiée au texte officiel, entre dans l'article ; le « 78 % » jamais sourcé en sort. L'article y perd une ligne et gagne votre signature en confiance."},
+   {t:"Adoucir le chiffre : écrire « environ 78 % des ménages »",k:"bad",f:"Arrondir un chiffre inventé ne le rend pas vrai. Un chiffre sans source ne devient pas vérifiable en le rendant flou — il sort du document. Réessayez."},
+   {t:"Demander à l'outil de confirmer lui-même ses références",k:"bad",f:"Il les confirmera avec le même aplomb — un modèle ne « consulte » pas ses sources, il les a écrites une fois. La vérification se fait hors de l'outil, à la source officielle. C'est tout le rituel. Réessayez."}
+  ]}
+ }},
+{t:"On vous demande de trier les dossiers tout seuls",
+ ctx:"Votre supérieur vous montre l'outil dans une démo : « Fais passer les demandes de prime à travers ça : il note chaque dossier de 1 à 10, et le tri se fait tout seul. » La démo est impressionnante. Les demandes concernent l'accès à une aide communale.",
+ start:"root",
+ nodes:{
+  root:{q:"Que faites-vous de cette demande ?",opts:[
+   {t:"Le faire : gain de temps pour le service et pour les usagers",k:"bad",f:"Un tri automatique pour l'accès à une prestation est un usage à haut risque au sens de l'AI Act (module 3) : documentation, contrôle humain effectif, et validation préalable par la hiérarchie, le DPO et le juridique. Et ce n'est jamais votre décision seule. Le « tout seul » est précisément ce que le règlement interdit. Réessayez."},
+   {t:"Refuser en silence et n'en parler à personne",k:"warn",f:"Refuser est votre droit — mais sans discussion, la demande reviendra par le haut dans six mois, sans garde-fous, et personne n'aura tracé l'alerte. La conduite complète dit stop ET propose. Retournez voir la bonne branche."},
+   {t:"Proposer la formule sûre — la machine propose, un humain décide — et en référer à la hiérarchie et au DPO",k:"ok",next:"formule",f:"Exactement la posture qui protège les usagers et le service. Reste à l'écrire : un refus clair ne suffit pas, une proposition écrite, si."}
+  ]},
+  formule:{q:"Quelle réponse écrite envoyez-vous ?",opts:[
+   {t:"« Tri 100 % automatique = haut risque AI Act. Je propose un pré-tri assisté, contrôlé agent par agent sur une base écrite. J'attends l'avis du DPO avant tout test. »",k:"win",f:"Juste et complet : vous dites stop au tout-automatique, vous proposez une alternative praticable, vous faites décider au bon niveau — et vous laissez une trace. C'est ainsi qu'on garde à la fois le gain de temps et la maîtrise humaine."},
+   {t:"Un mail court : « ce n'est pas légal, non. »",k:"bad",f:"Sec, sans alternative et sans hiérarchie en copie : la demande reviendra par le haut, sans que la règle ait été expliquée nulle part. Protéger le service, c'est aussi laisser une trace écrite du raisonnement — pas seulement un refus."},
+   {t:"Tester en secret sur vingt vraies demandes, « juste pour voir »",k:"bad",f:"Un test sur de vraies demandes sans validation, c'est déjà un déploiement — sans DPA, sans information des personnes, sans contrôle : haut risque AI Act + données personnelles (module 4). Les tests se font sur données fictives, après avis du DPO. Réessayez."}
+  ]}
+ }}
+];
+var s5i=0;
+var S5_state=[];
+function s5st(){return S5_state[s5i];}
+function s5tabs(){
+  var el=document.getElementById("s5Tabs");
+  el.textContent="";
+  S5_SC.forEach(function(sc,i){
+    var b=document.createElement("button");
+    b.type="button";
+    b.className=i===s5i?"on":"";
+    b.setAttribute("aria-label","Ouvrir le scénario : "+sc.t+(S5_state[i].win?" — déjà réussi":""));
+    var lab=document.createElement("span");lab.textContent=sc.t;b.appendChild(lab);
+    if(S5_state[i].win){var bd=document.createElement("span");bd.className="badge won";bd.textContent="Réussi";b.appendChild(bd);}
+    b.addEventListener("click",function(){s5i=i;s5render();});
+    el.appendChild(b);
+  });
+}
+function s5node(){return S5_SC[s5i].nodes[s5st().node];}
+function s5render(){
+  s5tabs();
+  var sc=S5_SC[s5i],st=s5st(),node=s5node();
+  document.getElementById("s5Ctx").textContent=sc.ctx;
+  document.getElementById("s5Q").textContent=node.q;
+  var cr=document.getElementById("s5Crumb");
+  cr.textContent="";
+  st.path.forEach(function(p){var sp=document.createElement("span");sp.textContent=p;cr.appendChild(sp);});
+  var box=document.getElementById("s5Opts");
+  box.textContent="";
+  node.opts.forEach(function(o,oi){
+    var b=document.createElement("button");
+    b.type="button";b.className="s5-opt";
+    b.textContent=o.t;
+    b.setAttribute("aria-label","Option : "+o.t);
+    b.addEventListener("click",function(){s5pick(oi,b);});
+    box.appendChild(b);
+  });
+  document.getElementById("s5Back").disabled=(st.stack.length===0);
+}
+function s5say(cls,head,txt){
+  var pan=document.getElementById("s5Pan");
+  pan.className="sim-pan "+cls;
+  pan.innerHTML="<div class=\"p-t\">"+head+"</div>"+txt;
+}
+function s5pick(oi,btn){
+  var sc=S5_SC[s5i],st=s5st(),o=s5node().opts[oi];
+  document.getElementById("s5Opts").querySelectorAll("button").forEach(function(b){b.classList.remove("chosen-ok","chosen-bad");});
+  btn.classList.add(o.k==="bad"?"chosen-bad":"chosen-ok");
+  if(o.k==="bad"){
+    s5say("lost","Ici, la règle dit non.",o.f);
+    return;
+  }
+  if(o.k==="warn"){
+    s5say("pending","Pas faux — mais incomplet.",o.f);
+    return;
+  }
+  if(o.k==="win"){
+    st.win=true;
+    st.path.push(o.t.length>40?o.t.slice(0,40)+"...":o.t);
+    s5say("won","Scénario réussi.",o.f);
+    s5tabs();
+    document.getElementById("s5Back").disabled=false;
+    return;
+  }
+  // ok, go deeper
+  st.stack.push(st.node);
+  st.node=o.next;
+  st.path.push((o.t.length>40?o.t.slice(0,40)+"...":o.t));
+  s5say("info","Bifurcation.",o.f);
+  s5render();
+}
+document.getElementById("s5Back").addEventListener("click",function(){
+  var st=s5st();
+  if(st.stack.length===0)return;
+  st.node=st.stack.pop();
+  st.path.pop();
+  var pan=document.getElementById("s5Pan");
+  pan.className="sim-pan";
+  pan.innerHTML="<div class=\"p-t\">Vous revenez d'un cran.</div>La situation est à nouveau ouverte — les autres options vous attendent.";
+  s5render();
+});
+document.getElementById("s5Restart").addEventListener("click",function(){
+  S5_state[s5i]={node:S5_SC[s5i].start,stack:[],path:[],win:S5_state[s5i].win};
+  s5render();
+  s5say("","Scénario remis à zéro.","Les mêmes options vous attendent — explorez cette fois la branche que vous aviez laissée.");
+});
+S5_SC.forEach(function(sc){S5_state.push({node:sc.start,stack:[],path:[],win:false});});
+s5render();
+</script>
+<script>
+(function(){document.querySelectorAll('details.acc').forEach(function(d){d.addEventListener('toggle',function(){if(!d.open)return;var g=d.closest('section');if(!g)return;g.querySelectorAll('details.acc[open]').forEach(function(o){if(o!==d)o.open=false;});});});})();
+</script>
+</body>
+</html>
